@@ -54,12 +54,20 @@ export const HomePage: React.FC = () => {
     );
   }
 
+  const hour = new Date().getHours();
+  const greetingKey =
+    hour < 12
+      ? 'home.greetingMorning'
+      : hour < 18
+        ? 'home.greetingAfternoon'
+        : 'home.greetingEvening';
+
   return (
     <div className="flex flex-col gap-5 px-4 py-5">
-      {/* Greeting & Primary Report Action */}
+      {/* Greeting & Primary Action */}
       <section aria-labelledby="home-hero-title">
         <p className="mb-2.5 text-[0.9375rem] font-medium text-[var(--text-secondary)]">
-          {t('home.greeting')}
+          {t(greetingKey)}
         </p>
 
         <Card

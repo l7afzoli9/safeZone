@@ -21,7 +21,7 @@ export const AppHeader: React.FC = () => {
   };
 
   return (
-    <header className="safe-pt sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
+    <header className="safe-pt sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-md">
       <div className="flex min-h-[58px] items-center justify-between gap-2 px-4 py-2">
         <button
           type="button"
@@ -29,7 +29,7 @@ export const AppHeader: React.FC = () => {
           className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] px-1 text-start cursor-pointer"
         >
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--primary)] text-[var(--primary-ink)] shadow-xs">
-            <Shield className="h-5 w-5" aria-hidden="true" />
+            <Shield className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <span className="text-[1.125rem] font-extrabold tracking-tight text-[var(--text-primary)]">
             {t('app.name')}
@@ -76,7 +76,7 @@ export const AppHeader: React.FC = () => {
                 : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
             )}
           >
-            <Settings className="h-5 w-5" aria-hidden="true" />
+            <Settings className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>

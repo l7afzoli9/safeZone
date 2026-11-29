@@ -40,7 +40,7 @@ export const BottomNav: React.FC = () => {
     <>
       <nav
         aria-label={t('app.name')}
-        className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md"
+        className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] border-t border-[var(--border-subtle)] bg-[var(--bg-glass)] pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md"
       >
         <div className="grid grid-cols-4 items-stretch px-1.5 py-1">
           {primaryTabs.map(({ to, label, icon: Icon, end }) => (
@@ -50,15 +50,30 @@ export const BottomNav: React.FC = () => {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold transition-colors',
+                  'flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold transition-colors',
                   isActive
-                    ? 'text-[var(--primary)] bg-[var(--primary-soft)]/70'
+                    ? 'text-[var(--primary)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)]'
                 )
               }
             >
-              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="max-w-full truncate leading-tight">{label}</span>
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={cn(
+                      'inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200',
+                      isActive && 'bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]'
+                    )}
+                  >
+                    <Icon
+                      className="h-5 w-5 shrink-0"
+                      strokeWidth={isActive ? 2.25 : 1.75}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="max-w-full truncate leading-tight">{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
 
@@ -67,11 +82,18 @@ export const BottomNav: React.FC = () => {
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
             className={cn(
-              'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)] cursor-pointer',
-              drawerOpen && 'bg-[var(--primary-soft)]/70 text-[var(--primary)]'
+              'flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)] cursor-pointer',
+              drawerOpen && 'text-[var(--primary)]'
             )}
           >
-            <Menu className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span
+              className={cn(
+                'inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200',
+                drawerOpen && 'bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]'
+              )}
+            >
+              <Menu className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            </span>
             <span className="max-w-full truncate leading-tight">{t('nav.more')}</span>
           </button>
         </div>

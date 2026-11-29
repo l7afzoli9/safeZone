@@ -109,6 +109,9 @@
   },
   "home": {
     "greeting": "تحرّك بهدوء وطمأنينة",
+    "greetingMorning": "صباح هادئ · تحرّكي بكل طمأنينة",
+    "greetingAfternoon": "مساء جميل · تحرّكي بأمان وهدوء",
+    "greetingEvening": "مساء هادئ · ابقي على تواصل خلال تنقلك",
     "quickReportTitle": "الإبلاغ عن حادث",
     "quickReportDesc": "شارك بلاغاً حسب الحي والفترة الزمنية بشكل مجهول.",
     "quickReportCta": "الإبلاغ عن حادث",

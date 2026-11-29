@@ -109,6 +109,9 @@
   },
   "home": {
     "greeting": "Restez serein lors de vos déplacements",
+    "greetingMorning": "Bonjour · Prenez la route en toute sérénité",
+    "greetingAfternoon": "Bon après-midi · Restez sereine lors de vos trajets",
+    "greetingEvening": "Bonsoir · Restez attentive sur votre trajet",
     "quickReportTitle": "Signaler un incident",
     "quickReportDesc": "Partagez un fait par quartier et créneau horaire, anonymement.",
     "quickReportCta": "Signaler un incident",
