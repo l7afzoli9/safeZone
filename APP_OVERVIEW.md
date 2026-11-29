@@ -11,7 +11,8 @@
 | `/onboarding` | **Onboarding & Consent** | 3-slide privacy-first introduction plus a local location-estimation consent toggle (`amin_onboarding_done`). |
 | `/` | **Home (`Accueil`)** | Primary **Signaler un incident** hero CTA, official emergency shortcuts (**19** Police DGSN / **177** Gendarmerie Royale), quick link to the map (`/routes`), and recent community reports by neighborhood. |
 | `/report` | **Anonymous Incident Reporting** | 3-step flow: (1) incident type (`theft`, `harassment`, `suspicious_activity`, `other`), (2) approximate neighborhood selection (manual search or on-device coarse estimation—never exact GPS coordinates), and (3) approximate time bucket + optional note. |
-| `/routes` | **Itinéraires (Community Choropleth Map & Route Hints)** | Map-first interactive Leaflet view rendering stored GeoJSON mock geometry (no runtime third-party tiles) with a 5-step single-hue sequential teal choropleth, time-of-day & recency filters, street/neighborhood toggle, list view, route presets (`Gauthier → Maârif`, etc.), and a 3-snap-point Vaul detail drawer. |
+| `/routes` | **Itinéraires & Heat Map (`Aperçu` — Synthetic Data)** | Map-first interactive Leaflet view labeled **`Aperçu`** in the header and legend, displaying synthetic demonstration aggregates over stored GeoJSON mock geometry (no runtime third-party tiles) with a 5-step single-hue sequential teal choropleth, time-of-day & recency filters, street/neighborhood toggle, list view, route presets (`Gauthier → Maârif`, etc.), and a 3-snap-point Vaul detail drawer. |
+| `/trip/new`, `/trip/active`, `/t/:token` | **Ephemeral Trip Sharing & Alert** | Creates a temporary shared link without storing personal contacts (`StartTripPage`), exposes share/copy fallbacks and a `1.2 s` press-and-hold alert confirmation bundling `19` / `177` (`ActiveTripPage`), and renders live status for an active link (`TripStatusPage`). Currently backed by local storage in static preview mode. |
 | `/settings` | **Settings & Privacy** | Accessible via the header gear icon or `Plus` menu. Supports language switching (`FR` / `ع`), theme (`Système` / `Clair` / `Sombre`), zone-update notifications, on-device location estimation toggle, Privacy Policy sheet (Law 09-08), Replay Onboarding, JSON data export (`exportMyData()`), and one-tap local data deletion. |
 
 *(Legacy `/zones` and `/map` routes redirect to `/routes`.)*
@@ -20,12 +21,13 @@
 
 ## 2. Privacy & Safety Architecture
 
-- **No exact coordinates stored or rendered:** Incident reports attach only to an approximate neighborhood/street and time bucket.
-- **No individual tracking or movement history:** No user markers, no trip history, and no personal contact lists.
+- **Preview status (`Aperçu`):** Because the `/routes` heat map uses synthetic datasets (`/public/mock/area-stats.json`, `reports.json`, `neighborhoods.geojson`, `streets.geojson`), both the UI header badge and legend card mark it clearly as **Aperçu** (`معاينة`) powered by synthetic demonstration data.
+- **No exact coordinates stored or rendered:** Incident reports attach only to an approximate neighborhood/street and time bucket; `station_flags` rounds `approx_lat`/`approx_lng` to `2` decimals only for `missing` station flags.
+- **No individual tracking or persistent movement history:** No user markers, no historical trip log, and no personal contact lists. Active shared trips (`amin_active_trip`) live only for their configured countdown and are deleted immediately on arrival (`endTrip()`) or expiration.
 - **Threshold gating (`MIN_REPORTS = 5`):** Areas or street segments with fewer than `5` independent reports are rendered in neutral dashed gray with *"Not enough reports yet"* and suppress all counts.
 - **Non-alarmist labeling:** Every map view displays *"User-reported, unverified"* and *"Busy streets get more reports because more people use them."*
 - **No single safe/unsafe score:** Never displays danger grades or neighborhood rankings.
-- **Legacy local cleanup:** `cleanupLegacyData()` in `src/services/storage.ts` automatically removes deprecated `localStorage` keys (`amin_contacts`, `amin_contacts_initialized`, `amin_active_trip`) on boot.
+- **Legacy local cleanup:** `cleanupLegacyData()` in `src/services/storage.ts` automatically removes deprecated `localStorage` keys (`amin_contacts`, `amin_contacts_initialized`) on boot.
 
 ---
 
@@ -62,3 +64,5 @@ npm run preview  # Preview production build locally
 - **iOS Hardware (`iPhone` Safari & WKWebView):** **UNVERIFIED** — physical iOS device tests were not run (`UIActivityViewController` OS share sheet, iOS Safari runtime activation timing, and capacitive touch handling remain unverified on real iPhone hardware).
 - **Android Hardware:** **UNVERIFIED** — physical Android device tests were not run (Android Chrome / Samsung Internet share sheet and hardware touch behavior were emulated in Chromium only).
 - **Native WebViews (In-App Browsers — Instagram, WhatsApp, Facebook, TikTok):** **UNVERIFIED** — native mobile app WebViews were not run on device (share/clipboard denial and `execCommand` / manual selectable fallback were verified only via Chromium/WebKit API stubs).
+
+See [`PHYSICAL_DEVICE_CHECKLIST.md`](PHYSICAL_DEVICE_CHECKLIST.md) for the real-device QA checklist (`PASS` / `FAIL` / `NOT TESTED`) required before merging `staging` to `main`.

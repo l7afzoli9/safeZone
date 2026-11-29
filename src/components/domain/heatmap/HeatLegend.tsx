@@ -32,6 +32,10 @@ export const HeatLegend: React.FC = () => {
           </button>
         </div>
 
+        <p className="rounded-[var(--radius-sm)] bg-[var(--primary-soft)] px-2.5 py-1.5 text-[0.8125rem] font-semibold leading-snug text-[var(--primary-soft-ink)]">
+          {t('heatmap.previewSyntheticNote')}
+        </p>
+
         <p className="text-[0.8125rem] leading-snug text-[var(--text-secondary)]">
           {t('heatmap.busyStreetsNote')}
         </p>

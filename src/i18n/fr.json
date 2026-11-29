@@ -306,7 +306,9 @@
     "offlineBanner": "Mode hors ligne : le fond de carte peut être absent, mais les zones et statistiques restent disponibles en cache.",
     "listHeading": "Liste alphabétique des zones",
     "listSortedHint": "Classée par nom uniquement",
-    "mapAriaLabel": "Carte choroplèthe des signalements par rue et quartier"
+    "mapAriaLabel": "Carte choroplèthe des signalements par rue et quartier",
+    "previewBadge": "Aperçu",
+    "previewSyntheticNote": "Aperçu (données synthétiques) : cette carte affiche des données d'exemple pour démonstration."
   },
   "stations": {
     "layerToggle": "Postes de police",

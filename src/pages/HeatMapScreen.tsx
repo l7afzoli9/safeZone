@@ -351,7 +351,7 @@ export const HeatMapScreen: React.FC = () => {
             </button>
             <Badge tone="primary">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t('common.phase2Badge')}</span>
+              <span>{t('heatmap.previewBadge')}</span>
             </Badge>
           </div>
         </div>

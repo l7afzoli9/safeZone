@@ -8,14 +8,15 @@
 
 - **Official Emergency Shortcuts:** Persistent one-tap `tel:19` (DGSN Police) and `tel:177` (Gendarmerie Royale) actions.
 - **Anonymous Coarse-Zone Incident Reporting (Phase 1):** 3-step flow with incident type, approximate neighborhood/street picker (with optional client-side quantization in `src/services/geo.ts` that never stores or sends raw GPS coordinates), time range (`morning`, `afternoon`, `evening`, `night`), optional description with character counter, and hourly anti-abuse rate limiting.
-- **Merged Map-First Itinéraires & Community Map (Phase 2 Preview — Mock Geometry):** Full-bleed React-Leaflet map (`/routes`) rendering stored GeoJSON mock street and neighborhood geometry (no runtime third-party tiles), a 5-step single-hue sequential teal choropleth, `@turf/turf`, automatic offline SVG schematic fallback, strict `MIN_REPORTS` (`5` distinct reporters) threshold gating, accessible alphabetical list view, route planner overlay sheet highlighting traversed paths, and mandatory *"User-reported, unverified"* and *"Busy streets get more reports..."* notes.
+- **Merged Map-First Itinéraires & Community Heat Map — *Aperçu* (Synthetic Data):** Full-bleed React-Leaflet map (`/routes`) clearly labeled **`Aperçu`** in the UI, rendering stored GeoJSON mock street and neighborhood geometry (no runtime third-party tiles) with synthetic demonstration aggregates in `/public/mock/`. Includes a 5-step single-hue sequential teal choropleth, `@turf/turf`, automatic offline SVG schematic fallback, strict `MIN_REPORTS` (`5` distinct reporters) threshold gating, accessible alphabetical list view, route planner overlay sheet highlighting traversed paths, and mandatory *"User-reported, unverified"* and *"Busy streets get more reports..."* notes.
+- **Ephemeral Trip Sharing & Alert Confirmation:** Link-based temporary trip sharing (`/trip/new`, `/trip/active`, `/t/:token`) using the OS share sheet / copy fallback (zero saved contacts or movement history), plus a `1.2 s` press-and-hold alert flow bundling official emergency numbers `19` and `177`.
 - **Bilingual RTL/LTR & Theming:** Instant switching across French (`fr`, LTR) and Modern Standard Arabic (`ar`, RTL) in the top app bar and Settings, plus `System / Light / Dark` themes persisted in `localStorage`.
 - **Law 09-08 Data Controls:** Full JSON data export and immediate local data deletion in Settings (accessible from the top app bar gear icon).
 
-> **Pending Production Data Task (Separate from UI/UX Merge):**
-> Real base map coverage is not yet included in `/public/mock/`. Before production release, generate street and neighborhood GeoJSON extracts for Casablanca, Rabat, and Marrakech from a local Geofabrik Morocco `.osm.pbf` snapshot using `osmium`, verify payload budgets on mid-range mobile devices, review Arabic and French neighborhood labels locally, and point `src/services/api.ts` at the deployed PHP + MySQL endpoints below.
+> **Aperçu / Pending Production Data Task (Separate from UI/UX Merge):**
+> The heat map on `/routes` is an **`Aperçu` powered by synthetic data** (`/public/mock/*.json` and mock `.geojson`). Real base map coverage is not yet included in `/public/mock/`. Before production release, generate street and neighborhood GeoJSON extracts for Casablanca, Rabat, and Marrakech from a local Geofabrik Morocco `.osm.pbf` snapshot using `osmium`, verify payload budgets on mid-range mobile devices, review Arabic and French neighborhood labels locally, and point `src/services/api.ts` at the deployed PHP + MySQL endpoints below.
 
-> **Device Verification Status:** Physical iOS hardware (`iPhone` Safari & WKWebView), physical Android hardware, and native in-app WebViews (Instagram/WhatsApp/Facebook) remain **UNVERIFIED** (tested only in headless Playwright WebKit 27.2 and Chromium emulation). See [`APP_OVERVIEW.md`](APP_OVERVIEW.md#6-device-verification--known-unverified-paths).
+> **Device Verification Status:** Physical iOS hardware (`iPhone` Safari & WKWebView), physical Android hardware, and native in-app WebViews (Instagram/WhatsApp/Facebook) remain **UNVERIFIED** (`NOT TESTED`) — verified only in headless Playwright WebKit 27.2 and Chromium emulation. Run the manual test suite in [`PHYSICAL_DEVICE_CHECKLIST.md`](PHYSICAL_DEVICE_CHECKLIST.md) on real phones and see [`APP_OVERVIEW.md`](APP_OVERVIEW.md#6-device-verification--known-unverified-paths).
 
 See [`APP_OVERVIEW.md`](APP_OVERVIEW.md) for a full architecture and screen-by-screen overview.
 
@@ -50,6 +51,7 @@ All data reads and writes are isolated inside [`src/services/api.ts`](src/servic
 | `getRoutePresets()` | `/api/route-hints.php` | `GET` | — | `{ "preset_routes": RouteHintPreset[] }` |
 | `exportMyData()` | `/api/export.php` | `GET` | — | `ExportedUserData` JSON attachment |
 | `deleteMyData()` | `/api/me.php` | `DELETE` | — | `{ "ok": true }` |
+| `startTrip()` / `getActiveTrip()` / `getTripByToken()` / `pauseTrip()` / `resumeTrip()` / `triggerTripAlert()` / `endTrip()` | `/api/trips.php` | `POST` / `GET` / `PATCH` / `DELETE` | Duration/note, bearer cookie or `?token=` | Ephemeral `ActiveTrip` (auto-purged on end/expiry; never logged historically) |
 
 ---
 
