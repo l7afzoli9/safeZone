@@ -5,6 +5,13 @@ import { useTheme } from '../../context/ThemeContext';
 
 export { toast };
 
+export function notifyUrgentSuccess(message: string): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('amin:urgent-toast'));
+  }
+  toast.success(message);
+}
+
 export const AppToaster: React.FC = () => {
   const { dir } = useI18n();
   const { resolvedTheme } = useTheme();

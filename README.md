@@ -15,6 +15,8 @@
 > **Pending Production Data Task (Separate from UI/UX Merge):**
 > Real base map coverage is not yet included in `/public/mock/`. Before production release, generate street and neighborhood GeoJSON extracts for Casablanca, Rabat, and Marrakech from a local Geofabrik Morocco `.osm.pbf` snapshot using `osmium`, verify payload budgets on mid-range mobile devices, review Arabic and French neighborhood labels locally, and point `src/services/api.ts` at the deployed PHP + MySQL endpoints below.
 
+> **Device Verification Status:** Physical iOS hardware (`iPhone` Safari & WKWebView), physical Android hardware, and native in-app WebViews (Instagram/WhatsApp/Facebook) remain **UNVERIFIED** (tested only in headless Playwright WebKit 27.2 and Chromium emulation). See [`APP_OVERVIEW.md`](APP_OVERVIEW.md#6-device-verification--known-unverified-paths).
+
 See [`APP_OVERVIEW.md`](APP_OVERVIEW.md) for a full architecture and screen-by-screen overview.
 
 ---

@@ -5,7 +5,7 @@ import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { toast } from '../components/ui/Toast';
+import { toast, notifyUrgentSuccess } from '../components/ui/Toast';
 import { EmergencyBanner } from '../components/domain/EmergencyButton';
 import { cn } from '../lib/cn';
 
@@ -49,7 +49,7 @@ export const StartTripPage: React.FC = () => {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         navigator.vibrate(30);
       }
-      toast.success(t('startTrip.startedToast'));
+      notifyUrgentSuccess(t('startTrip.startedToast'));
       navigate('/trip/active', { replace: true });
     } catch {
       toast.error(t('common.errorTitle'));

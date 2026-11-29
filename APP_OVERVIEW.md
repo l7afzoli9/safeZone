@@ -58,6 +58,7 @@ npm run preview  # Preview production build locally
 
 ## 6. Device Verification & Known Unverified Paths
 
-- **iOS WebKit Engine (Playwright WebKit 27.2, `iPhone 13` profile):** Verified press-and-hold alert confirmation (`1350 ms` hold triggers, short tap and `650 ms` cancel do not trigger) and copy/share fallback behavior in the WebKit engine (`navigator.share` unavailable on Windows headless WebKit falls back to `Copier le lien`, plus simulated `AbortError` / `NotAllowedError` -> `execCommand('copy')` -> selectable read-only input).
-- **Physical iOS Hardware & Native Share Sheet:** **UNVERIFIED** on real iPhone hardware (iOS Safari `UIActivityViewController` OS share sheet, iOS WebView browser wrappers, and physical multi-touch gesture timing were not run on a physical iPhone).
-- **Physical Android Hardware & In-App Browsers:** **UNVERIFIED** on physical Android devices (Android Chrome, Samsung Internet, and Instagram/WhatsApp WebView were tested only under Chromium mobile emulation and stubbed APIs).
+- **iOS WebKit Engine (Playwright WebKit 27.2, `iPhone 13` profile):** Verified press-and-hold alert confirmation (`1350 ms` hold triggers, short tap and `650 ms` cancel do not trigger) and copy/share logic in the WebKit engine (`navigator.share` unavailable on Windows headless WebKit falls back to `Copier le lien`, plus simulated `AbortError` / `NotAllowedError` -> `execCommand('copy')` -> selectable read-only input).
+- **iOS Hardware (`iPhone` Safari & WKWebView):** **UNVERIFIED** — physical iOS device tests were not run (`UIActivityViewController` OS share sheet, iOS Safari runtime activation timing, and capacitive touch handling remain unverified on real iPhone hardware).
+- **Android Hardware:** **UNVERIFIED** — physical Android device tests were not run (Android Chrome / Samsung Internet share sheet and hardware touch behavior were emulated in Chromium only).
+- **Native WebViews (In-App Browsers — Instagram, WhatsApp, Facebook, TikTok):** **UNVERIFIED** — native mobile app WebViews were not run on device (share/clipboard denial and `execCommand` / manual selectable fallback were verified only via Chromium/WebKit API stubs).

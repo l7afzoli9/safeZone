@@ -15,7 +15,7 @@ import { Badge } from '../components/ui/Badge';
 import { BottomSheet } from '../components/ui/BottomSheet';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { toast } from '../components/ui/Toast';
+import { toast, notifyUrgentSuccess } from '../components/ui/Toast';
 import { EmergencyNumbers } from '../components/domain/EmergencyNumbers';
 
 const HOLD_DURATION_MS = 1200;
@@ -110,11 +110,19 @@ export const ActiveTripPage: React.FC = () => {
   const ringCircumference = 2 * Math.PI * ringRadius;
   const dashOffset = ringCircumference * (1 - ratio);
 
-  const copyOrShowManualFallback = async (text: string, successKey: string) => {
+  const copyOrShowManualFallback = async (
+    text: string,
+    successKey: string,
+    urgent = false
+  ) => {
     const copied = await copyTextSafely(text);
     if (copied) {
       setManualCopyText(null);
-      toast.success(t(successKey));
+      if (urgent) {
+        notifyUrgentSuccess(t(successKey));
+      } else {
+        toast.success(t(successKey));
+      }
     } else {
       setManualCopyText(text);
     }
@@ -166,7 +174,7 @@ export const ActiveTripPage: React.FC = () => {
         }
       }
     }
-    await copyOrShowManualFallback(text, 'activeTrip.alertCopiedToast');
+    await copyOrShowManualFallback(text, 'activeTrip.alertCopiedToast', true);
     setAlertConfirmOpen(false);
   };
 

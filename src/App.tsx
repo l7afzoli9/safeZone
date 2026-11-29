@@ -57,7 +57,12 @@ const AppShellRoutes: React.FC = () => {
   }
 
   if (session && !session.onboarding_completed && !isOnboardingRoute && location.pathname === '/') {
-    return <Navigate to="/onboarding" replace />;
+    return <Navigate to="/onboarding" state={{ fromSeedRedirect: true }} replace />;
+  }
+
+  const navState = location.state as { fromSeedRedirect?: boolean } | null;
+  if (session?.onboarding_completed && isOnboardingRoute && navState?.fromSeedRedirect) {
+    return <Navigate to="/" replace />;
   }
 
   return (
@@ -117,10 +122,12 @@ export const App: React.FC = () => {
   useEffect(() => {
     const activate = () => setToasterReady(true);
     const id = window.setTimeout(activate, 4500);
+    window.addEventListener('amin:urgent-toast', activate, { once: true });
     window.addEventListener('pointerdown', activate, { once: true, passive: true });
     window.addEventListener('keydown', activate, { once: true });
     return () => {
       window.clearTimeout(id);
+      window.removeEventListener('amin:urgent-toast', activate);
       window.removeEventListener('pointerdown', activate);
       window.removeEventListener('keydown', activate);
     };

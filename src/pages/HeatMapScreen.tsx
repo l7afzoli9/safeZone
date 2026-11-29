@@ -575,77 +575,77 @@ export const HeatMapScreen: React.FC = () => {
         open={routeSheetOpen}
         onOpenChange={setRouteSheetOpen}
         snapPoints={['160px', 0.5, 0.9]}
-        initialSnapPoint={0.9}
+        initialSnapPoint={0.5}
         title={t('routes.sheetTitle')}
         description={t('routes.sheetDesc')}
       >
-        <div className="flex flex-col gap-4">
-          <Card className="border-[var(--warning-border)] bg-[var(--warning-soft)] p-3">
-            <div className="flex items-start gap-2 text-[var(--warning-ink)]">
-              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <div className="text-[0.8125rem]">
-                <p className="font-bold">{t('routes.disclaimerTitle')}</p>
-                <p className="mt-0.5 leading-snug">{t('routes.disclaimerBody')}</p>
-              </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-start gap-2 rounded-[var(--radius-md)] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-1.5 text-[var(--warning-ink)]">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <div className="text-[0.75rem] leading-tight">
+              <span className="font-bold">{t('routes.disclaimerTitle')}: </span>
+              <span>{t('routes.disclaimerBody')}</span>
             </div>
-          </Card>
+          </div>
 
           <form
             onSubmit={(e) => {
               e.preventDefault();
               applyRouteSelection(originId, destinationId);
             }}
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-2"
             noValidate
           >
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor="overlay-origin"
-                className="text-[0.875rem] font-semibold text-[var(--text-primary)]"
-              >
-                {t('routes.originLabel')}
-              </label>
-              <select
-                id="overlay-origin"
-                value={originId}
-                onChange={(e) => {
-                  setOriginId(e.target.value);
-                  setRouteError(null);
-                }}
-                className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
-              >
-                <option value="">{t('routes.selectPlaceholder')}</option>
-                {(casablancaZones.length > 0 ? casablancaZones : zones).map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {t(z.name_key)} — {t(z.city_key)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="flex min-w-0 flex-col gap-1">
+                <label
+                  htmlFor="overlay-origin"
+                  className="truncate text-[0.8125rem] font-semibold text-[var(--text-primary)]"
+                >
+                  {t('routes.originLabel')}
+                </label>
+                <select
+                  id="overlay-origin"
+                  value={originId}
+                  onChange={(e) => {
+                    setOriginId(e.target.value);
+                    setRouteError(null);
+                  }}
+                  className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-2 text-[0.875rem] text-[var(--text-primary)]"
+                >
+                  <option value="">{t('routes.selectPlaceholder')}</option>
+                  {(casablancaZones.length > 0 ? casablancaZones : zones).map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {t(z.name_key)} — {t(z.city_key)}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor="overlay-destination"
-                className="text-[0.875rem] font-semibold text-[var(--text-primary)]"
-              >
-                {t('routes.destinationLabel')}
-              </label>
-              <select
-                id="overlay-destination"
-                value={destinationId}
-                onChange={(e) => {
-                  setDestinationId(e.target.value);
-                  setRouteError(null);
-                }}
-                className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
-              >
-                <option value="">{t('routes.selectPlaceholder')}</option>
-                {(casablancaZones.length > 0 ? casablancaZones : zones).map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {t(z.name_key)} — {t(z.city_key)}
-                  </option>
-                ))}
-              </select>
+              <div className="flex min-w-0 flex-col gap-1">
+                <label
+                  htmlFor="overlay-destination"
+                  className="truncate text-[0.8125rem] font-semibold text-[var(--text-primary)]"
+                >
+                  {t('routes.destinationLabel')}
+                </label>
+                <select
+                  id="overlay-destination"
+                  value={destinationId}
+                  onChange={(e) => {
+                    setDestinationId(e.target.value);
+                    setRouteError(null);
+                  }}
+                  className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-2 text-[0.875rem] text-[var(--text-primary)]"
+                >
+                  <option value="">{t('routes.selectPlaceholder')}</option>
+                  {(casablancaZones.length > 0 ? casablancaZones : zones).map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {t(z.name_key)} — {t(z.city_key)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {routeError && (
