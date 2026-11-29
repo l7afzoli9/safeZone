@@ -46,7 +46,6 @@ export interface IncidentReport {
   area_id?: string;
   incident_type: IncidentType;
   time_bucket: TimeBucket;
-  note: string | null;
   note_key?: string | null;
   is_anonymous: boolean;
   created_at: string;
@@ -169,8 +168,6 @@ export interface CreateReportInput {
   area_id?: string;
   incident_type: IncidentType;
   time_bucket: TimeBucket;
-  note: string;
-  is_anonymous: boolean;
 }
 
 export interface ExportedUserData {

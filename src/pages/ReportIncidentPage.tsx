@@ -22,10 +22,9 @@ import { detectApproximateZone } from '../services/geo';
 import type { IncidentType, TimeBucket } from '../types';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { Input, Textarea } from '../components/ui/Input';
+import { Input } from '../components/ui/Input';
 import { toast } from '../components/ui/Toast';
 import { EmergencyBanner } from '../components/domain/EmergencyButton';
-import { ConsentToggle } from '../components/domain/ConsentToggle';
 import { ErrorState, LoadingListSkeleton } from '../components/domain/EmptyState';
 import { cn } from '../lib/cn';
 
@@ -40,7 +39,6 @@ const INCIDENT_TYPES: Array<{
 ];
 
 const TIME_BUCKETS: TimeBucket[] = ['morning', 'afternoon', 'evening', 'night'];
-const MAX_NOTE_LENGTH = 200;
 
 export const ReportIncidentPage: React.FC = () => {
   const { language, t, dir } = useI18n();
@@ -87,8 +85,6 @@ export const ReportIncidentPage: React.FC = () => {
     }
   }, [paramAreaType, paramAreaId, language, zones, zoneId]);
   const [timeBucket, setTimeBucket] = useState<TimeBucket | null>(null);
-  const [note, setNote] = useState<string>('');
-  const [isAnonymous, setIsAnonymous] = useState<boolean>(true);
   const [stepError, setStepError] = useState<string | null>(null);
   const [detecting, setDetecting] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -167,8 +163,6 @@ export const ReportIncidentPage: React.FC = () => {
         area_id: paramAreaId ?? zoneId,
         incident_type: incidentType,
         time_bucket: timeBucket,
-        note,
-        is_anonymous: isAnonymous,
       });
       await refreshAll();
       storage.markInstallHintEligible();
@@ -190,8 +184,6 @@ export const ReportIncidentPage: React.FC = () => {
     setZoneId('');
     setZoneQuery('');
     setTimeBucket(null);
-    setNote('');
-    setIsAnonymous(true);
     setStepError(null);
   };
 
@@ -474,30 +466,6 @@ export const ReportIncidentPage: React.FC = () => {
                 })}
               </div>
             </div>
-
-            <div className="flex flex-col gap-1">
-              <Textarea
-                rows={3}
-                maxLength={MAX_NOTE_LENGTH}
-                label={`${t('report.noteLabel')} (${t('common.optional')})`}
-                placeholder={t('report.notePlaceholder')}
-                value={note}
-                onChange={(e) => setNote(e.target.value.slice(0, MAX_NOTE_LENGTH))}
-              />
-              <span
-                aria-live="polite"
-                className="tabular-nums text-end text-[0.8125rem] text-[var(--text-muted)]"
-              >
-                {t('report.charCounter', { count: note.length, max: MAX_NOTE_LENGTH })}
-              </span>
-            </div>
-
-            <ConsentToggle
-              checked={isAnonymous}
-              onCheckedChange={setIsAnonymous}
-              label={t('report.anonymousLabel')}
-              description={t('report.anonymousDesc')}
-            />
 
             {stepError && (
               <p role="alert" className="text-[0.875rem] font-semibold text-[var(--alert-soft-ink)]">

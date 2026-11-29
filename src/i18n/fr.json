@@ -136,8 +136,8 @@
     "step1Subtitle": "Choisissez la catégorie la plus proche de la situation observée.",
     "step2Title": "Quartier approximatif",
     "step2Subtitle": "Sélectionnez une zone générale. Aucun point GPS précis n'est enregistré.",
-    "step3Title": "Moment et détails",
-    "step3Subtitle": "Indiquez la tranche horaire approximative et une courte note si utile.",
+    "step3Title": "Créneau horaire",
+    "step3Subtitle": "Indiquez simplement la tranche horaire approximative.",
     "types": {
       "theft": "Vol ou tentative de vol",
       "harassment": "Harcèlement",
@@ -169,9 +169,6 @@
       "evening": "18:00 – 22:00",
       "night": "22:00 – 06:00"
     },
-    "noteLabel": "Description courte",
-    "notePlaceholder": "Restez factuel, sans nommer ni décrire de personnes précises…",
-    "charCounter": "{{count}} / {{max}} caractères",
     "anonymousLabel": "Publier sans votre nom",
     "anonymousDesc": "Recommandé. Votre pseudonyme n'est jamais affiché publiquement.",
     "submitBtn": "Envoyer le signalement",

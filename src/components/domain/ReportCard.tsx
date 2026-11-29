@@ -27,7 +27,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({
 }) => {
   const { t, formatRelativeTime } = useI18n();
   const Icon = typeIcons[report.incident_type] ?? AlertCircle;
-  const noteText = report.note_key ? t(report.note_key) : report.note;
+  const localizedSummary = report.note_key ? t(report.note_key) : null;
 
   return (
     <Card className={cn('flex flex-col gap-2.5', className)}>
@@ -59,9 +59,9 @@ export const ReportCard: React.FC<ReportCardProps> = ({
 
       {zone && <ZoneBadge zone={zone} />}
 
-      {noteText && (
+      {localizedSummary && (
         <p className="text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">
-          {noteText}
+          {localizedSummary}
         </p>
       )}
 
