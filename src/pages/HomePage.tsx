@@ -4,13 +4,16 @@ import { ChevronRight, Compass, Flag, Layers, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
-import type { IncidentReport } from '../types';
+import type { IncidentReport, StationRecord } from '../types';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmergencyCard } from '../components/domain/EmergencyButton';
 import { ReportCard } from '../components/domain/ReportCard';
 import { EmptyState, ErrorState, LoadingListSkeleton } from '../components/domain/EmptyState';
+import { NearestStationsSheet } from '../components/domain/stations/NearestStationsSheet';
+import { StationFlagForm } from '../components/domain/stations/StationFlagForm';
+import { StationSheet } from '../components/domain/stations/StationSheet';
 
 export const HomePage: React.FC = () => {
   const { t } = useI18n();
@@ -20,6 +23,11 @@ export const HomePage: React.FC = () => {
   const [reports, setReports] = useState<IncidentReport[]>([]);
   const [reportsLoading, setReportsLoading] = useState<boolean>(true);
   const [reportsError, setReportsError] = useState<boolean>(false);
+
+  const [nearestOpen, setNearestOpen] = useState(false);
+  const [selectedStation, setSelectedStation] = useState<StationRecord | null>(null);
+  const [stationSheetOpen, setStationSheetOpen] = useState(false);
+  const [flagOpen, setFlagOpen] = useState(false);
 
   const loadReports = useCallback(async () => {
     setReportsLoading(true);
@@ -84,7 +92,33 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Emergency Official Numbers (19 & 177) */}
-      <EmergencyCard />
+      <EmergencyCard onFindNearestStation={() => setNearestOpen(true)} />
+
+      <NearestStationsSheet
+        open={nearestOpen}
+        onOpenChange={setNearestOpen}
+        onSelectStation={(st) => {
+          setSelectedStation(st);
+          setStationSheetOpen(true);
+        }}
+      />
+
+      <StationSheet
+        station={selectedStation}
+        open={stationSheetOpen}
+        onOpenChange={setStationSheetOpen}
+        onReportProblem={(st) => {
+          setSelectedStation(st);
+          setStationSheetOpen(false);
+          setFlagOpen(true);
+        }}
+      />
+
+      <StationFlagForm
+        station={selectedStation}
+        open={flagOpen}
+        onOpenChange={setFlagOpen}
+      />
 
       {/* Quick Link to Merged Map & Itineraries */}
       <Link

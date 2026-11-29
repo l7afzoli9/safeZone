@@ -158,16 +158,54 @@ export interface ExportedUserData {
   submitted_reports: IncidentReport[];
 }
 
-export interface PoliceStation {
+export type OsmType = 'node' | 'way' | 'relation';
+export type StationType = 'dgsn' | 'gendarmerie' | 'unknown';
+export type StationFlagType = 'wrong_info' | 'closed' | 'missing';
+
+export interface StationRecord {
+  id: number;
+  osm_type: OsmType;
+  osm_id: number;
   name: string;
-  type: 'Police (DGSN)' | 'Gendarmerie Royale';
+  name_ar: string | null;
+  name_fr: string | null;
+  type: StationType;
+  operator: string | null;
+  phone: string | null;
+  opening_hours: string | null;
   city: string;
-  address: string;
   latitude: number;
   longitude: number;
-  phone: string | null;
+  last_verified: string | null;
 }
 
-export interface NearbyStation extends PoliceStation {
-  distance_km: number;
+export interface StationsResult {
+  stations: StationRecord[];
+  fromCache: boolean;
+  cachedAt: string | null;
+}
+
+export interface CityStationCount {
+  city: string;
+  station_count: number;
+}
+
+export interface StationFlagInput {
+  station_id: number | null;
+  flag_type: StationFlagType;
+  city?: string | null;
+  note?: string | null;
+  approx_lat?: number | null;
+  approx_lng?: number | null;
+}
+
+export interface StationFlagResponse {
+  id: number;
+  status: 'new' | 'reviewed' | 'resolved';
+  created_at: string;
+}
+
+export interface NearestStationItem {
+  station: StationRecord;
+  distanceMeters: number;
 }

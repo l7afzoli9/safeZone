@@ -1,0 +1,7 @@
+{
+  "cities": [
+    { "city": "Casablanca", "station_count": 10 },
+    { "city": "Rabat", "station_count": 5 },
+    { "city": "Marrakech", "station_count": 3 }
+  ]
+}

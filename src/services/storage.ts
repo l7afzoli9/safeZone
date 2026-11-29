@@ -38,6 +38,20 @@ function writeJson<T>(key: string, value: T): void {
   }
 }
 
+function readCookie(name: string): string | null {
+  try {
+    const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+    return match ? decodeURIComponent(match[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeLocale(raw: string | null | undefined): Language | null {
+  if (!raw || !raw.trim()) return null;
+  return raw.trim().toLowerCase() === 'fr' ? 'fr' : 'ar';
+}
+
 export const storage = {
   cleanupLegacyData(): void {
     try {
@@ -50,9 +64,30 @@ export const storage = {
   },
 
   getLanguage(): Language {
-    const val = localStorage.getItem(KEYS.LANGUAGE);
-    if (val === 'ar' || val === 'fr') return val;
-    if (val === 'ary') return 'ar';
+    try {
+      const urlParam = new URLSearchParams(window.location.search).get('lang');
+      const fromUrl = normalizeLocale(urlParam);
+      if (fromUrl) {
+        localStorage.setItem(KEYS.LANGUAGE, fromUrl);
+        return fromUrl;
+      }
+
+      const rawLs = localStorage.getItem(KEYS.LANGUAGE);
+      const fromLs = normalizeLocale(rawLs);
+      if (fromLs) {
+        if (rawLs !== fromLs) localStorage.setItem(KEYS.LANGUAGE, fromLs);
+        return fromLs;
+      }
+
+      const fromCookie =
+        normalizeLocale(readCookie(KEYS.LANGUAGE)) ?? normalizeLocale(readCookie('lang'));
+      if (fromCookie) {
+        localStorage.setItem(KEYS.LANGUAGE, fromCookie);
+        return fromCookie;
+      }
+    } catch {
+      // Ignore storage/URL access errors
+    }
     return 'fr';
   },
 

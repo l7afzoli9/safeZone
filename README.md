@@ -45,3 +45,39 @@ All data reads and writes are isolated inside [`src/services/api.ts`](src/servic
 | `getRoutePresets()` | `/api/route-hints.php` | `GET` | — | `{ "preset_routes": RouteHintPreset[] }` |
 | `exportMyData()` | `/api/export.php` | `GET` | — | `ExportedUserData` JSON attachment |
 | `deleteMyData()` | `/api/me.php` | `DELETE` | — | `{ "ok": true }` |
+
+---
+
+## Police & Gendarmerie Stations Backend (`/backend/`)
+
+1. **Setup MySQL & Environment:**
+   ```bash
+   cp backend/.env.example backend/.env
+   mysql -u root -p < backend/schema.sql
+   mysql -u root -p < backend/seed.sql   # Optional sample seed (18 stations)
+   ```
+2. **Run Overpass Import Script (Offline / CLI Only):**
+   ```bash
+   pip install -r backend/import/requirements.txt
+   python backend/import/import_stations.py
+   # Or reuse cached snapshot without calling Overpass:
+   python backend/import/import_stations.py --from-cache
+   ```
+   The importer queries `ISO3166-1=MA` `amenity=police`, caches the raw Overpass JSON response to `backend/import/cache/overpass_ma_latest.json`, upserts by `(osm_type, osm_id)`, preserves `last_verified`, flags missing OSM records as `is_active = 0`, and prints summary counts.
+3. **Schedule Weekly Refresh (Cron):**
+   ```cron
+   0 3 * * 0 cd /var/www/amin && /usr/bin/python3 backend/import/import_stations.py >> /var/log/amin-import.log 2>&1
+   ```
+4. **Review Community Flags & Mark `last_verified`:**
+   ```sql
+   -- Inspect open station flags
+   SELECT f.id, f.flag_type, s.name, f.city, f.note, f.approx_lat, f.approx_lng, f.created_at
+   FROM station_flags f
+   LEFT JOIN stations s ON s.id = f.station_id
+   WHERE f.status = 'new'
+   ORDER BY f.created_at DESC;
+
+   -- After verifying a station's phone/hours, update last_verified & resolve the flag
+   UPDATE stations SET phone = '+212522000000', last_verified = CURDATE() WHERE id = ?;
+   UPDATE station_flags SET status = 'resolved' WHERE id = ?;
+   ```

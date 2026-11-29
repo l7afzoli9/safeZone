@@ -4,16 +4,19 @@ import type {
   AreaByType,
   AreaStatsPayload,
   AreaType,
+  CityStationCount,
   CreateReportInput,
   ExportedUserData,
   IncidentReport,
-  NearbyStation,
   NeighborhoodProperties,
-  PoliceStation,
   RecencyWindow,
   ReportsPayload,
   RouteHintPreset,
   RoutesPayload,
+  StationFlagInput,
+  StationFlagResponse,
+  StationRecord,
+  StationsResult,
   StreetProperties,
   TimeBucket,
   TimeBucketFilter,
@@ -23,6 +26,14 @@ import type {
   ZonesPayload,
 } from '../types';
 import { MIN_REPORTS } from '../constants/safety';
+import {
+  deriveCitiesFromCache,
+  readAllCachedStations,
+  readCachedCityStations,
+  saveMockStationFlag,
+  writeCachedCityStations,
+  writeStationsGroupedByCity,
+} from './stationsCache';
 import { storage } from './storage';
 
 /**
@@ -354,52 +365,137 @@ export const api = {
     return payload.preset_routes;
   },
 
-  async getNearbyStations(
-    lat = 33.586,
-    lon = -7.632,
-    radiusKm = 12
-  ): Promise<NearbyStation[]> {
-    const envBase = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_POLICE_API_URL;
-    const isLocalHost =
-      typeof window !== 'undefined' &&
-      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-    const apiBase = envBase || (isLocalHost ? 'http://127.0.0.1:8000' : '');
+  /**
+   * Fetch active police & gendarmerie stations by city or bbox.
+   * Uses 7-day per-city cache in localStorage for offline support.
+   * Swap target for production PHP backend: GET /api/stations?city=... | ?bbox=...
+   */
+  async getStations(params?: {
+    city?: string;
+    bbox?: [number, number, number, number];
+  }): Promise<StationsResult> {
+    const city = params?.city?.trim();
+    const bbox = params?.bbox;
 
-    if (apiBase) {
-      try {
-        const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 1200);
-        const res = await fetch(
-          `${apiBase}/stations/nearby?lat=${lat}&lon=${lon}&radius_km=${radiusKm}`,
-          { signal: controller.signal }
-        );
-        window.clearTimeout(timer);
-        if (res.ok) {
-          return (await res.json()) as NearbyStation[];
-        }
-      } catch {
-        // Gracefully fall back to bundled static stations.json when API server is offline
+    if (city) {
+      const cached = readCachedCityStations(city);
+      if (cached && (!navigator.onLine || cached.isFresh)) {
+        return {
+          stations: cached.stations,
+          fromCache: !navigator.onLine,
+          cachedAt: cached.fetchedAt,
+        };
       }
     }
 
-    const stations = await fetchMockJson<PoliceStation[]>('/mock/stations.json');
-    const toRad = (deg: number) => (deg * Math.PI) / 180;
-    const haversine = (aLat: number, aLon: number, bLat: number, bLon: number) => {
-      const dLat = toRad(bLat - aLat);
-      const dLon = toRad(bLon - aLon);
-      const x =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLon / 2) ** 2;
-      return 2 * 6371 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    try {
+      const payload = await fetchMockJson<{ stations: StationRecord[]; count?: number }>(
+        '/mock/stations.json'
+      );
+      let list = payload.stations ?? [];
+      writeStationsGroupedByCity(list);
+
+      if (city) {
+        const cityNorm = city.toLowerCase();
+        list = list.filter((s) => s.city.toLowerCase() === cityNorm);
+        const ts = writeCachedCityStations(city, list);
+        return { stations: list, fromCache: false, cachedAt: ts };
+      }
+
+      if (bbox) {
+        const [minLng, minLat, maxLng, maxLat] = bbox;
+        list = list.filter(
+          (s) =>
+            s.latitude >= minLat &&
+            s.latitude <= maxLat &&
+            s.longitude >= minLng &&
+            s.longitude <= maxLng
+        );
+      }
+
+      return { stations: list, fromCache: false, cachedAt: new Date().toISOString() };
+    } catch {
+      if (city) {
+        const fallbackCity = readCachedCityStations(city);
+        if (fallbackCity) {
+          return {
+            stations: fallbackCity.stations,
+            fromCache: true,
+            cachedAt: fallbackCity.fetchedAt,
+          };
+        }
+      }
+
+      const fallbackAll = readAllCachedStations();
+      if (fallbackAll.stations.length > 0) {
+        let filtered = fallbackAll.stations;
+        if (bbox) {
+          const [minLng, minLat, maxLng, maxLat] = bbox;
+          filtered = filtered.filter(
+            (s) =>
+              s.latitude >= minLat &&
+              s.latitude <= maxLat &&
+              s.longitude >= minLng &&
+              s.longitude <= maxLng
+          );
+        }
+        return {
+          stations: filtered,
+          fromCache: true,
+          cachedAt: fallbackAll.fetchedAt,
+        };
+      }
+
+      throw new Error('Unable to load stations');
+    }
+  },
+
+  /**
+   * Fetch cities with active station counts.
+   * Swap target for production PHP backend: GET /api/cities
+   */
+  async getCities(): Promise<CityStationCount[]> {
+    try {
+      const payload = await fetchMockJson<{ cities: CityStationCount[] }>('/mock/cities.json');
+      return payload.cities ?? [];
+    } catch {
+      const derived = deriveCitiesFromCache();
+      if (derived.length > 0) return derived;
+      throw new Error('Unable to load station cities');
+    }
+  },
+
+  /**
+   * Submit an anonymous station data correction or closure/missing report.
+   * Swap target for production PHP backend: POST /api/station-flags
+   */
+  async submitStationFlag(input: StationFlagInput): Promise<StationFlagResponse> {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const cleanedNote = input.note ? input.note.trim().slice(0, 280) : null;
+    const isMissing = input.flag_type === 'missing';
+    const response: StationFlagResponse = {
+      id: Math.floor(1000 + Math.random() * 9000),
+      status: 'new',
+      created_at: new Date().toISOString(),
     };
 
-    return stations
-      .map((st) => ({
-        ...st,
-        distance_km: Number(haversine(lat, lon, st.latitude, st.longitude).toFixed(2)),
-      }))
-      .filter((st) => st.distance_km <= radiusKm)
-      .sort((a, b) => a.distance_km - b.distance_km);
+    saveMockStationFlag({
+      ...response,
+      station_id: isMissing ? null : input.station_id,
+      flag_type: input.flag_type,
+      city: input.city ? input.city.trim().slice(0, 120) : null,
+      note: cleanedNote,
+      approx_lat:
+        isMissing && typeof input.approx_lat === 'number'
+          ? Number(input.approx_lat.toFixed(2))
+          : null,
+      approx_lng:
+        isMissing && typeof input.approx_lng === 'number'
+          ? Number(input.approx_lng.toFixed(2))
+          : null,
+    });
+
+    return response;
   },
 
   async exportMyData(): Promise<ExportedUserData> {

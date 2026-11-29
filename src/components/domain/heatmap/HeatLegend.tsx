@@ -78,14 +78,22 @@ export const HeatLegend: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-4 border-t border-[var(--border-subtle)] pt-2 text-[0.75rem] font-semibold text-[var(--text-secondary)]">
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-white bg-[#0369A1]" />
-                {t('heatmap.policeType')}
+                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-white bg-[#0F5C66]" />
+                {t('stations.types.dgsn')}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-white bg-[#B45309]" />
-                {t('heatmap.gendarmerieType')}
+                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-white bg-[#3B527E]" />
+                {t('stations.types.gendarmerie')}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-white bg-[#5E6C76]" />
+                {t('stations.types.unknown')}
               </span>
             </div>
+
+            <p className="text-[0.75rem] leading-snug text-[var(--text-muted)]">
+              {t('stations.disclaimer')} · {t('stations.osmAttribution')}
+            </p>
           </div>
         )}
       </div>
