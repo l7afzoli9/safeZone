@@ -17,6 +17,7 @@ import {
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api, RateLimitError } from '../services/api';
+import { storage } from '../services/storage';
 import { detectApproximateZone } from '../services/geo';
 import type { IncidentType, TimeBucket } from '../types';
 import { Button } from '../components/ui/Button';
@@ -170,6 +171,7 @@ export const ReportIncidentPage: React.FC = () => {
         is_anonymous: isAnonymous,
       });
       await refreshAll();
+      storage.markInstallHintEligible();
       setStep(4);
     } catch (err) {
       if (err instanceof RateLimitError) {
@@ -211,8 +213,6 @@ export const ReportIncidentPage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-4 px-4 py-5">
-      <EmergencyBanner />
-
       {step <= 3 && (
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-[1.375rem] font-extrabold text-[var(--text-primary)]">
@@ -550,6 +550,8 @@ export const ReportIncidentPage: React.FC = () => {
           </m.div>
         )}
       </AnimatePresence>
+
+      <EmergencyBanner />
     </div>
   );
 };

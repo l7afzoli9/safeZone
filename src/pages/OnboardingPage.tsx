@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { ChevronRight, Compass, EyeOff, MapPin, ShieldCheck } from 'lucide-react';
+import { Check, ChevronRight, Compass, EyeOff, MapPin, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { Button } from '../components/ui/Button';
@@ -45,7 +45,10 @@ export const OnboardingPage: React.FC = () => {
   const ActiveIcon = slideIcons[step] ?? ShieldCheck;
 
   return (
-    <div className="flex flex-1 flex-col justify-between gap-5 px-4 py-6">
+    <div
+      className="flex flex-1 flex-col justify-between gap-5 px-4 py-6"
+      style={{ background: 'var(--onboarding-gradient)' }}
+    >
       <div className="flex items-center justify-between gap-2">
         <span className="text-[0.875rem] font-semibold text-[var(--text-secondary)]">
           {t('onboarding.stepIndicator', { current: step + 1, total: TOTAL_STEPS })}
@@ -88,8 +91,26 @@ export const OnboardingPage: React.FC = () => {
             transition={{ duration: 0.22, ease: 'easeOut' }}
             className="flex flex-col gap-4"
           >
-            <div className="inline-flex h-14 w-14 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]">
-              <ActiveIcon className="h-7 w-7" aria-hidden="true" />
+            {/* Soft geometric brand illustration */}
+            <div
+              aria-hidden="true"
+              className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-4 shadow-[var(--shadow-card)]"
+            >
+              <svg viewBox="0 0 320 110" className="h-full w-full max-w-[300px]">
+                <circle cx="72" cy="56" r="42" fill="var(--teal-50)" opacity="0.9" />
+                <circle cx="246" cy="48" r="34" fill="var(--teal-100)" opacity="0.55" />
+                <path
+                  d="M24 92 C86 68, 148 98, 296 74"
+                  fill="none"
+                  stroke="var(--teal-200)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <circle cx="160" cy="54" r="30" fill="var(--primary)" opacity="0.12" />
+              </svg>
+              <span className="absolute inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--primary)] text-[var(--primary-ink)] shadow-sm">
+                <ActiveIcon className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
+              </span>
             </div>
 
             {step === 0 && (
@@ -136,16 +157,18 @@ export const OnboardingPage: React.FC = () => {
                   <h2 className="text-[0.9375rem] font-bold text-[var(--text-primary)]">
                     {t('onboarding.slide3.notTitle')}
                   </h2>
-                  <ul className="mt-2.5 flex flex-col gap-2">
+                  <ul className="mt-3 flex flex-col gap-2.5">
                     {notList.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-2.5 text-[0.9375rem] text-[var(--text-secondary)]"
+                        className="flex items-start gap-2.5 rounded-[var(--radius-md)] bg-[var(--bg-subtle)]/55 px-3 py-2 text-[0.9375rem] text-[var(--text-primary)]"
                       >
                         <span
                           aria-hidden="true"
-                          className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[var(--primary)]"
-                        />
+                          className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]"
+                        >
+                          <Check className="h-3.5 w-3.5" strokeWidth={2.25} />
+                        </span>
                         <span>{item}</span>
                       </li>
                     ))}
