@@ -66,7 +66,6 @@ export const BottomNav: React.FC = () => {
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
-            aria-label={t('nav.openMenu')}
             className={cn(
               'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)] cursor-pointer',
               drawerOpen && 'bg-[var(--primary-soft)]/70 text-[var(--primary)]'

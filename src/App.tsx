@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
+import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import { ThemeProvider } from './context/ThemeContext';
 import { I18nProvider, useI18n } from './i18n';
 import { AppProvider, useApp } from './context/AppContext';
@@ -69,18 +69,20 @@ const AppShellRoutes: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <I18nProvider>
-          <AppProvider>
-            <BrowserRouter>
-              <AppToaster />
-              <AppShellRoutes />
-            </BrowserRouter>
-          </AppProvider>
-        </I18nProvider>
-      </ThemeProvider>
-    </MotionConfig>
+    <LazyMotion features={domAnimation}>
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider>
+          <I18nProvider>
+            <AppProvider>
+              <BrowserRouter>
+                <AppToaster />
+                <AppShellRoutes />
+              </BrowserRouter>
+            </AppProvider>
+          </I18nProvider>
+        </ThemeProvider>
+      </MotionConfig>
+    </LazyMotion>
   );
 };
 

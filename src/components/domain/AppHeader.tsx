@@ -50,7 +50,7 @@ export const AppHeader: React.FC = () => {
                   type="button"
                   onClick={() => handleSelectLang(code)}
                   aria-pressed={active}
-                  aria-label={t(`languages.${code}`)}
+                  aria-label={`${t(`languages.short.${code}`)} — ${t(`languages.${code}`)}`}
                   className={cn(
                     'min-h-[36px] min-w-[36px] rounded-full px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer',
                     active

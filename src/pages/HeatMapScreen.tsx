@@ -330,7 +330,6 @@ export const HeatMapScreen: React.FC = () => {
               <button
                 type="button"
                 aria-pressed={showStations}
-                aria-label={t('stations.layerToggleAria')}
                 onClick={handleToggleStations}
                 className={
                   showStations

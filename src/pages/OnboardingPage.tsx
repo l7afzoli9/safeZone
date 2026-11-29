@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { ChevronRight, Compass, EyeOff, MapPin, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
@@ -79,7 +80,7 @@ export const OnboardingPage: React.FC = () => {
 
       <div className="flex-1 py-2">
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             key={step}
             initial={{ opacity: 0, x: dir === 'rtl' ? -14 : 14 }}
             animate={{ opacity: 1, x: 0 }}
@@ -184,7 +185,7 @@ export const OnboardingPage: React.FC = () => {
                 </button>
               </>
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
 

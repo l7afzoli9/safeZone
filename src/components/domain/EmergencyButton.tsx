@@ -21,12 +21,10 @@ export const EmergencyCallButton: React.FC<EmergencyCallButtonProps> = ({
   const rawNumber = isPolice ? '19' : '177';
   const displayNumber = formatNumber(isPolice ? 19 : 177, { useGrouping: false });
   const label = t(isPolice ? 'emergency.policeLabel' : 'emergency.gendarmerieLabel');
-  const ariaLabel = t(isPolice ? 'emergency.policeAria' : 'emergency.gendarmerieAria');
 
   return (
     <a
       href={`tel:${rawNumber}`}
-      aria-label={ariaLabel}
       className={cn(
         'group flex min-h-[52px] items-center justify-between gap-2.5 rounded-[var(--radius-md)] border border-[var(--alert-border)] bg-[var(--alert-soft)] px-3.5 py-2.5 text-[var(--alert-soft-ink)] transition-all hover:brightness-95 active:scale-[0.985]',
         compact && 'min-h-[44px] px-3 py-2',
