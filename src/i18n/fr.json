@@ -43,7 +43,7 @@
     "phase2Badge": "Aperçu Phase 2",
     "unverifiedLabel": "Signalé par les utilisateurs, non vérifié",
     "justNow": "À l'instant",
-    "anonymousBadge": "Anonyme"
+    "anonymousBadge": "Sans votre nom"
   },
   "emergency": {
     "cardTitle": "Urgences officielles",
@@ -100,8 +100,8 @@
         "body": "Amin ne conserve ni carnet d'adresses ni historique de vos déplacements."
       },
       {
-        "title": "3. Signalements anonymes et expiration",
-        "body": "Les signalements sont anonymes par défaut, soumis à une limite anti-abus et expirent automatiquement après 14 jours."
+        "title": "3. Signalements sans votre nom et expiration",
+        "body": "Votre nom n'est jamais publié sur les signalements, qui sont soumis à une limite anti-abus et expirent automatiquement après 14 jours."
       },
       {
         "title": "4. Vos droits d'accès et de suppression",
@@ -121,7 +121,7 @@
     "activeTripBannerDesc": "Votre lien de suivi temporaire est actif.",
     "viewTripCta": "Voir le trajet",
     "quickReportTitle": "Signaler un incident",
-    "quickReportDesc": "Partagez un fait par quartier et créneau horaire, anonymement.",
+    "quickReportDesc": "Partagez un fait par quartier et créneau horaire, sans votre nom.",
     "quickReportCta": "Signaler un incident",
     "recentReportsTitle": "Signalements récents à proximité",
     "recentReportsSubtitle": "Informations communautaires récentes par quartier",
@@ -172,7 +172,7 @@
     "noteLabel": "Description courte",
     "notePlaceholder": "Restez factuel, sans nommer ni décrire de personnes précises…",
     "charCounter": "{{count}} / {{max}} caractères",
-    "anonymousLabel": "Publier de manière anonyme",
+    "anonymousLabel": "Publier sans votre nom",
     "anonymousDesc": "Recommandé. Votre pseudonyme n'est jamais affiché publiquement.",
     "submitBtn": "Envoyer le signalement",
     "rateLimitError": "Limite atteinte ({{max}} signalements par heure) pour éviter les abus. Réessayez plus tard.",
@@ -180,7 +180,7 @@
     "requiredZoneError": "Veuillez sélectionner un quartier approximatif.",
     "requiredTimeError": "Veuillez choisir une tranche horaire.",
     "successTitle": "Merci pour votre contribution",
-    "successBody": "Votre signalement a été enregistré de façon anonyme pour ce quartier et sera pris en compte dans la fenêtre communautaire.",
+    "successBody": "Votre signalement a été enregistré sans votre nom pour ce quartier et sera pris en compte dans la fenêtre communautaire.",
     "successRetention": "Les signalements sont modérés en cas de litige et expirent automatiquement après 14 jours.",
     "anotherBtn": "Nouveau signalement",
     "doneBtn": "Retour à l'accueil"
@@ -340,7 +340,7 @@
     "disclaimer": "Les données des postes peuvent être incomplètes ou obsolètes",
     "osmAttribution": "© Contributeurs OpenStreetMap",
     "flagFormTitle": "Signaler un problème (poste)",
-    "flagFormSubtitle": "Contribution anonyme sans identifiant personnel",
+    "flagFormSubtitle": "Contribution sans votre nom ni identifiant public",
     "flagTypeLabel": "Type de signalement",
     "flagTypes": {
       "wrong_info": "Informations incorrectes (téléphone, nom, horaires)",

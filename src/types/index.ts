@@ -91,8 +91,8 @@ export interface ActiveTrip {
   started_at: string;
   expires_at: string;
   last_update_at: string;
-  approx_lat: number;
-  approx_lng: number;
+  approx_lat: number | null;
+  approx_lng: number | null;
 }
 
 export interface CreateTripInput {

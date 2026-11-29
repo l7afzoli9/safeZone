@@ -524,6 +524,7 @@ export const api = {
         ? crypto.randomUUID().replace(/-/g, '').slice(0, 20)
         : Math.random().toString(36).slice(2) + Date.now().toString(36);
 
+    // Placeholder coordinates removed: trips carry no location coordinates by default
     const created: ActiveTrip = {
       id: createId('trip'),
       share_token: randomToken,
@@ -533,8 +534,8 @@ export const api = {
       started_at: now.toISOString(),
       expires_at: expires.toISOString(),
       last_update_at: now.toISOString(),
-      approx_lat: 33.586,
-      approx_lng: -7.632,
+      approx_lat: null,
+      approx_lng: null,
     };
     storage.setActiveTrip(created);
     return created;

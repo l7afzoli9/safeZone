@@ -104,20 +104,22 @@ export const TripStatusPage: React.FC = () => {
         )}
       </Card>
 
-      <Card className="flex flex-col gap-2">
-        <div className="flex items-center gap-2 text-[0.9375rem] font-bold text-[var(--text-primary)]">
-          <MapPin className="h-4 w-4 text-[var(--primary)]" strokeWidth={1.75} aria-hidden="true" />
-          <span>{t('tripStatus.approxAreaTitle')}</span>
-        </div>
-        <p className="text-[0.875rem] text-[var(--text-secondary)]">
-          {t('tripStatus.approxAreaDesc')}
-        </p>
-        <p dir="ltr" className="tabular-nums text-[0.8125rem] font-semibold text-[var(--primary)]">
-          <bdi>
-            {trip.approx_lat.toFixed(2)}, {trip.approx_lng.toFixed(2)}
-          </bdi>
-        </p>
-      </Card>
+      {trip.approx_lat !== null && trip.approx_lng !== null && (
+        <Card className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 text-[0.9375rem] font-bold text-[var(--text-primary)]">
+            <MapPin className="h-4 w-4 text-[var(--primary)]" strokeWidth={1.75} aria-hidden="true" />
+            <span>{t('tripStatus.approxAreaTitle')}</span>
+          </div>
+          <p className="text-[0.875rem] text-[var(--text-secondary)]">
+            {t('tripStatus.approxAreaDesc')}
+          </p>
+          <p dir="ltr" className="tabular-nums text-[0.8125rem] font-semibold text-[var(--primary)]">
+            <bdi>
+              {trip.approx_lat.toFixed(2)}, {trip.approx_lng.toFixed(2)}
+            </bdi>
+          </p>
+        </Card>
+      )}
 
       <Card className="flex flex-col gap-3">
         <p className="text-[0.875rem] font-semibold text-[var(--text-secondary)]">

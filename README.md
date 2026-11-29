@@ -13,8 +13,8 @@
 - **Bilingual RTL/LTR & Theming:** Instant switching across French (`fr`, LTR) and Modern Standard Arabic (`ar`, RTL) in the top app bar and Settings, plus `System / Light / Dark` themes persisted in `localStorage`.
 - **Law 09-08 Data Controls:** Full JSON data export and immediate local data deletion in Settings (accessible from the top app bar gear icon).
 
-> **Aperçu / Pending Production Data Task (Separate from UI/UX Merge):**
-> The heat map on `/routes` is an **`Aperçu` powered by synthetic data** (`/public/mock/*.json` and mock `.geojson`). Real base map coverage is not yet included in `/public/mock/`. Before production release, generate street and neighborhood GeoJSON extracts for Casablanca, Rabat, and Marrakech from a local Geofabrik Morocco `.osm.pbf` snapshot using `osmium`, verify payload budgets on mid-range mobile devices, review Arabic and French neighborhood labels locally, and point `src/services/api.ts` at the deployed PHP + MySQL endpoints below.
+> **Pending Production Data Task (Separate from UI/UX Merge):**
+> The heat map on `/routes` is an **`Aperçu` powered by synthetic data** (`/public/mock/*.json` and mock `.geojson`). Real base map coverage is not yet included in `/public/mock/`. Before production release, generate street and neighborhood GeoJSON extracts for Casablanca, Rabat, and Marrakech from a local Geofabrik Morocco `.osm.pbf` snapshot using `osmium`, verify payload budgets on mid-range mobile devices, review Arabic and French neighborhood labels locally, and complete [`BACKEND_PLAN.md`](BACKEND_PLAN.md) + Law 09-08 legal sign-off before deploying PHP + MySQL endpoints.
 
 > **Device Verification Status:** Physical iOS hardware (`iPhone` Safari & WKWebView), physical Android hardware, and native in-app WebViews (Instagram/WhatsApp/Facebook) remain **UNVERIFIED** (`NOT TESTED`) — verified only in headless Playwright WebKit 27.2 and Chromium emulation. Run the manual test suite in [`PHYSICAL_DEVICE_CHECKLIST.md`](PHYSICAL_DEVICE_CHECKLIST.md) on real phones and see [`APP_OVERVIEW.md`](APP_OVERVIEW.md#6-device-verification--known-unverified-paths).
 
