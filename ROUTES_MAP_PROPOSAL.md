@@ -1,6 +1,6 @@
 # Amin PWA — `/routes` Base Map & Heat Map Proposal + Diagnostic Evidence
 
-> **Status:** Diagnostic evidence and Steps 2–3 proposals only — **NO CODE OR MAP DOWNLOADS IMPLEMENTED YET**. Waiting for approval on Step 2 before downloading Geofabrik `.osm.pbf` data or modifying application/mock files.
+> **Status:** Compact `/routes` header implemented on `staging` (`c6d2ba2`). Casablanca-only PMTiles built into `%TEMP%\amin-map-build\casablanca.pmtiles` (`5,941,292` bytes / `5.67 MiB`); paused before copying to `public/maps/` or integrating UI tile rendering.
 
 ---
 
@@ -68,13 +68,51 @@ Because `PMTiles` reads specific tiles via **`HTTP Range: bytes=...`** requests 
   - **Dark (`Deep Sea`):** `#101A20` land, `#1B2C36` subtle buildings, `#253A46` minor roads, `#0B222C` water, `#B8C7CF` labels under dark sequential teal (`#1A4149`–`#82D8E2`).
 - Bind label preference dynamically (`name:fr` for `fr`, `name:ar` with `name` fallback for `ar`).
 
-### 4. Required ODbL Attribution
+### 4. Required Attribution (`CC-BY 4.0` + `ODbL`)
 
-- Display visible, clickable OpenStreetMap ODbL attribution on the map corner and legend footer:
-  - English / canonical link: `© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL)`
-  - French UI: `© Contributeurs OpenStreetMap (ODbL)` linking to `https://www.openstreetmap.org/copyright`
-  - Arabic UI: `© مساهمو OpenStreetMap (ODbL)` linking to `https://www.openstreetmap.org/copyright`
-  *(If standard OpenMapTiles schema rules are used, include schema credit if required; note ODbL Share-Alike obligations if raw `.pmtiles` are publicly redistributed.)*
+- Display visible, clickable OpenMapTiles (`CC-BY 4.0`) and OpenStreetMap (`ODbL`) attribution on the map and build notes:
+  - Attribution text with links: [© OpenMapTiles](https://openmaptiles.org/) [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+  - HTML equivalent: `&copy; <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>`
+  - French UI: `© OpenMapTiles © Contributeurs OpenStreetMap` (with links to `https://openmaptiles.org/` and `https://www.openstreetmap.org/copyright`)
+  - Arabic UI: `© OpenMapTiles © مساهمو OpenStreetMap` (with links to `https://openmaptiles.org/` and `https://www.openstreetmap.org/copyright`)
+  *(Note: ODbL Share-Alike obligations apply if derived `.pmtiles` extracts are publicly redistributed; OpenMapTiles schema design requires visible credit under CC-BY 4.0.)*
+
+---
+
+## Build Notes — Casablanca Base Map Archive (`2026-11-29`)
+
+- **Required attribution:** [© OpenMapTiles](https://openmaptiles.org/) [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+- **JDK runtime (isolated from system JDK 17):** Eclipse Temurin JDK `21.0.13.1+2` installed at `%LOCALAPPDATA%\Programs\Eclipse Adoptium\jdk-21.0.13.1+2` (ZIP SHA-256 verified: `bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2`). Global system `java -version` remains `17.0.12`.
+- **Tile generator:** `planetiler.jar` `v0.10.2` (`https://github.com/onthegomap/planetiler/releases/download/v0.10.2/planetiler.jar`), verified SHA-256: `f310bd0413e2e4512b27f4046d418664e8e1d3bf31603c2a70e23de06c167e4d` (`93,278,824` bytes), built in `%TEMP%\amin-map-build\`.
+- **Source OSM extract:** Geofabrik `morocco-latest.osm.pbf` (`https://download.geofabrik.de/africa/morocco-latest.osm.pbf`) stored in `%TEMP%\amin-map-build\morocco-latest.osm.pbf`:
+  - **Size:** `244,834,710` bytes (`233.4 MiB`)
+  - **Upstream `Last-Modified`:** `Sun, 29 Nov 2026 07:14:19 GMT` (`2026-11-29T07:14:19Z`)
+  - **Downloaded (UTC):** `2026-11-29T23:39:24.4307520Z`
+  - **MD5:** `216ba7cae25142c06a352baf4c145e0a` (matched Geofabrik `.md5`)
+  - **SHA-256:** `fa33f42165397642e317998448e71c96fe377b1bb2b3375c052597887dc07a70`
+- **Reference datasets fetched via `--download` into `%TEMP%\amin-map-build\sources`:**
+  - `lake_centerline.shp.zip` (`https://github.com/acalcutt/osm-lakelines/releases/download/v12/lake_centerline.shp.zip`, MIT / OSM ODbL)
+  - `water-polygons-split-3857.zip` (`https://osmdata.openstreetmap.de/download/water-polygons-split-3857.zip`, OSM ODbL)
+  - `natural_earth_vector.sqlite.zip` (`https://naciscdn.org/naturalearth/packages/natural_earth_vector.sqlite.zip`, Public Domain)
+- **Build command:**
+  ```powershell
+  & "$env:LOCALAPPDATA\Programs\Eclipse Adoptium\jdk-21.0.13.1+2\bin\java.exe" -Xmx2g -jar "$env:TEMP\amin-map-build\planetiler.jar" `
+    "--osm_path=$env:TEMP\amin-map-build\morocco-latest.osm.pbf" `
+    "--download" `
+    "--download_dir=$env:TEMP\amin-map-build\sources" `
+    "--tmpdir=$env:TEMP\amin-map-build\tmp" `
+    "--download_threads=4" `
+    "--bounds=-7.82,33.36,-7.42,33.65" `
+    "--maxzoom=14" `
+    "--force" `
+    "--output=$env:TEMP\amin-map-build\casablanca.pmtiles"
+  ```
+- **Output archive (`%TEMP%\amin-map-build\casablanca.pmtiles`, staged out of repo pending approval):**
+  - **Exact file size:** `5,941,292` bytes (`5.67 MiB`, `5.9 MB` decimal)
+  - **SHA-256:** `3e9bb6868bb83971459d2ba7a8a44b7f6aaecebac9fda42c816531d1b4d2609b`
+  - **Timestamp (UTC):** `2026-11-29T23:51:03.1307082Z`
+  - **PMTiles v3 header:** zoom `0–14`, bounds `-7.82,33.36,-7.42,33.65` (`minLon,minLat,maxLon,maxLat`), center `-7.62,33.505` @ z10, `428` addressed tiles (`409` entries / `397` unique tile contents), `450,974` features, MVT gzip-compressed.
+- **Git exclusion:** `.gitignore` ignores `*.pmtiles`, `*.mbtiles`, `*.osm.pbf`, `*.osm.pbf.md5`, `planetiler.jar`, and `/data/`.
 
 ---
 

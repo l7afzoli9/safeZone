@@ -12,3 +12,12 @@ Thumbs.db
 
 .venv/
 __pycache__/
+
+# Map tile build inputs & Planetiler outputs (keep binaries out of git)
+*.pmtiles
+*.mbtiles
+*.osm.pbf
+*.osm.pbf.md5
+planetiler.jar
+/data/
+
