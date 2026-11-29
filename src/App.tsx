@@ -9,13 +9,9 @@ import { AppToaster } from './components/ui/Toast';
 import { AppHeader } from './components/domain/AppHeader';
 import { BottomNav } from './components/domain/BottomNav';
 import { LoadingListSkeleton } from './components/domain/EmptyState';
+import { HomePage } from './pages/HomePage';
+import { OnboardingPage } from './pages/OnboardingPage';
 
-const OnboardingPage = lazy(() =>
-  import('./pages/OnboardingPage').then((mod) => ({ default: mod.OnboardingPage }))
-);
-const HomePage = lazy(() =>
-  import('./pages/HomePage').then((mod) => ({ default: mod.HomePage }))
-);
 const ReportIncidentPage = lazy(() =>
   import('./pages/ReportIncidentPage').then((mod) => ({ default: mod.ReportIncidentPage }))
 );

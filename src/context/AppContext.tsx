@@ -30,11 +30,11 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [session, setSession] = useState<UserSession | null>(null);
-  const [activeTrip, setActiveTrip] = useState<ActiveTrip | null>(null);
+  const [session, setSession] = useState<UserSession | null>(() => storage.getSession());
+  const [activeTrip, setActiveTrip] = useState<ActiveTrip | null>(() => storage.getActiveTrip());
   const [zones, setZones] = useState<Zone[]>([]);
   const [minDisplayThreshold, setMinDisplayThreshold] = useState<number>(5);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(() => storage.getSession() === null);
   const [error, setError] = useState<boolean>(false);
 
   const refreshAll = useCallback(async () => {

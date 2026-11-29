@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight, Compass, Flag, Layers, Navigation, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../i18n';
@@ -9,11 +9,25 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmergencyCard } from '../components/domain/EmergencyButton';
+import { InstallHintCard } from '../components/domain/InstallHintCard';
 import { ReportCard } from '../components/domain/ReportCard';
 import { EmptyState, ErrorState, LoadingListSkeleton } from '../components/domain/EmptyState';
-import { NearestStationsSheet } from '../components/domain/stations/NearestStationsSheet';
-import { StationFlagForm } from '../components/domain/stations/StationFlagForm';
-import { StationSheet } from '../components/domain/stations/StationSheet';
+
+const NearestStationsSheet = lazy(() =>
+  import('../components/domain/stations/NearestStationsSheet').then((m) => ({
+    default: m.NearestStationsSheet,
+  }))
+);
+const StationFlagForm = lazy(() =>
+  import('../components/domain/stations/StationFlagForm').then((m) => ({
+    default: m.StationFlagForm,
+  }))
+);
+const StationSheet = lazy(() =>
+  import('../components/domain/stations/StationSheet').then((m) => ({
+    default: m.StationSheet,
+  }))
+);
 
 export const HomePage: React.FC = () => {
   const { t } = useI18n();
@@ -112,31 +126,37 @@ export const HomePage: React.FC = () => {
       {/* Emergency Official Numbers (19 & 177) */}
       <EmergencyCard onFindNearestStation={() => setNearestOpen(true)} />
 
-      <NearestStationsSheet
-        open={nearestOpen}
-        onOpenChange={setNearestOpen}
-        onSelectStation={(st) => {
-          setSelectedStation(st);
-          setStationSheetOpen(true);
-        }}
-      />
+      <InstallHintCard />
 
-      <StationSheet
-        station={selectedStation}
-        open={stationSheetOpen}
-        onOpenChange={setStationSheetOpen}
-        onReportProblem={(st) => {
-          setSelectedStation(st);
-          setStationSheetOpen(false);
-          setFlagOpen(true);
-        }}
-      />
+      {(nearestOpen || stationSheetOpen || flagOpen) && (
+        <Suspense fallback={null}>
+          <NearestStationsSheet
+            open={nearestOpen}
+            onOpenChange={setNearestOpen}
+            onSelectStation={(st) => {
+              setSelectedStation(st);
+              setStationSheetOpen(true);
+            }}
+          />
 
-      <StationFlagForm
-        station={selectedStation}
-        open={flagOpen}
-        onOpenChange={setFlagOpen}
-      />
+          <StationSheet
+            station={selectedStation}
+            open={stationSheetOpen}
+            onOpenChange={setStationSheetOpen}
+            onReportProblem={(st) => {
+              setSelectedStation(st);
+              setStationSheetOpen(false);
+              setFlagOpen(true);
+            }}
+          />
+
+          <StationFlagForm
+            station={selectedStation}
+            open={flagOpen}
+            onOpenChange={setFlagOpen}
+          />
+        </Suspense>
+      )}
 
       {/* Quick Link to Merged Map & Itineraries */}
       <Link

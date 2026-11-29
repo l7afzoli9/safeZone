@@ -410,5 +410,10 @@
     },
     "endedTitle": "Ce trajet est terminé",
     "endedDesc": "Le partage a pris fin ou expiré. Amin ne conserve aucun historique des déplacements."
+  },
+  "pwa": {
+    "installTitle": "Installer Amin sur l'écran d'accueil",
+    "installDesc": "Accédez aux numéros d'urgence et à vos données hors ligne en un geste.",
+    "installBtn": "Installer l'application"
   }
 }
