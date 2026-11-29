@@ -5,14 +5,17 @@ import {
   Flag,
   Home,
   Menu,
+  Navigation,
   Settings,
   ShieldCheck,
 } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { BottomSheet } from '../ui/BottomSheet';
 
 export const BottomNav: React.FC = () => {
+  const { activeTrip } = useApp();
   const { t } = useI18n();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -24,6 +27,11 @@ export const BottomNav: React.FC = () => {
   ];
 
   const secondaryItems = [
+    {
+      to: activeTrip ? '/trip/active' : '/trip/new',
+      label: activeTrip ? t('nav.activeTrip') : t('nav.startTrip'),
+      icon: Navigation,
+    },
     {
       to: '/settings',
       label: t('nav.settings'),

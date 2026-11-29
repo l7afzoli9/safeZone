@@ -10,7 +10,7 @@ const LANG_ORDER: Language[] = ['fr', 'ar'];
 
 export const AppHeader: React.FC = () => {
   const { language, setLanguage, t } = useI18n();
-  const { updateSession } = useApp();
+  const { activeTrip, updateSession } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const isSettings = location.pathname === '/settings';
@@ -37,6 +37,16 @@ export const AppHeader: React.FC = () => {
         </button>
 
         <div className="flex items-center gap-1.5">
+          {activeTrip && (
+            <button
+              type="button"
+              onClick={() => navigate('/trip/active')}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-2.5 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] cursor-pointer"
+            >
+              <span className="h-2 w-2 rounded-full bg-[var(--primary)] motion-safe:animate-pulse" aria-hidden="true" />
+              <span>{t('nav.activeTrip')}</span>
+            </button>
+          )}
           <div
             role="group"
             aria-label={t('languages.switcherLabel')}

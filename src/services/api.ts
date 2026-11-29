@@ -1,11 +1,13 @@
 import type { FeatureCollection, LineString, Polygon } from 'geojson';
 import type {
+  ActiveTrip,
   AreaAggregate,
   AreaByType,
   AreaStatsPayload,
   AreaType,
   CityStationCount,
   CreateReportInput,
+  CreateTripInput,
   ExportedUserData,
   IncidentReport,
   NeighborhoodProperties,
@@ -498,12 +500,98 @@ export const api = {
     return response;
   },
 
+  async getActiveTrip(): Promise<ActiveTrip | null> {
+    const trip = storage.getActiveTrip();
+    if (!trip) return null;
+    if (Date.now() >= new Date(trip.expires_at).getTime() || trip.status === 'ended') {
+      storage.setActiveTrip(null);
+      return null;
+    }
+    return trip;
+  },
+
+  async getTripByToken(token: string): Promise<ActiveTrip | null> {
+    const trip = await this.getActiveTrip();
+    if (!trip || trip.share_token !== token) return null;
+    return trip;
+  },
+
+  async startTrip(input: CreateTripInput): Promise<ActiveTrip> {
+    const now = new Date();
+    const expires = new Date(now.getTime() + input.duration_minutes * 60 * 1000);
+    const randomToken =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID().replace(/-/g, '').slice(0, 20)
+        : Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+    const created: ActiveTrip = {
+      id: createId('trip'),
+      share_token: randomToken,
+      duration_minutes: input.duration_minutes,
+      note: input.note.trim() ? input.note.trim().slice(0, 140) : null,
+      status: 'active',
+      started_at: now.toISOString(),
+      expires_at: expires.toISOString(),
+      last_update_at: now.toISOString(),
+      approx_lat: 33.586,
+      approx_lng: -7.632,
+    };
+    storage.setActiveTrip(created);
+    return created;
+  },
+
+  async pauseTrip(): Promise<ActiveTrip | null> {
+    const trip = await this.getActiveTrip();
+    if (!trip) return null;
+    const updated: ActiveTrip = {
+      ...trip,
+      status: 'paused',
+      last_update_at: new Date().toISOString(),
+    };
+    storage.setActiveTrip(updated);
+    return updated;
+  },
+
+  async resumeTrip(): Promise<ActiveTrip | null> {
+    const trip = await this.getActiveTrip();
+    if (!trip) return null;
+    const updated: ActiveTrip = {
+      ...trip,
+      status: 'active',
+      last_update_at: new Date().toISOString(),
+    };
+    storage.setActiveTrip(updated);
+    return updated;
+  },
+
+  async triggerTripAlert(): Promise<ActiveTrip | null> {
+    const trip = await this.getActiveTrip();
+    if (!trip) return null;
+    const updated: ActiveTrip = {
+      ...trip,
+      status: 'alerted',
+      last_update_at: new Date().toISOString(),
+    };
+    storage.setActiveTrip(updated);
+    return updated;
+  },
+
+  async endTrip(): Promise<void> {
+    // Strictly delete live trip state so zero movement history persists
+    storage.setActiveTrip(null);
+    storage.markInstallHintEligible();
+  },
+
   async exportMyData(): Promise<ExportedUserData> {
-    const session = await this.getSession();
+    const [session, active_trip] = await Promise.all([
+      this.getSession(),
+      this.getActiveTrip(),
+    ]);
     return {
       exported_at: new Date().toISOString(),
-      schema_version: '1.2.0',
+      schema_version: '1.3.0',
       session,
+      active_trip,
       submitted_reports: storage.getUserReports(),
     };
   },

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Compass, Flag, Layers, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Compass, Flag, Layers, Navigation, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
@@ -17,7 +17,7 @@ import { StationSheet } from '../components/domain/stations/StationSheet';
 
 export const HomePage: React.FC = () => {
   const { t } = useI18n();
-  const { zones, loading: appLoading, error: appError, refreshAll } = useApp();
+  const { activeTrip, zones, loading: appLoading, error: appError, refreshAll } = useApp();
   const navigate = useNavigate();
 
   const [reports, setReports] = useState<IncidentReport[]>([]);
@@ -64,9 +64,9 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5 px-4 py-5">
-      {/* Greeting & Primary Action */}
-      <section aria-labelledby="home-hero-title">
-        <p className="mb-2.5 text-[0.9375rem] font-medium text-[var(--text-secondary)]">
+      {/* Greeting & Primary Share Trip Hero + Quick Incident Report */}
+      <section aria-labelledby="home-hero-title" className="flex flex-col gap-3">
+        <p className="text-[0.9375rem] font-medium text-[var(--text-secondary)]">
           {t(greetingKey)}
         </p>
 
@@ -77,26 +77,36 @@ export const HomePage: React.FC = () => {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h1 id="home-hero-title" className="text-[1.375rem] font-extrabold leading-tight">
-                {t('home.quickReportTitle')}
+                {activeTrip ? t('home.activeTripBannerTitle') : t('home.heroTitle')}
               </h1>
               <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-white/90">
-                {t('home.quickReportDesc')}
+                {activeTrip ? t('home.activeTripBannerDesc') : t('home.heroDesc')}
               </p>
             </div>
             <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15">
-              <Flag className="h-5 w-5" aria-hidden="true" />
+              <Navigation className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
           <Button
             size="lg"
             fullWidth
-            onClick={() => navigate('/report')}
-            className="mt-4 bg-white text-[#0F5C66] hover:bg-white/90"
+            onClick={() => navigate(activeTrip ? '/trip/active' : '/trip/new')}
+            className="mt-4 bg-white text-[#0E5A63] hover:bg-white/90"
           >
-            <Flag className="h-4 w-4" aria-hidden="true" />
-            <span>{t('home.quickReportCta')}</span>
+            <Navigation className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>{activeTrip ? t('home.viewTripCta') : t('home.shareTripCta')}</span>
           </Button>
         </Card>
+
+        <Button
+          variant="outline"
+          size="md"
+          fullWidth
+          onClick={() => navigate('/report')}
+        >
+          <Flag className="h-4 w-4 text-[var(--primary)]" strokeWidth={1.75} aria-hidden="true" />
+          <span>{t('home.quickReportTitle')}</span>
+        </Button>
       </section>
 
       {/* Emergency Official Numbers (19 & 177) */}
