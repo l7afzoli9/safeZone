@@ -23,8 +23,9 @@ This checklist covers real-phone validation required **before merging `staging` 
 | **2. Copy-Link & Fallbacks** | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
 | **3. Alert During Active Trip (`1.2 s` Hold)** | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
 | **4. Sharing Inside WebView (End-to-End)** | — | — | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
+| **5. Location Denied & Consent Prompt** | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
 
-*(Update each cell above to `PASS` or `FAIL` with device model & OS version in Section 5 once tested on hardware.)*
+*(Update each cell above to `PASS` or `FAIL` with device model & OS version in Section 6 once tested on hardware.)*
 
 ---
 
@@ -79,7 +80,20 @@ This checklist covers real-phone validation required **before merging `staging` 
 
 ---
 
-## 5. Hardware Test Log (Fill During Real-Phone Run)
+## 5. Location Denied & Consent Prompt (`/report` & `Postes proches`)
+
+Verify on both a real Android phone and a real iPhone that denying location consent (both in-app and at the OS permission prompt) keeps incident reporting and station lookup functional without calling geolocation prematurely.
+
+| ID | Test Case & Expected Behavior | Android (Chrome / WebViews) | iPhone (Safari / WKWebView) | Notes |
+| :---: | :--- | :---: | :---: | :--- |
+| `LOC-01` | **In-app consent `false` on `/report` Step 2:** Tap **Estimer mon quartier actuel**. OS geolocation prompt does **not** appear; inline consent prompt (**Autorisation de localisation requise**) displays cleanly; user can dismiss with **Annuler**, select a neighborhood manually, and complete Step 3 submission. | `NOT TESTED` | `NOT TESTED` | |
+| `LOC-02` | **In-app consent `false` on `Postes proches`:** Open `/routes` -> **Postes proches** -> tap **Utiliser ma position (une fois)**. OS geolocation prompt does **not** appear; inline consent prompt displays cleanly; user can pick a city/neighborhood manually to view top-3 stations. | `NOT TESTED` | `NOT TESTED` | |
+| `LOC-03` | **OS location permission denied on `/report` Step 2:** Enable consent (**Autoriser sur cet appareil** or via `/settings`), then choose **Don't Allow / Deny** on the native Android/iOS OS location dialog. Verify fallback notice (**Position indisponible. Sélectionnez votre quartier dans la liste.**), search/neighborhood picker remains responsive, and report submits to Step 4. | `NOT TESTED` | `NOT TESTED` | |
+| `LOC-04` | **OS location permission denied on `Postes proches`:** With in-app consent enabled, choose **Don't Allow / Deny** on the native Android/iOS OS location dialog when tapping **Utiliser ma position (une fois)**. Verify warning message (**Position refusée ou indisponible…**), manual city/neighborhood dropdown ranks top-3 stations cleanly, and `19` / `177` remain visible. | `NOT TESTED` | `NOT TESTED` | |
+
+---
+
+## 6. Hardware Test Log (Fill During Real-Phone Run)
 
 | Date | Tester | Device & OS | Browser / App Version | Result Summary (`PASS`/`FAIL`) | Defects / Follow-Up Notes |
 | :--- | :--- | :--- | :--- | :---: | :--- |
