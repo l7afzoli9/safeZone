@@ -109,7 +109,7 @@
 }
 
 /* Leaflet canvas integration & theme-aware controls */
-.leaflet-container {
+.app-shell .leaflet-container {
   font-family: inherit;
   background-color: var(--bg-canvas);
   z-index: 1;

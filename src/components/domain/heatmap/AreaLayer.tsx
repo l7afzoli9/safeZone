@@ -21,6 +21,7 @@ import type {
   StationRecord,
   StreetProperties,
 } from '../../../types';
+import { Badge } from '../../ui/Badge';
 import { cn } from '../../../lib/cn';
 import type { SelectedAreaInfo } from './AreaSheet';
 import { StationLayer } from '../stations/StationLayer';
@@ -38,6 +39,7 @@ interface AreaLayerProps {
   onSelectArea: (area: SelectedAreaInfo) => void;
   offline: boolean;
   onTileFailure?: () => void;
+  topStartOverlay?: React.ReactNode;
 }
 
 const FitBoundsHelper: React.FC<{
@@ -90,6 +92,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   onSelectStation,
   onSelectArea,
   offline,
+  topStartOverlay,
 }) => {
   const { language, dir, t, formatNumber } = useI18n();
   const { resolvedTheme } = useTheme();
@@ -300,7 +303,15 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   }
 
   return (
-    <div className="relative overflow-hidden border-y border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+    <div className="relative mx-3 mt-2 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-card)]">
+      {topStartOverlay && (
+        <div className="pointer-events-none absolute start-2.5 top-2.5 z-[500] flex flex-wrap items-center gap-1.5 pe-12">
+          <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+            {topStartOverlay}
+          </div>
+        </div>
+      )}
+
       <MapContainer
         center={[33.586, -7.632]}
         zoom={MAP_ZOOM.default}
@@ -309,7 +320,8 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
         zoomControl={false}
         scrollWheelZoom={false}
         attributionControl={false}
-        className="h-[395px] w-full"
+        style={{ backgroundColor: resolvedTheme === 'dark' ? '#17242C' : '#E2DED3' }}
+        className="h-[416px] w-full"
         aria-label={t('heatmap.mapAriaLabel')}
       >
         <ZoomControl position={dir === 'rtl' ? 'topleft' : 'topright'} />
@@ -458,6 +470,12 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
           />
         )}
       </MapContainer>
+
+      <div className="pointer-events-none absolute bottom-2.5 start-2.5 z-[500]">
+        <Badge tone="warning" className="shadow-xs">
+          {t('common.unverifiedLabel')}
+        </Badge>
+      </div>
     </div>
   );
 };

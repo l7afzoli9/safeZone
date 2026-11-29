@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FeatureCollection, LineString, Polygon } from 'geojson';
-import { Compass, Info, Layers, LocateFixed, MapPin, Navigation, Shield, WifiOff, X } from 'lucide-react';
+import { Compass, Info, Layers, List, LocateFixed, Map as MapIcon, MapPin, Navigation, Shield, WifiOff, X } from 'lucide-react';
 import { MIN_REPORTS } from '../constants/safety';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
@@ -22,6 +22,7 @@ import { BottomSheet } from '../components/ui/BottomSheet';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Skeleton } from '../components/ui/Skeleton';
+import { cn } from '../lib/cn';
 import { EmptyState, ErrorState } from '../components/domain/EmptyState';
 import { EmergencyNumbers } from '../components/domain/EmergencyNumbers';
 import { AreaLayer } from '../components/domain/heatmap/AreaLayer';
@@ -319,40 +320,54 @@ export const HeatMapScreen: React.FC = () => {
 
   return (
     <div className="flex flex-col">
-      {/* Compact Frosted Top Controls */}
-      <div className="sticky top-[58px] z-20 flex flex-col gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-4 pb-3 pt-3 backdrop-blur-md">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-[1.25rem] font-extrabold text-[var(--text-primary)]">
-            {t('routes.title')}
-          </h1>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {viewMode === 'map' && (
-              <button
-                type="button"
-                aria-pressed={showStations}
-                onClick={handleToggleStations}
-                className={
-                  showStations
-                    ? 'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-2.5 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] cursor-pointer'
-                    : 'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-semibold text-[var(--text-secondary)] cursor-pointer'
-                }
-              >
-                <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t('stations.layerToggle')}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setNearestSheetOpen(true)}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
-            >
-              <LocateFixed className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
-              <span>{t('stations.nearestBtn')}</span>
-            </button>
-            <Badge tone="primary">
-              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+      {/* Single Compact 2-Row Frosted Header (~98 px) */}
+      <div className="sticky top-[58px] z-20 flex flex-col gap-1 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 py-1.5 backdrop-blur-md">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="truncate text-[1.125rem] font-extrabold leading-tight text-[var(--text-primary)]">
+              {t('routes.title')}
+            </h1>
+            <Badge tone="primary" className="shrink-0">
+              <Layers className="h-3 w-3" aria-hidden="true" />
               <span>{t('heatmap.previewBadge')}</span>
             </Badge>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t('heatmap.viewModes.label')}
+            className="inline-flex shrink-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={viewMode === 'map'}
+              aria-label={t('heatmap.viewModes.map')}
+              onClick={() => setViewMode('map')}
+              className={cn(
+                'inline-flex min-h-[36px] min-w-[40px] items-center justify-center gap-1 rounded-[var(--radius-sm)] px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer',
+                viewMode === 'map'
+                  ? 'bg-[var(--bg-surface)] text-[var(--primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)]'
+              )}
+            >
+              <MapIcon className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">{t('heatmap.viewModes.map')}</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'list'}
+              aria-label={t('heatmap.viewModes.list')}
+              onClick={() => setViewMode('list')}
+              className={cn(
+                'inline-flex min-h-[36px] min-w-[40px] items-center justify-center gap-1 rounded-[var(--radius-sm)] px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer',
+                viewMode === 'list'
+                  ? 'bg-[var(--bg-surface)] text-[var(--primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)]'
+              )}
+            >
+              <List className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">{t('heatmap.viewModes.list')}</span>
+            </button>
           </div>
         </div>
 
@@ -376,8 +391,6 @@ export const HeatMapScreen: React.FC = () => {
               setSheetOpen(false);
               setWindowRange(next);
             }}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
           />
         )}
       </div>
@@ -444,9 +457,44 @@ export const HeatMapScreen: React.FC = () => {
               onSelectArea={handleSelectArea}
               offline={isOffline}
               onTileFailure={() => setTileFailed(true)}
+              topStartOverlay={
+                <>
+                  <button
+                    type="button"
+                    aria-pressed={showStations}
+                    onClick={handleToggleStations}
+                    className={
+                      showStations
+                        ? 'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-2.5 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
+                    }
+                  >
+                    <Shield className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                    <span>{t('stations.layerToggle')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNearestSheetOpen(true)}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-bold text-[var(--text-primary)] shadow-sm hover:bg-[var(--bg-subtle)] cursor-pointer"
+                  >
+                    <LocateFixed className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                    <span>{t('stations.nearestBtn')}</span>
+                  </button>
+                </>
+              }
             />
           ) : (
-            <div className="px-4">
+            <div className="flex flex-col gap-2.5 px-4 pt-2.5">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setNearestSheetOpen(true)}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.75rem] font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                >
+                  <LocateFixed className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                  <span>{t('stations.nearestBtn')}</span>
+                </button>
+              </div>
               <AreaListView areas={listItems} onSelectArea={handleSelectArea} />
             </div>
           )}
@@ -476,7 +524,7 @@ export const HeatMapScreen: React.FC = () => {
               </div>
 
               {presets.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
                   {presets.map((preset) => {
                     const orig = zones.find((z) => z.id === preset.origin_zone_id);
                     const dest = zones.find((z) => z.id === preset.destination_zone_id);
@@ -490,7 +538,7 @@ export const HeatMapScreen: React.FC = () => {
                           setDestinationId(dest.id);
                           applyRouteSelection(orig.id, dest.id, preset);
                         }}
-                        className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-3 py-1 text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:bg-[var(--primary-soft)] cursor-pointer"
+                        className="inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-3 py-1 text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:bg-[var(--primary-soft)] cursor-pointer"
                       >
                         <Navigation className="h-3 w-3 text-[var(--primary)]" aria-hidden="true" />
                         <span>

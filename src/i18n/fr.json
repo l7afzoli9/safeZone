@@ -308,7 +308,14 @@
     "listSortedHint": "Classée par nom uniquement",
     "mapAriaLabel": "Carte choroplèthe des signalements par rue et quartier",
     "previewBadge": "Aperçu",
-    "previewSyntheticNote": "Aperçu (données synthétiques) : cette carte affiche des données d'exemple pour démonstration."
+    "previewSyntheticNote": "Aperçu (données synthétiques) : cette carte affiche des données d'exemple pour démonstration.",
+    "shortWindows": {
+      "7d": "7 j",
+      "30d": "30 j",
+      "90d": "90 j"
+    },
+    "filtersBtn": "{{window}} · {{time}}",
+    "filtersBtnAria": "Filtrer par durée et moment de la journée"
   },
   "stations": {
     "layerToggle": "Postes de police",

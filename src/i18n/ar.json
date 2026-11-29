@@ -308,7 +308,14 @@
     "listSortedHint": "مرتبة بالاسم فقط",
     "mapAriaLabel": "خريطة تدرج البلاغات حسب الشوارع والأحياء",
     "previewBadge": "معاينة",
-    "previewSyntheticNote": "معاينة (بيانات تجريبية): تعرض هذه الخريطة بيانات افتراضية للتوضيح فقط."
+    "previewSyntheticNote": "معاينة (بيانات تجريبية): تعرض هذه الخريطة بيانات افتراضية للتوضيح فقط.",
+    "shortWindows": {
+      "7d": "7 أ",
+      "30d": "30 ي",
+      "90d": "90 ي"
+    },
+    "filtersBtn": "{{window}} · {{time}}",
+    "filtersBtnAria": "تصفية حسب المدة والفترة الزمنية"
   },
   "stations": {
     "layerToggle": "مراكز الشرطة",
