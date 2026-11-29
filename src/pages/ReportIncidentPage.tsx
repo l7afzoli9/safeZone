@@ -25,6 +25,7 @@ import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { toast } from '../components/ui/Toast';
 import { EmergencyBanner } from '../components/domain/EmergencyButton';
+import { LocationConsentPrompt } from '../components/domain/LocationConsentPrompt';
 import { ErrorState, LoadingListSkeleton } from '../components/domain/EmptyState';
 import { cn } from '../lib/cn';
 
@@ -42,7 +43,7 @@ const TIME_BUCKETS: TimeBucket[] = ['morning', 'afternoon', 'evening', 'night'];
 
 export const ReportIncidentPage: React.FC = () => {
   const { language, t, dir } = useI18n();
-  const { zones, loading, error, refreshAll } = useApp();
+  const { session, zones, loading, error, refreshAll, updateSession } = useApp();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -87,6 +88,7 @@ export const ReportIncidentPage: React.FC = () => {
   const [timeBucket, setTimeBucket] = useState<TimeBucket | null>(null);
   const [stepError, setStepError] = useState<string | null>(null);
   const [detecting, setDetecting] = useState<boolean>(false);
+  const [consentPromptOpen, setConsentPromptOpen] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const filteredZones = useMemo(() => {
@@ -100,10 +102,10 @@ export const ReportIncidentPage: React.FC = () => {
     );
   }, [zones, zoneQuery, t]);
 
-  const handleDetectZone = async () => {
+  const runZoneDetection = async (hasLocationConsent: boolean) => {
     setDetecting(true);
     try {
-      const detected = await detectApproximateZone(zones);
+      const detected = await detectApproximateZone(zones, hasLocationConsent);
       if (detected) {
         setZoneId(detected.id);
         setStepError(null);
@@ -114,6 +116,24 @@ export const ReportIncidentPage: React.FC = () => {
     } finally {
       setDetecting(false);
     }
+  };
+
+  const handleDetectZone = async () => {
+    if (!session?.location_consent) {
+      setConsentPromptOpen(true);
+      return;
+    }
+    setConsentPromptOpen(false);
+    await runZoneDetection(true);
+  };
+
+  const handleAllowLocationConsent = async () => {
+    await updateSession({
+      location_consent: true,
+      consent_updated_at: new Date().toISOString(),
+    });
+    setConsentPromptOpen(false);
+    await runZoneDetection(true);
   };
 
   const handleNextFromStep1 = () => {
@@ -184,6 +204,7 @@ export const ReportIncidentPage: React.FC = () => {
     setZoneId('');
     setZoneQuery('');
     setTimeBucket(null);
+    setConsentPromptOpen(false);
     setStepError(null);
   };
 
@@ -339,6 +360,13 @@ export const ReportIncidentPage: React.FC = () => {
               <Crosshair className="h-4 w-4" aria-hidden="true" />
               <span>{detecting ? t('report.detectingZone') : t('report.useApproxZoneBtn')}</span>
             </Button>
+
+            <LocationConsentPrompt
+              open={consentPromptOpen}
+              busy={detecting}
+              onAllow={() => void handleAllowLocationConsent()}
+              onDismiss={() => setConsentPromptOpen(false)}
+            />
 
             <div className="relative">
               <Search

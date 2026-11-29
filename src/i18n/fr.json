@@ -43,7 +43,10 @@
     "phase2Badge": "Aperçu Phase 2",
     "unverifiedLabel": "Signalé par les utilisateurs, non vérifié",
     "justNow": "À l'instant",
-    "anonymousBadge": "Sans votre nom"
+    "anonymousBadge": "Sans votre nom",
+    "locationConsentPromptTitle": "Autorisation de localisation requise",
+    "locationConsentPromptDesc": "L'estimation de position est désactivée sur cet appareil. Autorisez-la maintenant ou choisissez votre secteur manuellement.",
+    "locationConsentAllowBtn": "Autoriser sur cet appareil"
   },
   "emergency": {
     "cardTitle": "Urgences officielles",

@@ -43,7 +43,10 @@
     "phase2Badge": "معاينة المرحلة 2",
     "unverifiedLabel": "مُبلَّغ عنه من المستخدمين، غير متحقق منه",
     "justNow": "الآن",
-    "anonymousBadge": "دون اسمك"
+    "anonymousBadge": "دون اسمك",
+    "locationConsentPromptTitle": "مطلوب الموافقة على تحديد الموقع",
+    "locationConsentPromptDesc": "تقدير الموقع معطّل على هذا الجهاز حالياً. يمكنك السماح به الآن أو اختيار منطقتك يدوياً.",
+    "locationConsentAllowBtn": "السماح على هذا الجهاز"
   },
   "emergency": {
     "cardTitle": "أرقام الطوارئ الرسمية",

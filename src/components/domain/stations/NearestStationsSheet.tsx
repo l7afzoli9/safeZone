@@ -11,6 +11,7 @@ import {
 import { useApp } from '../../../context/AppContext';
 import { useI18n } from '../../../i18n';
 import { api } from '../../../services/api';
+import { getConsentedCurrentPosition } from '../../../services/geo';
 import type {
   CityStationCount,
   NearestStationItem,
@@ -23,6 +24,7 @@ import { Card } from '../../ui/Card';
 import { Skeleton } from '../../ui/Skeleton';
 import { EmergencyNumbers } from '../EmergencyNumbers';
 import { EmptyState, ErrorState } from '../EmptyState';
+import { LocationConsentPrompt } from '../LocationConsentPrompt';
 import {
   formatStationDistance,
   getStationDisplayName,
@@ -40,7 +42,7 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
   onOpenChange,
   onSelectStation,
 }) => {
-  const { zones } = useApp();
+  const { session, zones, updateSession } = useApp();
   const { language, t } = useI18n();
 
   const [cities, setCities] = useState<CityStationCount[]>([]);
@@ -51,10 +53,14 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [locationDenied, setLocationDenied] = useState(false);
+  const [consentPromptOpen, setConsentPromptOpen] = useState(false);
   const [mode, setMode] = useState<'idle' | 'gps' | 'manual'>('idle');
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setConsentPromptOpen(false);
+      return;
+    }
     api
       .getCities()
       .then((list) => {
@@ -92,30 +98,46 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
     []
   );
 
-  const handleRequestOneTimeLocation = () => {
+  const runOneTimeLocationLookup = async (hasLocationConsent: boolean) => {
     setLocationDenied(false);
     setMode('gps');
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    setLoading(true);
+    setError(false);
+
+    const coords = await getConsentedCurrentPosition(hasLocationConsent, {
+      enableHighAccuracy: false,
+      timeout: 6000,
+      maximumAge: 0,
+    });
+
+    if (!coords) {
+      setLoading(false);
       setLocationDenied(true);
       setMode('manual');
       return;
     }
 
-    setLoading(true);
-    setError(false);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        // Compute top-3 strictly on device and discard coordinates immediately
-        const { latitude, longitude } = pos.coords;
-        void computeNearestFromPoint(latitude, longitude);
-      },
-      () => {
-        setLoading(false);
-        setLocationDenied(true);
-        setMode('manual');
-      },
-      { enableHighAccuracy: false, timeout: 6000, maximumAge: 0 }
-    );
+    // Compute top-3 strictly on device and discard coordinates immediately
+    await computeNearestFromPoint(coords.latitude, coords.longitude);
+  };
+
+  const handleRequestOneTimeLocation = () => {
+    if (!session?.location_consent) {
+      setLocationDenied(false);
+      setConsentPromptOpen(true);
+      return;
+    }
+    setConsentPromptOpen(false);
+    void runOneTimeLocationLookup(true);
+  };
+
+  const handleAllowLocationConsent = async () => {
+    await updateSession({
+      location_consent: true,
+      consent_updated_at: new Date().toISOString(),
+    });
+    setConsentPromptOpen(false);
+    await runOneTimeLocationLookup(true);
   };
 
   const handleSelectManualCity = async (city: string, neighborhoodId?: string) => {
@@ -182,6 +204,13 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
             <LocateFixed className="h-4 w-4" aria-hidden="true" />
             <span>{t('stations.useOneTimeLocationBtn')}</span>
           </Button>
+
+          <LocationConsentPrompt
+            open={consentPromptOpen}
+            busy={loading}
+            onAllow={() => void handleAllowLocationConsent()}
+            onDismiss={() => setConsentPromptOpen(false)}
+          />
 
           {locationDenied && (
             <p role="status" className="text-[0.8125rem] font-semibold text-[var(--warning-ink)]">

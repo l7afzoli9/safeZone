@@ -35,24 +35,42 @@ export function quantizeCoordinatesToZone(
   return closest;
 }
 
-export async function detectApproximateZone(zones: Zone[]): Promise<Zone | null> {
+/**
+ * Single consent-gated browser geolocation helper.
+ * Never touches navigator.geolocation unless session.location_consent is explicitly true.
+ */
+export async function getConsentedCurrentPosition(
+  hasLocationConsent: boolean,
+  options: PositionOptions = {
+    enableHighAccuracy: false,
+    timeout: 6000,
+    maximumAge: 60000,
+  }
+): Promise<GeolocationCoordinates | null> {
+  if (!hasLocationConsent) {
+    return null;
+  }
   if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
     return null;
   }
 
   return new Promise((resolve) => {
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-        // Immediately convert to coarse neighborhood zone; raw coords never leave this function
-        resolve(quantizeCoordinatesToZone(latitude, longitude, zones));
-      },
+      (position) => resolve(position.coords),
       () => resolve(null),
-      {
-        enableHighAccuracy: false,
-        timeout: 6000,
-        maximumAge: 60000,
-      }
+      options
     );
   });
+}
+
+export async function detectApproximateZone(
+  zones: Zone[],
+  hasLocationConsent: boolean
+): Promise<Zone | null> {
+  const coords = await getConsentedCurrentPosition(hasLocationConsent);
+  if (!coords) {
+    return null;
+  }
+  // Immediately convert to coarse neighborhood zone; raw coords never leave this function
+  return quantizeCoordinatesToZone(coords.latitude, coords.longitude, zones);
 }
