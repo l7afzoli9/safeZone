@@ -61,6 +61,7 @@ export const ActiveTripPage: React.FC = () => {
   const [endConfirmOpen, setEndConfirmOpen] = useState(false);
   const [manualCopyText, setManualCopyText] = useState<string | null>(null);
   const holdRafRef = useRef<number | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
   const holdStartRef = useRef<number>(0);
 
   useEffect(() => {
@@ -71,6 +72,7 @@ export const ActiveTripPage: React.FC = () => {
   useEffect(() => {
     return () => {
       if (holdRafRef.current) cancelAnimationFrame(holdRafRef.current);
+      if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
     };
   }, []);
 
@@ -175,23 +177,34 @@ export const ActiveTripPage: React.FC = () => {
       cancelAnimationFrame(holdRafRef.current);
       holdRafRef.current = null;
     }
+    if (holdTimerRef.current) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  };
+
+  const completeHold = () => {
+    cancelHold();
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(25);
+    }
+    setAlertConfirmOpen(true);
   };
 
   const startHold = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    cancelHold();
     setHoldingAlert(true);
     holdStartRef.current = performance.now();
 
-    const step = (ts: number) => {
-      const elapsed = ts - holdStartRef.current;
+    holdTimerRef.current = window.setTimeout(completeHold, HOLD_DURATION_MS);
+
+    const step = () => {
+      const elapsed = performance.now() - holdStartRef.current;
       const pct = Math.min(1, elapsed / HOLD_DURATION_MS);
       setHoldProgress(pct);
       if (pct >= 1) {
-        cancelHold();
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          navigator.vibrate(25);
-        }
-        setAlertConfirmOpen(true);
+        completeHold();
         return;
       }
       holdRafRef.current = requestAnimationFrame(step);

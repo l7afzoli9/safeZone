@@ -53,3 +53,11 @@ npm run dev      # Start local dev server
 npm run build    # Type-check (tsc -b) + production PWA build
 npm run preview  # Preview production build locally
 ```
+
+---
+
+## 6. Device Verification & Known Unverified Paths
+
+- **iOS WebKit Engine (Playwright WebKit 27.2, `iPhone 13` profile):** Verified press-and-hold alert confirmation (`1350 ms` hold triggers, short tap and `650 ms` cancel do not trigger) and copy/share fallback behavior in the WebKit engine (`navigator.share` unavailable on Windows headless WebKit falls back to `Copier le lien`, plus simulated `AbortError` / `NotAllowedError` -> `execCommand('copy')` -> selectable read-only input).
+- **Physical iOS Hardware & Native Share Sheet:** **UNVERIFIED** on real iPhone hardware (iOS Safari `UIActivityViewController` OS share sheet, iOS WebView browser wrappers, and physical multi-touch gesture timing were not run on a physical iPhone).
+- **Physical Android Hardware & In-App Browsers:** **UNVERIFIED** on physical Android devices (Android Chrome, Samsung Internet, and Instagram/WhatsApp WebView were tested only under Chromium mobile emulation and stubbed APIs).
