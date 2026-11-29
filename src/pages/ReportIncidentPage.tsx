@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import {
   AlertCircle,
   CheckCircle2,
@@ -16,6 +17,7 @@ import {
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api, RateLimitError } from '../services/api';
+import { storage } from '../services/storage';
 import { detectApproximateZone } from '../services/geo';
 import type { IncidentType, TimeBucket } from '../types';
 import { Button } from '../components/ui/Button';
@@ -169,6 +171,7 @@ export const ReportIncidentPage: React.FC = () => {
         is_anonymous: isAnonymous,
       });
       await refreshAll();
+      storage.markInstallHintEligible();
       setStep(4);
     } catch (err) {
       if (err instanceof RateLimitError) {
@@ -210,8 +213,6 @@ export const ReportIncidentPage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-4 px-4 py-5">
-      <EmergencyBanner />
-
       {step <= 3 && (
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-[1.375rem] font-extrabold text-[var(--text-primary)]">
@@ -239,7 +240,7 @@ export const ReportIncidentPage: React.FC = () => {
 
       <AnimatePresence mode="wait">
         {step === 1 && (
-          <motion.div
+          <m.div
             key="step1"
             initial={{ opacity: 0, x: dir === 'rtl' ? -12 : 12 }}
             animate={{ opacity: 1, x: 0 }}
@@ -309,11 +310,11 @@ export const ReportIncidentPage: React.FC = () => {
               <span>{t('common.next')}</span>
               <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </Button>
-          </motion.div>
+          </m.div>
         )}
 
         {step === 2 && (
-          <motion.div
+          <m.div
             key="step2"
             initial={{ opacity: 0, x: dir === 'rtl' ? -12 : 12 }}
             animate={{ opacity: 1, x: 0 }}
@@ -416,11 +417,11 @@ export const ReportIncidentPage: React.FC = () => {
                 <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </Button>
             </div>
-          </motion.div>
+          </m.div>
         )}
 
         {step === 3 && (
-          <motion.form
+          <m.form
             key="step3"
             onSubmit={handleSubmit}
             initial={{ opacity: 0, x: dir === 'rtl' ? -12 : 12 }}
@@ -512,11 +513,11 @@ export const ReportIncidentPage: React.FC = () => {
                 {t('report.submitBtn')}
               </Button>
             </div>
-          </motion.form>
+          </m.form>
         )}
 
         {step === 4 && (
-          <motion.div
+          <m.div
             key="step4"
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -546,9 +547,11 @@ export const ReportIncidentPage: React.FC = () => {
                 {t('report.anotherBtn')}
               </Button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
+
+      <EmergencyBanner />
     </div>
   );
 };

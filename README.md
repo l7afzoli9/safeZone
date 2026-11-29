@@ -8,9 +8,14 @@
 
 - **Official Emergency Shortcuts:** Persistent one-tap `tel:19` (DGSN Police) and `tel:177` (Gendarmerie Royale) actions.
 - **Anonymous Coarse-Zone Incident Reporting (Phase 1):** 3-step flow with incident type, approximate neighborhood/street picker (with optional client-side quantization in `src/services/geo.ts` that never stores or sends raw GPS coordinates), time range (`morning`, `afternoon`, `evening`, `night`), optional description with character counter, and hourly anti-abuse rate limiting.
-- **Merged Map-First Itinéraires & Thermal Heat Map (Phase 2 Preview):** Full-bleed React-Leaflet map (`/routes`) with a custom `<canvas>` thermal density overlay (`ThermalOverlay.tsx`, `indigo/violet → cyan → green → yellow → orange → red` driven by aggregated report counts), `@turf/turf`, automatic offline SVG schematic fallback, strict `MIN_REPORTS` (`5` distinct reporters) threshold gating, accessible alphabetical list view, route planner overlay sheet highlighting traversed paths, and mandatory *"User-reported, unverified"* and *"Busy streets get more reports..."* notes.
+- **Merged Map-First Itinéraires & Community Map (Phase 2 Preview — Mock Geometry):** Full-bleed React-Leaflet map (`/routes`) rendering stored GeoJSON mock street and neighborhood geometry (no runtime third-party tiles), a 5-step single-hue sequential teal choropleth, `@turf/turf`, automatic offline SVG schematic fallback, strict `MIN_REPORTS` (`5` distinct reporters) threshold gating, accessible alphabetical list view, route planner overlay sheet highlighting traversed paths, and mandatory *"User-reported, unverified"* and *"Busy streets get more reports..."* notes.
 - **Bilingual RTL/LTR & Theming:** Instant switching across French (`fr`, LTR) and Modern Standard Arabic (`ar`, RTL) in the top app bar and Settings, plus `System / Light / Dark` themes persisted in `localStorage`.
 - **Law 09-08 Data Controls:** Full JSON data export and immediate local data deletion in Settings (accessible from the top app bar gear icon).
+
+> **Pending Production Data Task (Separate from UI/UX Merge):**
+> Real base map coverage is not yet included in `/public/mock/`. Before production release, generate street and neighborhood GeoJSON extracts for Casablanca, Rabat, and Marrakech from a local Geofabrik Morocco `.osm.pbf` snapshot using `osmium`, verify payload budgets on mid-range mobile devices, review Arabic and French neighborhood labels locally, and point `src/services/api.ts` at the deployed PHP + MySQL endpoints below.
+
+> **Device Verification Status:** Physical iOS hardware (`iPhone` Safari & WKWebView), physical Android hardware, and native in-app WebViews (Instagram/WhatsApp/Facebook) remain **UNVERIFIED** (tested only in headless Playwright WebKit 27.2 and Chromium emulation). See [`APP_OVERVIEW.md`](APP_OVERVIEW.md#6-device-verification--known-unverified-paths).
 
 See [`APP_OVERVIEW.md`](APP_OVERVIEW.md) for a full architecture and screen-by-screen overview.
 
@@ -45,3 +50,39 @@ All data reads and writes are isolated inside [`src/services/api.ts`](src/servic
 | `getRoutePresets()` | `/api/route-hints.php` | `GET` | — | `{ "preset_routes": RouteHintPreset[] }` |
 | `exportMyData()` | `/api/export.php` | `GET` | — | `ExportedUserData` JSON attachment |
 | `deleteMyData()` | `/api/me.php` | `DELETE` | — | `{ "ok": true }` |
+
+---
+
+## Police & Gendarmerie Stations Backend (`/backend/`)
+
+1. **Setup MySQL & Environment:**
+   ```bash
+   cp backend/.env.example backend/.env
+   mysql -u root -p < backend/schema.sql
+   mysql -u root -p < backend/seed.sql   # Optional sample seed (18 stations)
+   ```
+2. **Run Overpass Import Script (Offline / CLI Only):**
+   ```bash
+   pip install -r backend/import/requirements.txt
+   python backend/import/import_stations.py
+   # Or reuse cached snapshot without calling Overpass:
+   python backend/import/import_stations.py --from-cache
+   ```
+   The importer queries `ISO3166-1=MA` `amenity=police`, caches the raw Overpass JSON response to `backend/import/cache/overpass_ma_latest.json`, upserts by `(osm_type, osm_id)`, preserves `last_verified`, flags missing OSM records as `is_active = 0`, and prints summary counts.
+3. **Schedule Weekly Refresh (Cron):**
+   ```cron
+   0 3 * * 0 cd /var/www/amin && /usr/bin/python3 backend/import/import_stations.py >> /var/log/amin-import.log 2>&1
+   ```
+4. **Review Community Flags & Mark `last_verified`:**
+   ```sql
+   -- Inspect open station flags
+   SELECT f.id, f.flag_type, s.name, f.city, f.note, f.approx_lat, f.approx_lng, f.created_at
+   FROM station_flags f
+   LEFT JOIN stations s ON s.id = f.station_id
+   WHERE f.status = 'new'
+   ORDER BY f.created_at DESC;
+
+   -- After verifying a station's phone/hours, update last_verified & resolve the flag
+   UPDATE stations SET phone = '+212522000000', last_verified = CURDATE() WHERE id = ?;
+   UPDATE station_flags SET status = 'resolved' WHERE id = ?;
+   ```

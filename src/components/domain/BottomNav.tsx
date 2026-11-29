@@ -1,18 +1,24 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Compass,
   Flag,
   Home,
   Menu,
+  Navigation,
   Settings,
   ShieldCheck,
 } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
-import { BottomSheet } from '../ui/BottomSheet';
+
+const BottomSheet = lazy(() =>
+  import('../ui/BottomSheet').then((mod) => ({ default: mod.BottomSheet }))
+);
 
 export const BottomNav: React.FC = () => {
+  const { activeTrip } = useApp();
   const { t } = useI18n();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -24,6 +30,11 @@ export const BottomNav: React.FC = () => {
   ];
 
   const secondaryItems = [
+    {
+      to: activeTrip ? '/trip/active' : '/trip/new',
+      label: activeTrip ? t('nav.activeTrip') : t('nav.startTrip'),
+      icon: Navigation,
+    },
     {
       to: '/settings',
       label: t('nav.settings'),
@@ -40,7 +51,7 @@ export const BottomNav: React.FC = () => {
     <>
       <nav
         aria-label={t('app.name')}
-        className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md"
+        className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] border-t border-[var(--border-subtle)] bg-[var(--bg-glass)] pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md"
       >
         <div className="grid grid-cols-4 items-stretch px-1.5 py-1">
           {primaryTabs.map(({ to, label, icon: Icon, end }) => (
@@ -50,15 +61,30 @@ export const BottomNav: React.FC = () => {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold transition-colors',
+                  'flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold transition-colors',
                   isActive
-                    ? 'text-[var(--primary)] bg-[var(--primary-soft)]/70'
+                    ? 'text-[var(--primary)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)]'
                 )
               }
             >
-              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="max-w-full truncate leading-tight">{label}</span>
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={cn(
+                      'inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200',
+                      isActive && 'bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]'
+                    )}
+                  >
+                    <Icon
+                      className="h-5 w-5 shrink-0"
+                      strokeWidth={isActive ? 2.25 : 1.75}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="max-w-full truncate leading-tight">{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
 
@@ -66,41 +92,51 @@ export const BottomNav: React.FC = () => {
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
-            aria-label={t('nav.openMenu')}
             className={cn(
-              'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)] cursor-pointer',
-              drawerOpen && 'bg-[var(--primary-soft)]/70 text-[var(--primary)]'
+              'flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)] cursor-pointer',
+              drawerOpen && 'text-[var(--primary)]'
             )}
           >
-            <Menu className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span
+              className={cn(
+                'inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200',
+                drawerOpen && 'bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]'
+              )}
+            >
+              <Menu className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            </span>
             <span className="max-w-full truncate leading-tight">{t('nav.more')}</span>
           </button>
         </div>
       </nav>
 
-      <BottomSheet
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-        title={t('nav.secondaryTitle')}
-        description={t('nav.secondarySubtitle')}
-      >
-        <div className="flex flex-col gap-2">
-          {secondaryItems.map(({ to, label, icon: Icon }) => (
-            <button
-              key={to}
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false);
-                navigate(to);
-              }}
-              className="flex min-h-[52px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-start text-base font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] cursor-pointer"
-            >
-              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-      </BottomSheet>
+      {drawerOpen && (
+        <Suspense fallback={null}>
+          <BottomSheet
+            open={drawerOpen}
+            onOpenChange={setDrawerOpen}
+            title={t('nav.secondaryTitle')}
+            description={t('nav.secondarySubtitle')}
+          >
+            <div className="flex flex-col gap-2">
+              {secondaryItems.map(({ to, label, icon: Icon }) => (
+                <button
+                  key={to}
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    navigate(to);
+                  }}
+                  className="flex min-h-[52px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-start text-base font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] cursor-pointer"
+                >
+                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </BottomSheet>
+        </Suspense>
+      )}
     </>
   );
 };

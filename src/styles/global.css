@@ -1,5 +1,15 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-primary: var(--primary);
+  --color-surface: var(--bg-surface);
+  --color-canvas: var(--bg-canvas);
+  --color-alert: var(--alert);
+  --radius-card: var(--radius-lg);
+  --radius-control: var(--radius-md);
+}
 
 @layer base {
   *,
@@ -17,10 +27,16 @@
 
   html[dir='rtl'] body {
     font-family: var(--font-rtl);
+    line-height: 1.65;
   }
 
   html[dir='ltr'] body {
     font-family: var(--font-ltr);
+    line-height: 1.5;
+  }
+
+  html[dir='rtl'] * {
+    letter-spacing: 0 !important;
   }
 
   body {
@@ -29,7 +45,6 @@
     background-color: var(--bg-desk);
     color: var(--text-primary);
     font-size: var(--text-base);
-    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
@@ -79,26 +94,52 @@
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* Leaflet calm token alignment & RTL control resilience */
+/* Automatic directional mirroring for icons/progress elements in RTL */
+[dir='rtl'] .rtl-mirror {
+  transform: scaleX(-1);
+}
+
+/* Custom calm scrollbar hiding for horizontal chip rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Leaflet canvas integration & theme-aware controls */
 .leaflet-container {
   font-family: inherit;
-  background-color: var(--bg-subtle);
+  background-color: var(--bg-canvas);
   z-index: 1;
+}
+
+.leaflet-control-zoom a {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
 }
 
 .leaflet-control-attribution {
   font-size: 11px !important;
-  background: rgba(255, 255, 255, 0.85) !important;
-  color: #142026 !important;
+  background: var(--bg-glass) !important;
+  color: var(--text-secondary) !important;
+  backdrop-filter: blur(8px);
 }
 
-[data-theme='dark'] .leaflet-tile-pane {
-  filter: brightness(0.82) contrast(1.06) saturate(0.85);
+.leaflet-control-attribution a {
+  color: var(--primary) !important;
 }
 
-[data-theme='dark'] .leaflet-control-attribution {
-  background: rgba(22, 32, 38, 0.88) !important;
-  color: #eff3f5 !important;
+.leaflet-tooltip {
+  background-color: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow-card) !important;
+  font-size: 0.8125rem !important;
+  padding: 0.25rem 0.5rem !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

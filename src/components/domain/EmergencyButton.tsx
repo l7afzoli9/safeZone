@@ -1,6 +1,7 @@
 import React from 'react';
-import { PhoneCall, ShieldAlert } from 'lucide-react';
+import { LocateFixed, PhoneCall, ShieldAlert } from 'lucide-react';
 import { useI18n } from '../../i18n';
+import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { cn } from '../../lib/cn';
 
@@ -20,12 +21,10 @@ export const EmergencyCallButton: React.FC<EmergencyCallButtonProps> = ({
   const rawNumber = isPolice ? '19' : '177';
   const displayNumber = formatNumber(isPolice ? 19 : 177, { useGrouping: false });
   const label = t(isPolice ? 'emergency.policeLabel' : 'emergency.gendarmerieLabel');
-  const ariaLabel = t(isPolice ? 'emergency.policeAria' : 'emergency.gendarmerieAria');
 
   return (
     <a
       href={`tel:${rawNumber}`}
-      aria-label={ariaLabel}
       className={cn(
         'group flex min-h-[52px] items-center justify-between gap-2.5 rounded-[var(--radius-md)] border border-[var(--alert-border)] bg-[var(--alert-soft)] px-3.5 py-2.5 text-[var(--alert-soft-ink)] transition-all hover:brightness-95 active:scale-[0.985]',
         compact && 'min-h-[44px] px-3 py-2',
@@ -50,7 +49,10 @@ export const EmergencyCallButton: React.FC<EmergencyCallButtonProps> = ({
   );
 };
 
-export const EmergencyCard: React.FC<{ className?: string }> = ({ className }) => {
+export const EmergencyCard: React.FC<{
+  className?: string;
+  onFindNearestStation?: () => void;
+}> = ({ className, onFindNearestStation }) => {
   const { t } = useI18n();
 
   return (
@@ -73,6 +75,18 @@ export const EmergencyCard: React.FC<{ className?: string }> = ({ className }) =
         <EmergencyCallButton service="police" />
         <EmergencyCallButton service="gendarmerie" />
       </div>
+
+      {onFindNearestStation && (
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-3 w-full"
+          onClick={onFindNearestStation}
+        >
+          <LocateFixed className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+          <span>{t('stations.findNearestShortcut')}</span>
+        </Button>
+      )}
     </Card>
   );
 };

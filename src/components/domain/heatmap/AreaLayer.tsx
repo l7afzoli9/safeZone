@@ -3,9 +3,6 @@ import {
   CircleMarker,
   GeoJSON,
   MapContainer,
-  Pane,
-  Popup,
-  TileLayer,
   Tooltip,
   ZoomControl,
   useMap,
@@ -20,13 +17,13 @@ import { useI18n } from '../../../i18n';
 import type {
   AreaAggregate,
   AreaType,
-  NearbyStation,
   NeighborhoodProperties,
+  StationRecord,
   StreetProperties,
 } from '../../../types';
 import { cn } from '../../../lib/cn';
 import type { SelectedAreaInfo } from './AreaSheet';
-import { ThermalOverlay, type ThermalPoint } from './ThermalOverlay';
+import { StationLayer } from '../stations/StationLayer';
 
 interface AreaLayerProps {
   areaType: AreaType;
@@ -35,11 +32,12 @@ interface AreaLayerProps {
   statsById: Map<string, AreaAggregate>;
   selectedAreaId: string | null;
   highlightedNeighborhoodIds?: Set<string>;
-  stations?: NearbyStation[];
+  stations?: StationRecord[];
   showStations?: boolean;
+  onSelectStation?: (station: StationRecord) => void;
   onSelectArea: (area: SelectedAreaInfo) => void;
   offline: boolean;
-  onTileFailure: () => void;
+  onTileFailure?: () => void;
 }
 
 const FitBoundsHelper: React.FC<{
@@ -89,16 +87,15 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   highlightedNeighborhoodIds,
   stations = [],
   showStations = false,
+  onSelectStation,
   onSelectArea,
   offline,
-  onTileFailure,
 }) => {
   const { language, dir, t, formatNumber } = useI18n();
   const { resolvedTheme } = useTheme();
   const [zoom, setZoom] = useState<number>(MAP_ZOOM.default);
-  const [tileErrorCount, setTileErrorCount] = useState<number>(0);
 
-  const useFallback = offline || tileErrorCount >= 2;
+  const useFallback = offline;
 
   const neighborhoodNameById = useMemo(() => {
     const map = new Map<string, string>();
@@ -114,32 +111,6 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   const activeCollection = useMemo<FeatureCollection<Polygon | LineString>>(() => {
     return areaType === 'neighborhood' ? neighborhoods : streets;
   }, [areaType, neighborhoods, streets]);
-
-  const thermalPoints = useMemo<ThermalPoint[]>(() => {
-    const pts: ThermalPoint[] = [];
-    let maxCount = 0;
-    for (const f of activeCollection.features) {
-      const id = (f.properties as { id?: string } | undefined)?.id;
-      const st = id ? statsById.get(id) : undefined;
-      if (st && !st.below_threshold && st.report_count !== null) {
-        if (st.report_count > maxCount) maxCount = st.report_count;
-      }
-    }
-    const denom = Math.max(25, maxCount);
-    for (const f of activeCollection.features) {
-      const id = (f.properties as { id?: string } | undefined)?.id;
-      const st = id ? statsById.get(id) : undefined;
-      if (!st || st.below_threshold || st.report_count === null) continue;
-      const c = centerOfMass(f);
-      const [lng, lat] = c.geometry.coordinates;
-      pts.push({
-        lat,
-        lng,
-        weight: Math.min(1, Math.max(0.22, st.report_count / denom)),
-      });
-    }
-    return pts;
-  }, [activeCollection, statsById]);
 
   const getLocalizedName = (props: NeighborhoodProperties | StreetProperties): string => {
     return language === 'ar' ? props.name_ar : props.name_fr;
@@ -329,7 +300,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   }
 
   return (
-    <div className="relative overflow-hidden border-y border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
+    <div className="relative overflow-hidden border-y border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
       <MapContainer
         center={[33.586, -7.632]}
         zoom={MAP_ZOOM.default}
@@ -337,56 +308,51 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
         maxZoom={MAP_ZOOM.max}
         zoomControl={false}
         scrollWheelZoom={false}
-        className="h-[370px] w-full"
+        attributionControl={false}
+        className="h-[395px] w-full"
         aria-label={t('heatmap.mapAriaLabel')}
       >
         <ZoomControl position={dir === 'rtl' ? 'topleft' : 'topright'} />
         <ZoomWatcher onZoomChange={setZoom} />
         <FitBoundsHelper collection={activeCollection} />
 
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          maxZoom={MAP_ZOOM.max}
-          eventHandlers={{
-            tileerror: () => {
-              setTileErrorCount((prev) => {
-                const next = prev + 1;
-                if (next >= 2) onTileFailure();
-                return next;
-              });
-            },
+        {/* Stored OSM GeoJSON base geometry (zero runtime third-party tiles) */}
+        <GeoJSON
+          key={`base-land-${resolvedTheme}-${highlightSig}`}
+          data={neighborhoods}
+          interactive={false}
+          style={(feature) => {
+            const id = feature?.properties?.id as string | undefined;
+            const isHighlighted = id ? highlightedNeighborhoodIds?.has(id) ?? false : false;
+            return {
+              color: isHighlighted
+                ? resolvedTheme === 'dark'
+                  ? '#52C2CE'
+                  : '#0E5A63'
+                : resolvedTheme === 'dark'
+                  ? '#263844'
+                  : '#D7D3C9',
+              weight: isHighlighted ? 2.5 : 1.25,
+              fillColor: resolvedTheme === 'dark' ? '#121E26' : '#EFECE4',
+              fillOpacity: isHighlighted ? 0.45 : 0.72,
+            };
           }}
         />
 
-        {/* Subtle context neighborhood outlines when viewing streets */}
-        {areaType === 'street' && (
+        {areaType === 'neighborhood' && (
           <GeoJSON
-            key={`ctx-${resolvedTheme}-${highlightSig}`}
-            data={neighborhoods}
+            key={`base-streets-${resolvedTheme}`}
+            data={streets}
             interactive={false}
-            style={(feature) => {
-              const id = feature?.properties?.id as string | undefined;
-              const isHighlighted = id ? highlightedNeighborhoodIds?.has(id) ?? false : false;
-              return {
-                color: isHighlighted
-                  ? resolvedTheme === 'dark'
-                    ? '#7AD1DB'
-                    : '#0F5C66'
-                  : resolvedTheme === 'dark'
-                    ? '#3B4D58'
-                    : '#A9B4BA',
-                weight: isHighlighted ? 2.5 : 1.25,
-                fillOpacity: isHighlighted ? 0.14 : 0.04,
-              };
-            }}
+            style={() => ({
+              color: resolvedTheme === 'dark' ? '#20323D' : '#DED9CE',
+              weight: 2,
+              opacity: 0.75,
+            })}
           />
         )}
 
-        {/* Thermal Density Glow Layer (aggregated area centroids only) */}
-        <ThermalOverlay points={thermalPoints} />
-
-        {/* Active Interactive Layer */}
+        {/* Active 5-step single-hue sequential teal choropleth */}
         <GeoJSON
           key={renderKey}
           data={activeCollection}
@@ -483,71 +449,13 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
             );
           })}
 
-        {/* Nearby Official Police (DGSN) & Gendarmerie Royale Station Markers */}
-        {showStations && stations.length > 0 && (
-          <Pane name="police-stations-pane" style={{ zIndex: 650 }}>
-            {stations.map((st, idx) => {
-              const isGendarmerie = st.type === 'Gendarmerie Royale';
-              const callNumber = st.phone || (isGendarmerie ? '177' : '19');
-              const typeLabel = isGendarmerie
-                ? t('heatmap.gendarmerieType')
-                : t('heatmap.policeType');
-              return (
-                <CircleMarker
-                  key={`st-${idx}-${st.latitude}-${st.longitude}`}
-                  center={[st.latitude, st.longitude]}
-                  radius={6}
-                  pane="police-stations-pane"
-                  pathOptions={{
-                    color: '#FFFFFF',
-                    weight: 2,
-                    fillColor: isGendarmerie ? '#B45309' : '#0369A1',
-                    fillOpacity: 0.95,
-                  }}
-                >
-                  <Popup>
-                    <div className="flex min-w-[190px] flex-col gap-1.5 text-[0.8125rem]">
-                      <span
-                        className={cn(
-                          'inline-block w-fit rounded-full px-2 py-0.5 text-[0.6875rem] font-bold',
-                          isGendarmerie
-                            ? 'bg-amber-100 text-amber-900'
-                            : 'bg-sky-100 text-sky-900'
-                        )}
-                      >
-                        {typeLabel}
-                      </span>
-                      <strong className="text-[0.875rem] leading-snug text-slate-900">
-                        {st.name}
-                      </strong>
-                      <span className="text-[0.75rem] text-slate-600">
-                        {t('heatmap.stationDistanceKm', {
-                          distance: formatNumber(st.distance_km),
-                        })}{' '}
-                        · {st.address}
-                      </span>
-                      <div className="mt-1 flex items-center gap-2">
-                        <a
-                          href={`tel:${callNumber.replace(/\s+/g, '')}`}
-                          className="inline-flex items-center rounded-md bg-[#0F5C66] px-2.5 py-1 text-[0.75rem] font-bold !text-white no-underline"
-                        >
-                          {t('heatmap.stationCallBtn', { number: callNumber })}
-                        </a>
-                        <a
-                          href={`https://www.google.com/maps/dir/?api=1&destination=${st.latitude},${st.longitude}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center rounded-md border border-slate-300 px-2.5 py-1 text-[0.75rem] font-semibold !text-slate-800 no-underline"
-                        >
-                          {t('heatmap.stationDirectionsBtn')}
-                        </a>
-                      </div>
-                    </div>
-                  </Popup>
-                </CircleMarker>
-              );
-            })}
-          </Pane>
+        {/* Clustered Official Police (DGSN) & Gendarmerie Royale Stations (off by default) */}
+        {onSelectStation && (
+          <StationLayer
+            stations={stations}
+            visible={showStations}
+            onSelectStation={onSelectStation}
+          />
         )}
       </MapContainer>
     </div>

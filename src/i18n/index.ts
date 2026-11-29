@@ -1,5 +1,4 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 import arDict from './ar.json';
 import frDict from './fr.json';
 import type { Language } from '../types';
@@ -59,7 +58,9 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [language, dir]);
 
   const setLanguage = useCallback((next: Language) => {
-    toast.dismiss();
+    void import('sonner')
+      .then(({ toast }) => toast.dismiss())
+      .catch(() => {});
     storage.setLanguage(next);
     setLanguageState(next);
   }, []);

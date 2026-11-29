@@ -24,18 +24,18 @@ export interface HeatBinSpec {
 }
 
 const lightInterpolator = interpolateRgbBasis([
-  '#6366F1',
-  '#06B6D4',
-  '#22C55E',
-  '#FACC15',
-  '#EF4444',
+  '#D3ECEF',
+  '#9AD2D9',
+  '#5AB0BC',
+  '#247D89',
+  '#0D4E56',
 ]);
 const darkInterpolator = interpolateRgbBasis([
-  '#818CF8',
-  '#22D3EE',
-  '#4ADE80',
-  '#FACC15',
-  '#F87171',
+  '#1A4149',
+  '#235D68',
+  '#2F808D',
+  '#49AAB6',
+  '#82D8E2',
 ]);
 
 export const HEAT_THRESHOLDS: [number, number, number, number] = [
@@ -51,36 +51,36 @@ export const HEAT_BINS: HeatBinSpec[] = [
     min: MIN_REPORTS,
     max: HEAT_THRESHOLDS[0] - 1,
     lightFill: lightInterpolator(0),
-    lightInk: '#FFFFFF',
+    lightInk: '#132229',
     darkFill: darkInterpolator(0),
-    darkInk: '#0F172A',
+    darkInk: '#EEF4F6',
   },
   {
     step: 1,
     min: HEAT_THRESHOLDS[0],
     max: HEAT_THRESHOLDS[1] - 1,
     lightFill: lightInterpolator(0.25),
-    lightInk: '#0F172A',
+    lightInk: '#132229',
     darkFill: darkInterpolator(0.25),
-    darkInk: '#0F172A',
+    darkInk: '#EEF4F6',
   },
   {
     step: 2,
     min: HEAT_THRESHOLDS[1],
     max: HEAT_THRESHOLDS[2] - 1,
     lightFill: lightInterpolator(0.5),
-    lightInk: '#0F172A',
+    lightInk: '#0A252B',
     darkFill: darkInterpolator(0.5),
-    darkInk: '#0F172A',
+    darkInk: '#EEF4F6',
   },
   {
     step: 3,
     min: HEAT_THRESHOLDS[2],
     max: HEAT_THRESHOLDS[3] - 1,
     lightFill: lightInterpolator(0.75),
-    lightInk: '#0F172A',
+    lightInk: '#FFFFFF',
     darkFill: darkInterpolator(0.75),
-    darkInk: '#0F172A',
+    darkInk: '#071F24',
   },
   {
     step: 4,
@@ -89,7 +89,7 @@ export const HEAT_BINS: HeatBinSpec[] = [
     lightFill: lightInterpolator(1),
     lightInk: '#FFFFFF',
     darkFill: darkInterpolator(1),
-    darkInk: '#0F172A',
+    darkInk: '#071F24',
   },
 ];
 

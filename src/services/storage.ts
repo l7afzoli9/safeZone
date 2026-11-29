@@ -1,4 +1,5 @@
 import type {
+  ActiveTrip,
   IncidentReport,
   Language,
   ThemePreference,
@@ -10,14 +11,15 @@ const KEYS = {
   LANGUAGE: 'amin_language',
   THEME: 'amin_theme',
   SESSION: 'amin_session',
+  ACTIVE_TRIP: 'amin_active_trip',
   USER_REPORTS: 'amin_user_reports',
   REPORT_VOTES: 'amin_report_votes',
+  INSTALL_ELIGIBLE: 'amin_install_eligible',
 } as const;
 
 const LEGACY_KEYS = [
   'amin_contacts',
   'amin_contacts_initialized',
-  'amin_active_trip',
 ] as const;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -38,6 +40,20 @@ function writeJson<T>(key: string, value: T): void {
   }
 }
 
+function readCookie(name: string): string | null {
+  try {
+    const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+    return match ? decodeURIComponent(match[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeLocale(raw: string | null | undefined): Language | null {
+  if (!raw || !raw.trim()) return null;
+  return raw.trim().toLowerCase() === 'fr' ? 'fr' : 'ar';
+}
+
 export const storage = {
   cleanupLegacyData(): void {
     try {
@@ -50,9 +66,30 @@ export const storage = {
   },
 
   getLanguage(): Language {
-    const val = localStorage.getItem(KEYS.LANGUAGE);
-    if (val === 'ar' || val === 'fr') return val;
-    if (val === 'ary') return 'ar';
+    try {
+      const urlParam = new URLSearchParams(window.location.search).get('lang');
+      const fromUrl = normalizeLocale(urlParam);
+      if (fromUrl) {
+        localStorage.setItem(KEYS.LANGUAGE, fromUrl);
+        return fromUrl;
+      }
+
+      const rawLs = localStorage.getItem(KEYS.LANGUAGE);
+      const fromLs = normalizeLocale(rawLs);
+      if (fromLs) {
+        if (rawLs !== fromLs) localStorage.setItem(KEYS.LANGUAGE, fromLs);
+        return fromLs;
+      }
+
+      const fromCookie =
+        normalizeLocale(readCookie(KEYS.LANGUAGE)) ?? normalizeLocale(readCookie('lang'));
+      if (fromCookie) {
+        localStorage.setItem(KEYS.LANGUAGE, fromCookie);
+        return fromCookie;
+      }
+    } catch {
+      // Ignore storage/URL access errors
+    }
     return 'fr';
   },
 
@@ -96,10 +133,40 @@ export const storage = {
     writeJson(KEYS.REPORT_VOTES, votes);
   },
 
+  getActiveTrip(): ActiveTrip | null {
+    return readJson<ActiveTrip | null>(KEYS.ACTIVE_TRIP, null);
+  },
+
+  setActiveTrip(trip: ActiveTrip | null): void {
+    if (!trip) {
+      localStorage.removeItem(KEYS.ACTIVE_TRIP);
+      return;
+    }
+    writeJson(KEYS.ACTIVE_TRIP, trip);
+  },
+
+  isInstallHintEligible(): boolean {
+    try {
+      return localStorage.getItem(KEYS.INSTALL_ELIGIBLE) === '1';
+    } catch {
+      return false;
+    }
+  },
+
+  markInstallHintEligible(): void {
+    try {
+      localStorage.setItem(KEYS.INSTALL_ELIGIBLE, '1');
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  },
+
   clearAllUserData(): void {
     localStorage.removeItem(KEYS.SESSION);
+    localStorage.removeItem(KEYS.ACTIVE_TRIP);
     localStorage.removeItem(KEYS.USER_REPORTS);
     localStorage.removeItem(KEYS.REPORT_VOTES);
+    localStorage.removeItem(KEYS.INSTALL_ELIGIBLE);
     this.cleanupLegacyData();
   },
 };

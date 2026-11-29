@@ -3,11 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0F5C66" />
+    <meta name="theme-color" content="#0E5A63" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <title>Amin</title>
     <script>
       (function () {
@@ -16,11 +18,18 @@
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           var resolvedTheme = savedTheme === 'system' ? (prefersDark ? 'dark' : 'light') : savedTheme;
           document.documentElement.setAttribute('data-theme', resolvedTheme);
+          document.documentElement.style.colorScheme = resolvedTheme;
           var metaTheme = document.querySelector('meta[name="theme-color"]');
-          if (metaTheme) metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#0E1418' : '#0F5C66');
+          if (metaTheme) metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#0D151A' : '#0E5A63');
 
-          var savedLang = localStorage.getItem('amin_language') || 'fr';
-          var validLang = savedLang === 'ar' || savedLang === 'fr' ? savedLang : (savedLang === 'ary' ? 'ar' : 'fr');
+          var urlLang = new URLSearchParams(window.location.search).get('lang');
+          var cookieMatch = document.cookie.match(/(?:^|;\s*)(?:amin_language|lang)=([^;]+)/);
+          var cookieLang = cookieMatch ? decodeURIComponent(cookieMatch[1]) : '';
+          var rawLang = urlLang || localStorage.getItem('amin_language') || cookieLang;
+          var validLang = !rawLang ? 'fr' : (rawLang.trim().toLowerCase() === 'fr' ? 'fr' : 'ar');
+          if (rawLang && localStorage.getItem('amin_language') !== validLang) {
+            localStorage.setItem('amin_language', validLang);
+          }
           document.documentElement.setAttribute('lang', validLang);
           document.documentElement.setAttribute('dir', validLang === 'fr' ? 'ltr' : 'rtl');
         } catch (e) {}

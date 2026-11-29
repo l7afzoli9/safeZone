@@ -1,0 +1,96 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Shared bootstrap: .env loader, strict CORS, PDO handle, JSON helper, and anonymous rate limiter.
+ */
+
+function loadEnv(string $envPath): void
+{
+    if (!is_file($envPath)) {
+        return;
+    }
+    $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lines === false) {
+        return;
+    }
+    foreach ($lines as $line) {
+        $trimmed = trim($line);
+        if ($trimmed === '' || str_starts_with($trimmed, '#') || !str_contains($trimmed, '=')) {
+            continue;
+        }
+        [$k, $v] = explode('=', $trimmed, 2);
+        $key = trim($k);
+        $val = trim($v);
+        if ($key !== '' && getenv($key) === false) {
+            putenv("$key=$val");
+        }
+    }
+}
+
+loadEnv(dirname(__DIR__) . '/.env');
+
+function applyCors(string $allowedMethods): void
+{
+    $allowedOrigin = getenv('ALLOWED_ORIGIN') ?: '';
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+    if ($allowedOrigin !== '' && $origin !== '' && strcasecmp($origin, $allowedOrigin) === 0) {
+        header('Access-Control-Allow-Origin: ' . $allowedOrigin);
+        header('Vary: Origin');
+    } elseif ($allowedOrigin !== '') {
+        header('Access-Control-Allow-Origin: ' . $allowedOrigin);
+    }
+
+    header('Access-Control-Allow-Methods: ' . $allowedMethods . ', OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type');
+    header('Content-Type: application/json; charset=utf-8');
+
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
+        http_response_code(204);
+        exit;
+    }
+}
+
+function getPdo(): PDO
+{
+    $host = getenv('DB_HOST') ?: '127.0.0.1';
+    $port = getenv('DB_PORT') ?: '3306';
+    $name = getenv('DB_NAME') ?: 'amin_safety';
+    $user = getenv('DB_USER') ?: 'amin_app';
+    $pass = getenv('DB_PASS') ?: '';
+
+    $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $name);
+    return new PDO($dsn, $user, $pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
+}
+
+function sendJson(array $payload, int $status = 200): never
+{
+    http_response_code($status);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+/**
+ * Ephemeral one-hour rate limiter stored outside MySQL without retaining IP history.
+ */
+function enforceWriteRateLimit(): void
+{
+    $maxPerHour = max(1, (int)(getenv('FLAG_RATE_LIMIT_PER_HOUR') ?: 10));
+    $salt = getenv('FLAG_RATE_LIMIT_SALT') ?: 'amin-default-salt';
+    $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $bucketKey = hash('sha256', $salt . '|' . $remoteAddr . '|' . date('YmdH'));
+
+    $rateFile = sys_get_temp_dir() . '/amin_rl_' . $bucketKey . '.cnt';
+    $count = is_file($rateFile) ? (int)@file_get_contents($rateFile) : 0;
+
+    if ($count >= $maxPerHour) {
+        sendJson(['error' => 'Rate limit exceeded. Please try again later.'], 429);
+    }
+
+    @file_put_contents($rateFile, (string)($count + 1), LOCK_EX);
+}

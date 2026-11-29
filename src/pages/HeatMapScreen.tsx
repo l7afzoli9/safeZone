@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FeatureCollection, LineString, Polygon } from 'geojson';
-import { Compass, Info, Layers, MapPin, Navigation, Shield, WifiOff, X } from 'lucide-react';
+import { Compass, Info, Layers, LocateFixed, MapPin, Navigation, Shield, WifiOff, X } from 'lucide-react';
 import { MIN_REPORTS } from '../constants/safety';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
@@ -9,10 +9,10 @@ import { api } from '../services/api';
 import type {
   AreaAggregate,
   AreaType,
-  NearbyStation,
   NeighborhoodProperties,
   RecencyWindow,
   RouteHintPreset,
+  StationRecord,
   StreetProperties,
   TimeBucketFilter,
   Zone,
@@ -23,11 +23,15 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState, ErrorState } from '../components/domain/EmptyState';
+import { EmergencyNumbers } from '../components/domain/EmergencyNumbers';
 import { AreaLayer } from '../components/domain/heatmap/AreaLayer';
 import { AreaListView } from '../components/domain/heatmap/AreaListView';
 import { AreaSheet, type SelectedAreaInfo } from '../components/domain/heatmap/AreaSheet';
 import { HeatLegend } from '../components/domain/heatmap/HeatLegend';
 import { MapFilters } from '../components/domain/heatmap/MapFilters';
+import { NearestStationsSheet } from '../components/domain/stations/NearestStationsSheet';
+import { StationFlagForm } from '../components/domain/stations/StationFlagForm';
+import { StationSheet } from '../components/domain/stations/StationSheet';
 
 export const HeatMapScreen: React.FC = () => {
   const { language, t, formatNumber, formatRelativeTime } = useI18n();
@@ -50,8 +54,14 @@ export const HeatMapScreen: React.FC = () => {
   const [stats, setStats] = useState<AreaAggregate[]>([]);
   const [neighborhoodStats, setNeighborhoodStats] = useState<AreaAggregate[]>([]);
   const [presets, setPresets] = useState<RouteHintPreset[]>([]);
-  const [stations, setStations] = useState<NearbyStation[]>([]);
-  const [showStations, setShowStations] = useState(true);
+  const [stations, setStations] = useState<StationRecord[]>([]);
+  const [showStations, setShowStations] = useState(false);
+  const [stationsFromCache, setStationsFromCache] = useState(false);
+  const [selectedStation, setSelectedStation] = useState<StationRecord | null>(null);
+  const [stationSheetOpen, setStationSheetOpen] = useState(false);
+  const [nearestSheetOpen, setNearestSheetOpen] = useState(false);
+  const [flagSheetOpen, setFlagSheetOpen] = useState(false);
+  const [flagTargetStation, setFlagTargetStation] = useState<StationRecord | null>(null);
   const [geoLoading, setGeoLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -90,22 +100,39 @@ export const HeatMapScreen: React.FC = () => {
     setGeoLoading(true);
     setLoadError(false);
     try {
-      const [nGeo, sGeo, routePresets, nearbyStations] = await Promise.all([
+      const [nGeo, sGeo, routePresets] = await Promise.all([
         api.getNeighborhoodsGeoJson(),
         api.getStreetsGeoJson(),
         api.getRoutePresets(),
-        api.getNearbyStations(33.586, -7.632, 25).catch(() => []),
       ]);
       setNeighborhoods(nGeo);
       setStreets(sGeo);
       setPresets(routePresets);
-      setStations(nearbyStations);
     } catch {
       setLoadError(true);
     } finally {
       setGeoLoading(false);
     }
   }, []);
+
+  const loadStationsLayer = useCallback(async () => {
+    try {
+      const res = await api.getStations({ city: 'Casablanca' });
+      setStations(res.stations);
+      setStationsFromCache(res.fromCache);
+    } catch {
+      setStations([]);
+      setStationsFromCache(false);
+    }
+  }, []);
+
+  const handleToggleStations = () => {
+    const next = !showStations;
+    setShowStations(next);
+    if (next && stations.length === 0) {
+      void loadStationsLayer();
+    }
+  };
 
   const loadStats = useCallback(async () => {
     setStatsLoading(true);
@@ -292,31 +319,36 @@ export const HeatMapScreen: React.FC = () => {
 
   return (
     <div className="flex flex-col">
-      {/* Compact Top Docked Controls */}
-      <div className="flex flex-col gap-2.5 px-4 pb-3 pt-3">
+      {/* Compact Frosted Top Controls */}
+      <div className="sticky top-[58px] z-20 flex flex-col gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-4 pb-3 pt-3 backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-[1.25rem] font-extrabold text-[var(--text-primary)]">
             {t('routes.title')}
           </h1>
-          <div className="flex items-center gap-1.5">
-            {stations.length > 0 && viewMode === 'map' && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {viewMode === 'map' && (
               <button
                 type="button"
                 aria-pressed={showStations}
-                aria-label={t('heatmap.stationsToggleAria')}
-                onClick={() => setShowStations((prev) => !prev)}
+                onClick={handleToggleStations}
                 className={
                   showStations
-                    ? 'inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#0369A1]/40 bg-[#0369A1]/15 px-2.5 text-[0.75rem] font-bold text-[#0369A1] dark:text-[#38BDF8] cursor-pointer'
-                    : 'inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-semibold text-[var(--text-secondary)] cursor-pointer'
+                    ? 'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-2.5 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] cursor-pointer'
+                    : 'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-semibold text-[var(--text-secondary)] cursor-pointer'
                 }
               >
                 <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {t('heatmap.stationsToggle', { count: formatNumber(stations.length) })}
-                </span>
+                <span>{t('stations.layerToggle')}</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setNearestSheetOpen(true)}
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+            >
+              <LocateFixed className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+              <span>{t('stations.nearestBtn')}</span>
+            </button>
             <Badge tone="primary">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('common.phase2Badge')}</span>
@@ -405,6 +437,10 @@ export const HeatMapScreen: React.FC = () => {
               highlightedNeighborhoodIds={highlightedNeighborhoodIds}
               stations={stations}
               showStations={showStations}
+              onSelectStation={(st) => {
+                setSelectedStation(st);
+                setStationSheetOpen(true);
+              }}
               onSelectArea={handleSelectArea}
               offline={isOffline}
               onTileFailure={() => setTileFailed(true)}
@@ -467,47 +503,33 @@ export const HeatMapScreen: React.FC = () => {
               )}
             </Card>
 
-            <HeatLegend />
-
-            {showStations && stations.length > 0 && (
-              <Card className="flex flex-col gap-2.5 p-3.5">
-                <div className="flex items-center gap-2">
-                  <Shield className="h-4 w-4 text-[#0369A1] dark:text-[#38BDF8]" aria-hidden="true" />
-                  <h2 className="text-[0.9375rem] font-bold text-[var(--text-primary)]">
-                    {t('heatmap.nearbyStationsTitle')}
-                  </h2>
-                </div>
-                <div className="flex flex-col gap-2">
-                  {stations.slice(0, 3).map((st, idx) => {
-                    const isGendarmerie = st.type === 'Gendarmerie Royale';
-                    const callNumber = st.phone || (isGendarmerie ? '177' : '19');
-                    return (
-                      <div
-                        key={`near-card-${idx}-${st.name}`}
-                        className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 px-3 py-2"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-[0.8125rem] font-bold text-[var(--text-primary)]">
-                            {st.name}
-                          </p>
-                          <p className="truncate text-[0.75rem] text-[var(--text-secondary)]">
-                            {t('heatmap.stationDistanceKm', {
-                              distance: formatNumber(st.distance_km),
-                            })}{' '}
-                            · {st.address}
-                          </p>
-                        </div>
-                        <a
-                          href={`tel:${callNumber.replace(/\s+/g, '')}`}
-                          className="shrink-0 rounded-[var(--radius-sm)] bg-[#0F5C66] px-2.5 py-1.5 text-[0.75rem] font-bold text-white no-underline"
-                        >
-                          {callNumber}
-                        </a>
-                      </div>
-                    );
-                  })}
+            {showStations && stationsFromCache && (
+              <Card className="border-[var(--warning-border)] bg-[var(--warning-soft)] p-3.5 text-[var(--warning-ink)]">
+                <div className="flex flex-col gap-2.5">
+                  <div className="flex items-start gap-2 text-[0.8125rem] font-semibold">
+                    <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{t('stations.showingSavedData')}</span>
+                  </div>
+                  <EmergencyNumbers compact />
                 </div>
               </Card>
+            )}
+
+            <HeatLegend />
+
+            {showStations && (
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFlagTargetStation(null);
+                    setFlagSheetOpen(true);
+                  }}
+                  className="text-[0.8125rem] font-semibold text-[var(--primary)] underline cursor-pointer"
+                >
+                  {t('stations.reportMissingBtn')}
+                </button>
+              </div>
             )}
           </div>
         </>
@@ -521,80 +543,109 @@ export const HeatMapScreen: React.FC = () => {
         onReportHere={handleReportHere}
       />
 
-      {/* Merged Route Planner Overlay Sheet */}
+      {/* Station Details, Nearest Stations, and Station Flag Sheets */}
+      <StationSheet
+        station={selectedStation}
+        open={stationSheetOpen}
+        onOpenChange={setStationSheetOpen}
+        onReportProblem={(st) => {
+          setFlagTargetStation(st);
+          setStationSheetOpen(false);
+          setFlagSheetOpen(true);
+        }}
+      />
+
+      <NearestStationsSheet
+        open={nearestSheetOpen}
+        onOpenChange={setNearestSheetOpen}
+        onSelectStation={(st) => {
+          setSelectedStation(st);
+          setStationSheetOpen(true);
+        }}
+      />
+
+      <StationFlagForm
+        station={flagTargetStation}
+        open={flagSheetOpen}
+        onOpenChange={setFlagSheetOpen}
+      />
+
+      {/* Merged Route Planner 3-Snap-Point Vaul Overlay Sheet (peek, half, full) */}
       <BottomSheet
         open={routeSheetOpen}
         onOpenChange={setRouteSheetOpen}
+        snapPoints={['160px', 0.5, 0.9]}
+        initialSnapPoint={0.5}
         title={t('routes.sheetTitle')}
         description={t('routes.sheetDesc')}
       >
-        <div className="flex flex-col gap-4">
-          <Card className="border-[var(--warning-border)] bg-[var(--warning-soft)] p-3">
-            <div className="flex items-start gap-2 text-[var(--warning-ink)]">
-              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <div className="text-[0.8125rem]">
-                <p className="font-bold">{t('routes.disclaimerTitle')}</p>
-                <p className="mt-0.5 leading-snug">{t('routes.disclaimerBody')}</p>
-              </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-start gap-2 rounded-[var(--radius-md)] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-1.5 text-[var(--warning-ink)]">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <div className="text-[0.75rem] leading-tight">
+              <span className="font-bold">{t('routes.disclaimerTitle')}: </span>
+              <span>{t('routes.disclaimerBody')}</span>
             </div>
-          </Card>
+          </div>
 
           <form
             onSubmit={(e) => {
               e.preventDefault();
               applyRouteSelection(originId, destinationId);
             }}
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-2"
             noValidate
           >
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor="overlay-origin"
-                className="text-[0.875rem] font-semibold text-[var(--text-primary)]"
-              >
-                {t('routes.originLabel')}
-              </label>
-              <select
-                id="overlay-origin"
-                value={originId}
-                onChange={(e) => {
-                  setOriginId(e.target.value);
-                  setRouteError(null);
-                }}
-                className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
-              >
-                <option value="">{t('routes.selectPlaceholder')}</option>
-                {(casablancaZones.length > 0 ? casablancaZones : zones).map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {t(z.name_key)} — {t(z.city_key)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="flex min-w-0 flex-col gap-1">
+                <label
+                  htmlFor="overlay-origin"
+                  className="truncate text-[0.8125rem] font-semibold text-[var(--text-primary)]"
+                >
+                  {t('routes.originLabel')}
+                </label>
+                <select
+                  id="overlay-origin"
+                  value={originId}
+                  onChange={(e) => {
+                    setOriginId(e.target.value);
+                    setRouteError(null);
+                  }}
+                  className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-2 text-[0.875rem] text-[var(--text-primary)]"
+                >
+                  <option value="">{t('routes.selectPlaceholder')}</option>
+                  {(casablancaZones.length > 0 ? casablancaZones : zones).map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {t(z.name_key)} — {t(z.city_key)}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor="overlay-destination"
-                className="text-[0.875rem] font-semibold text-[var(--text-primary)]"
-              >
-                {t('routes.destinationLabel')}
-              </label>
-              <select
-                id="overlay-destination"
-                value={destinationId}
-                onChange={(e) => {
-                  setDestinationId(e.target.value);
-                  setRouteError(null);
-                }}
-                className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
-              >
-                <option value="">{t('routes.selectPlaceholder')}</option>
-                {(casablancaZones.length > 0 ? casablancaZones : zones).map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {t(z.name_key)} — {t(z.city_key)}
-                  </option>
-                ))}
-              </select>
+              <div className="flex min-w-0 flex-col gap-1">
+                <label
+                  htmlFor="overlay-destination"
+                  className="truncate text-[0.8125rem] font-semibold text-[var(--text-primary)]"
+                >
+                  {t('routes.destinationLabel')}
+                </label>
+                <select
+                  id="overlay-destination"
+                  value={destinationId}
+                  onChange={(e) => {
+                    setDestinationId(e.target.value);
+                    setRouteError(null);
+                  }}
+                  className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-2 text-[0.875rem] text-[var(--text-primary)]"
+                >
+                  <option value="">{t('routes.selectPlaceholder')}</option>
+                  {(casablancaZones.length > 0 ? casablancaZones : zones).map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {t(z.name_key)} — {t(z.city_key)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {routeError && (

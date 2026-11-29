@@ -1,25 +1,47 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Compass, Flag, Layers, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Compass, Flag, Layers, Navigation, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
-import type { IncidentReport } from '../types';
+import type { IncidentReport, StationRecord } from '../types';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmergencyCard } from '../components/domain/EmergencyButton';
+import { InstallHintCard } from '../components/domain/InstallHintCard';
 import { ReportCard } from '../components/domain/ReportCard';
 import { EmptyState, ErrorState, LoadingListSkeleton } from '../components/domain/EmptyState';
 
+const NearestStationsSheet = lazy(() =>
+  import('../components/domain/stations/NearestStationsSheet').then((m) => ({
+    default: m.NearestStationsSheet,
+  }))
+);
+const StationFlagForm = lazy(() =>
+  import('../components/domain/stations/StationFlagForm').then((m) => ({
+    default: m.StationFlagForm,
+  }))
+);
+const StationSheet = lazy(() =>
+  import('../components/domain/stations/StationSheet').then((m) => ({
+    default: m.StationSheet,
+  }))
+);
+
 export const HomePage: React.FC = () => {
   const { t } = useI18n();
-  const { zones, loading: appLoading, error: appError, refreshAll } = useApp();
+  const { activeTrip, zones, loading: appLoading, error: appError, refreshAll } = useApp();
   const navigate = useNavigate();
 
   const [reports, setReports] = useState<IncidentReport[]>([]);
   const [reportsLoading, setReportsLoading] = useState<boolean>(true);
   const [reportsError, setReportsError] = useState<boolean>(false);
+
+  const [nearestOpen, setNearestOpen] = useState(false);
+  const [selectedStation, setSelectedStation] = useState<StationRecord | null>(null);
+  const [stationSheetOpen, setStationSheetOpen] = useState(false);
+  const [flagOpen, setFlagOpen] = useState(false);
 
   const loadReports = useCallback(async () => {
     setReportsLoading(true);
@@ -46,12 +68,20 @@ export const HomePage: React.FC = () => {
     );
   }
 
+  const hour = new Date().getHours();
+  const greetingKey =
+    hour < 12
+      ? 'home.greetingMorning'
+      : hour < 18
+        ? 'home.greetingAfternoon'
+        : 'home.greetingEvening';
+
   return (
     <div className="flex flex-col gap-5 px-4 py-5">
-      {/* Greeting & Primary Report Action */}
-      <section aria-labelledby="home-hero-title">
-        <p className="mb-2.5 text-[0.9375rem] font-medium text-[var(--text-secondary)]">
-          {t('home.greeting')}
+      {/* Greeting & Primary Share Trip Hero + Quick Incident Report */}
+      <section aria-labelledby="home-hero-title" className="flex flex-col gap-3">
+        <p className="text-[0.9375rem] font-medium text-[var(--text-secondary)]">
+          {t(greetingKey)}
         </p>
 
         <Card
@@ -61,30 +91,72 @@ export const HomePage: React.FC = () => {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h1 id="home-hero-title" className="text-[1.375rem] font-extrabold leading-tight">
-                {t('home.quickReportTitle')}
+                {activeTrip ? t('home.activeTripBannerTitle') : t('home.heroTitle')}
               </h1>
               <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-white/90">
-                {t('home.quickReportDesc')}
+                {activeTrip ? t('home.activeTripBannerDesc') : t('home.heroDesc')}
               </p>
             </div>
             <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15">
-              <Flag className="h-5 w-5" aria-hidden="true" />
+              <Navigation className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
           <Button
             size="lg"
             fullWidth
-            onClick={() => navigate('/report')}
-            className="mt-4 bg-white text-[#0F5C66] hover:bg-white/90"
+            onClick={() => navigate(activeTrip ? '/trip/active' : '/trip/new')}
+            className="mt-4 bg-white text-[#0E5A63] hover:bg-white/90"
           >
-            <Flag className="h-4 w-4" aria-hidden="true" />
-            <span>{t('home.quickReportCta')}</span>
+            <Navigation className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>{activeTrip ? t('home.viewTripCta') : t('home.shareTripCta')}</span>
           </Button>
         </Card>
+
+        <Button
+          variant="outline"
+          size="md"
+          fullWidth
+          onClick={() => navigate('/report')}
+        >
+          <Flag className="h-4 w-4 text-[var(--primary)]" strokeWidth={1.75} aria-hidden="true" />
+          <span>{t('home.quickReportTitle')}</span>
+        </Button>
       </section>
 
       {/* Emergency Official Numbers (19 & 177) */}
-      <EmergencyCard />
+      <EmergencyCard onFindNearestStation={() => setNearestOpen(true)} />
+
+      <InstallHintCard />
+
+      {(nearestOpen || stationSheetOpen || flagOpen) && (
+        <Suspense fallback={null}>
+          <NearestStationsSheet
+            open={nearestOpen}
+            onOpenChange={setNearestOpen}
+            onSelectStation={(st) => {
+              setSelectedStation(st);
+              setStationSheetOpen(true);
+            }}
+          />
+
+          <StationSheet
+            station={selectedStation}
+            open={stationSheetOpen}
+            onOpenChange={setStationSheetOpen}
+            onReportProblem={(st) => {
+              setSelectedStation(st);
+              setStationSheetOpen(false);
+              setFlagOpen(true);
+            }}
+          />
+
+          <StationFlagForm
+            station={selectedStation}
+            open={flagOpen}
+            onOpenChange={setFlagOpen}
+          />
+        </Suspense>
+      )}
 
       {/* Quick Link to Merged Map & Itineraries */}
       <Link
@@ -136,7 +208,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         {appLoading || reportsLoading ? (
-          <LoadingListSkeleton count={2} />
+          <LoadingListSkeleton count={3} />
         ) : reportsError ? (
           <ErrorState onRetry={() => void loadReports()} />
         ) : reports.length === 0 ? (

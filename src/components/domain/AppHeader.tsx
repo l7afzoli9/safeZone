@@ -10,7 +10,7 @@ const LANG_ORDER: Language[] = ['fr', 'ar'];
 
 export const AppHeader: React.FC = () => {
   const { language, setLanguage, t } = useI18n();
-  const { updateSession } = useApp();
+  const { activeTrip, updateSession } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const isSettings = location.pathname === '/settings';
@@ -21,7 +21,7 @@ export const AppHeader: React.FC = () => {
   };
 
   return (
-    <header className="safe-pt sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
+    <header className="safe-pt sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-md">
       <div className="flex min-h-[58px] items-center justify-between gap-2 px-4 py-2">
         <button
           type="button"
@@ -29,7 +29,7 @@ export const AppHeader: React.FC = () => {
           className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] px-1 text-start cursor-pointer"
         >
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--primary)] text-[var(--primary-ink)] shadow-xs">
-            <Shield className="h-5 w-5" aria-hidden="true" />
+            <Shield className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <span className="text-[1.125rem] font-extrabold tracking-tight text-[var(--text-primary)]">
             {t('app.name')}
@@ -37,6 +37,16 @@ export const AppHeader: React.FC = () => {
         </button>
 
         <div className="flex items-center gap-1.5">
+          {activeTrip && (
+            <button
+              type="button"
+              onClick={() => navigate('/trip/active')}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-2.5 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] cursor-pointer"
+            >
+              <span className="h-2 w-2 rounded-full bg-[var(--primary)] motion-safe:animate-pulse" aria-hidden="true" />
+              <span>{t('nav.activeTrip')}</span>
+            </button>
+          )}
           <div
             role="group"
             aria-label={t('languages.switcherLabel')}
@@ -50,7 +60,7 @@ export const AppHeader: React.FC = () => {
                   type="button"
                   onClick={() => handleSelectLang(code)}
                   aria-pressed={active}
-                  aria-label={t(`languages.${code}`)}
+                  aria-label={`${t(`languages.short.${code}`)} — ${t(`languages.${code}`)}`}
                   className={cn(
                     'min-h-[36px] min-w-[36px] rounded-full px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer',
                     active
@@ -76,7 +86,7 @@ export const AppHeader: React.FC = () => {
                 : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
             )}
           >
-            <Settings className="h-5 w-5" aria-hidden="true" />
+            <Settings className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>
