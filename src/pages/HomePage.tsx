@@ -208,7 +208,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         {appLoading || reportsLoading ? (
-          <LoadingListSkeleton count={2} />
+          <LoadingListSkeleton count={3} />
         ) : reportsError ? (
           <ErrorState onRetry={() => void loadReports()} />
         ) : reports.length === 0 ? (

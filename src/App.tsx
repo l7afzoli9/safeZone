@@ -1,16 +1,19 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import * as m from 'motion/react-m';
 import { ThemeProvider } from './context/ThemeContext';
 import { I18nProvider, useI18n } from './i18n';
 import { AppProvider, useApp } from './context/AppContext';
-import { AppToaster } from './components/ui/Toast';
 import { AppHeader } from './components/domain/AppHeader';
 import { BottomNav } from './components/domain/BottomNav';
 import { LoadingListSkeleton } from './components/domain/EmptyState';
 import { HomePage } from './pages/HomePage';
 import { OnboardingPage } from './pages/OnboardingPage';
+
+const AppToaster = lazy(() =>
+  import('./components/ui/Toast').then((mod) => ({ default: mod.AppToaster }))
+);
 
 const ReportIncidentPage = lazy(() =>
   import('./pages/ReportIncidentPage').then((mod) => ({ default: mod.ReportIncidentPage }))
@@ -36,6 +39,11 @@ const AppShellRoutes: React.FC = () => {
   const { session, loading } = useApp();
   const location = useLocation();
   const isOnboardingRoute = location.pathname === '/onboarding';
+  const hasMountedRef = useRef(false);
+
+  useEffect(() => {
+    hasMountedRef.current = true;
+  }, []);
 
   if (loading && !session) {
     return (
@@ -76,7 +84,7 @@ const AppShellRoutes: React.FC = () => {
         >
           <m.div
             key={location.pathname}
-            initial={{ opacity: 0.94 }}
+            initial={hasMountedRef.current ? { opacity: 0.94 } : false}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
             className="flex flex-1 flex-col"
@@ -104,6 +112,20 @@ const AppShellRoutes: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  const [toasterReady, setToasterReady] = useState(false);
+
+  useEffect(() => {
+    const activate = () => setToasterReady(true);
+    const id = window.setTimeout(activate, 4500);
+    window.addEventListener('pointerdown', activate, { once: true, passive: true });
+    window.addEventListener('keydown', activate, { once: true });
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('pointerdown', activate);
+      window.removeEventListener('keydown', activate);
+    };
+  }, []);
+
   return (
     <LazyMotion features={domAnimation}>
       <MotionConfig reducedMotion="user">
@@ -111,7 +133,11 @@ export const App: React.FC = () => {
           <I18nProvider>
             <AppProvider>
               <BrowserRouter>
-                <AppToaster />
+                {toasterReady && (
+                  <Suspense fallback={null}>
+                    <AppToaster />
+                  </Suspense>
+                )}
                 <AppShellRoutes />
               </BrowserRouter>
             </AppProvider>

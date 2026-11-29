@@ -20,6 +20,35 @@ import { EmergencyNumbers } from '../components/domain/EmergencyNumbers';
 
 const HOLD_DURATION_MS = 1200;
 
+async function copyTextSafely(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback to execCommand below for restricted WebViews / expired activation
+    }
+  }
+  if (typeof document === 'undefined') return false;
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export const ActiveTripPage: React.FC = () => {
   const { t, formatTimer, formatNumber } = useI18n();
   const { activeTrip, pauseTrip, resumeTrip, triggerTripAlert, endTrip } = useApp();
@@ -30,6 +59,7 @@ export const ActiveTripPage: React.FC = () => {
   const [holdingAlert, setHoldingAlert] = useState(false);
   const [alertConfirmOpen, setAlertConfirmOpen] = useState(false);
   const [endConfirmOpen, setEndConfirmOpen] = useState(false);
+  const [manualCopyText, setManualCopyText] = useState<string | null>(null);
   const holdRafRef = useRef<number | null>(null);
   const holdStartRef = useRef<number>(0);
 
@@ -78,6 +108,16 @@ export const ActiveTripPage: React.FC = () => {
   const ringCircumference = 2 * Math.PI * ringRadius;
   const dashOffset = ringCircumference * (1 - ratio);
 
+  const copyOrShowManualFallback = async (text: string, successKey: string) => {
+    const copied = await copyTextSafely(text);
+    if (copied) {
+      setManualCopyText(null);
+      toast.success(t(successKey));
+    } else {
+      setManualCopyText(text);
+    }
+  };
+
   const shareTrip = async () => {
     const text = t('activeTrip.shareMessage', {
       minutes: formatNumber(Math.ceil(remainingSec / 60)),
@@ -91,20 +131,19 @@ export const ActiveTripPage: React.FC = () => {
           url: shareUrl,
         });
         return;
-      } catch {
-        // Fall back to clipboard if share dismissed or unsupported
+      } catch (err) {
+        // Respect deliberate user cancel without overwriting clipboard or showing an error
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
       }
     }
-    try {
-      await navigator.clipboard.writeText(`${text}`);
-      toast.success(t('activeTrip.linkCopiedToast'));
-    } catch {
-      toast.error(t('common.errorTitle'));
-    }
+    await copyOrShowManualFallback(text, 'activeTrip.linkCopiedToast');
   };
 
   const shareAlert = async () => {
-    await triggerTripAlert();
+    // Trigger alert state synchronously in background so iOS Safari keeps user activation for navigator.share()
+    void triggerTripAlert();
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       navigator.vibrate([40, 60, 40]);
     }
@@ -118,16 +157,14 @@ export const ActiveTripPage: React.FC = () => {
         });
         setAlertConfirmOpen(false);
         return;
-      } catch {
-        // Fallback to clipboard copy cleanly
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          setAlertConfirmOpen(false);
+          return;
+        }
       }
     }
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(t('activeTrip.alertCopiedToast'));
-    } catch {
-      toast.error(t('common.errorTitle'));
-    }
+    await copyOrShowManualFallback(text, 'activeTrip.alertCopiedToast');
     setAlertConfirmOpen(false);
   };
 
@@ -140,7 +177,8 @@ export const ActiveTripPage: React.FC = () => {
     }
   };
 
-  const startHold = () => {
+  const startHold = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     setHoldingAlert(true);
     holdStartRef.current = performance.now();
 
@@ -170,6 +208,16 @@ export const ActiveTripPage: React.FC = () => {
   };
 
   const isPaused = activeTrip.status === 'paused';
+
+  const hasWebShare =
+    typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const copyDirectTrip = async () => {
+    const text = t('activeTrip.shareMessage', {
+      minutes: formatNumber(Math.ceil(remainingSec / 60)),
+      url: shareUrl,
+    });
+    await copyOrShowManualFallback(text, 'activeTrip.linkCopiedToast');
+  };
 
   return (
     <div className="flex flex-col gap-5 px-4 py-5">
@@ -261,15 +309,13 @@ export const ActiveTripPage: React.FC = () => {
             onClick={() => void shareTrip()}
             className="bg-white text-[#0E5A63] hover:bg-white/90"
           >
-            {typeof navigator !== 'undefined' && typeof navigator.share === 'function' ? (
+            {hasWebShare ? (
               <Share2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             ) : (
               <Copy className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             )}
             <span>
-              {typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-                ? t('activeTrip.shareBtn')
-                : t('activeTrip.copyBtn')}
+              {hasWebShare ? t('activeTrip.shareBtn') : t('activeTrip.copyBtn')}
             </span>
           </Button>
 
@@ -286,6 +332,33 @@ export const ActiveTripPage: React.FC = () => {
             <span>{isPaused ? t('activeTrip.resumeBtn') : t('activeTrip.pauseBtn')}</span>
           </Button>
         </div>
+
+        {hasWebShare && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => void copyDirectTrip()}
+            className="w-full text-white/95 hover:bg-white/10 hover:text-white"
+          >
+            <Copy className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>{t('activeTrip.copyBtn')}</span>
+          </Button>
+        )}
+
+        {manualCopyText && (
+          <div className="w-full rounded-[var(--radius-md)] bg-black/20 p-2.5">
+            <input
+              type="text"
+              readOnly
+              dir="auto"
+              aria-label={t('activeTrip.copyBtn')}
+              value={manualCopyText}
+              onFocus={(e) => e.currentTarget.select()}
+              onClick={(e) => e.currentTarget.select()}
+              className="w-full rounded-[var(--radius-sm)] border border-white/25 bg-[var(--bg-surface)] px-3 py-2 text-[0.875rem] text-[var(--text-primary)]"
+            />
+          </div>
+        )}
       </Card>
 
       {/* Press-and-Hold (~1.2s) Share Alert Now with Progress Ring */}
@@ -299,17 +372,20 @@ export const ActiveTripPage: React.FC = () => {
 
         <button
           type="button"
+          data-testid="press-hold-alert"
           onPointerDown={startHold}
           onPointerUp={cancelHold}
           onPointerLeave={cancelHold}
           onPointerCancel={cancelHold}
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={(e) => e.preventDefault()}
           onKeyDown={(e) => {
             if ((e.key === 'Enter' || e.key === ' ') && !holdingAlert) {
               e.preventDefault();
               setAlertConfirmOpen(true);
             }
           }}
-          className="relative flex min-h-[54px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-[var(--radius-md)] bg-[var(--alert)] px-4 py-3 font-bold text-[var(--alert-ink)] shadow-xs transition-colors hover:bg-[var(--alert-hover)] cursor-pointer select-none"
+          className="relative flex min-h-[54px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-[var(--radius-md)] bg-[var(--alert)] px-4 py-3 font-bold text-[var(--alert-ink)] shadow-xs transition-colors hover:bg-[var(--alert-hover)] cursor-pointer select-none touch-none"
         >
           <span
             aria-hidden="true"

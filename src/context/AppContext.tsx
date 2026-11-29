@@ -29,12 +29,27 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function buildInitialSession(): UserSession {
+  return {
+    pseudonym: 'amin_7f4a',
+    onboarding_completed: false,
+    location_consent: false,
+    consent_updated_at: null,
+    language: storage.getLanguage(),
+    theme: storage.getTheme(),
+    notifications: { zone_updates: false },
+    rate_limit: { recent_report_timestamps: [], max_reports_per_hour: 3 },
+  };
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [session, setSession] = useState<UserSession | null>(() => storage.getSession());
+  const [session, setSession] = useState<UserSession | null>(
+    () => storage.getSession() ?? buildInitialSession()
+  );
   const [activeTrip, setActiveTrip] = useState<ActiveTrip | null>(() => storage.getActiveTrip());
   const [zones, setZones] = useState<Zone[]>([]);
   const [minDisplayThreshold, setMinDisplayThreshold] = useState<number>(5);
-  const [loading, setLoading] = useState<boolean>(() => storage.getSession() === null);
+  const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
 
   const refreshAll = useCallback(async () => {

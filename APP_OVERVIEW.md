@@ -11,7 +11,7 @@
 | `/onboarding` | **Onboarding & Consent** | 3-slide privacy-first introduction plus a local location-estimation consent toggle (`amin_onboarding_done`). |
 | `/` | **Home (`Accueil`)** | Primary **Signaler un incident** hero CTA, official emergency shortcuts (**19** Police DGSN / **177** Gendarmerie Royale), quick link to the map (`/routes`), and recent community reports by neighborhood. |
 | `/report` | **Anonymous Incident Reporting** | 3-step flow: (1) incident type (`theft`, `harassment`, `suspicious_activity`, `other`), (2) approximate neighborhood selection (manual search or on-device coarse estimation—never exact GPS coordinates), and (3) approximate time bucket + optional note. |
-| `/routes` | **Itinéraires (Thermal Heat Map & Route Hints)** | Map-first interactive Leaflet view with a smooth thermal density overlay (`ThermalOverlay.tsx`) driven by aggregated area/street report counts, time-of-day & recency filters, street/neighborhood toggle, list view, route presets (`Gauthier → Maârif`, etc.), and tap-to-inspect `AreaSheet` details. |
+| `/routes` | **Itinéraires (Community Choropleth Map & Route Hints)** | Map-first interactive Leaflet view rendering stored GeoJSON mock geometry (no runtime third-party tiles) with a 5-step single-hue sequential teal choropleth, time-of-day & recency filters, street/neighborhood toggle, list view, route presets (`Gauthier → Maârif`, etc.), and a 3-snap-point Vaul detail drawer. |
 | `/settings` | **Settings & Privacy** | Accessible via the header gear icon or `Plus` menu. Supports language switching (`FR` / `ع`), theme (`Système` / `Clair` / `Sombre`), zone-update notifications, on-device location estimation toggle, Privacy Policy sheet (Law 09-08), Replay Onboarding, JSON data export (`exportMyData()`), and one-tap local data deletion. |
 
 *(Legacy `/zones` and `/map` routes redirect to `/routes`.)*
@@ -39,9 +39,9 @@
 
 ## 4. Tech Stack & Data Layer
 
-- **Frontend:** React 18, TypeScript, Vite (`vite-plugin-pwa`), Tailwind CSS v4, Framer Motion, Vaul (bottom sheets), Sonner (toasts), Lucide React (icons).
-- **Mapping & Heat Map:** `leaflet`, `react-leaflet`, `@turf/turf` (`bbox`, `centerOfMass`), `d3-scale`, `d3-interpolate`, and a custom non-interactive `<canvas>` `ThermalOverlay` (`indigo/violet → cyan → green → yellow → orange → red`) over OpenStreetMap tiles with an offline SVG fallback.
-- **Data Layer (`src/services/api.ts`):** All reads/writes go through `src/services/api.ts`, currently backed by static mock files in `public/mock/` (`neighborhoods.geojson`, `streets.geojson`, `area-stats.json`, `reports.json`, `routes.json`, `session.json`, `zones.json`) and `localStorage`, structured for a clean swap to a PHP + MySQL REST API.
+- **Frontend:** React 18, TypeScript, Vite (`vite-plugin-pwa`), Tailwind CSS v4, Motion (`motion/react` `LazyMotion`), Vaul (bottom sheets), Sonner (toasts), Lucide React (`1.75` stroke icons).
+- **Mapping & Choropleth:** `leaflet`, `react-leaflet`, `leaflet.markercluster`, `@turf/turf` (`bbox`, `centerOfMass`), `d3-scale`, and stored GeoJSON base layers (no third-party runtime tile servers; real multi-city OSM extracts via Geofabrik `.osm.pbf` + `osmium` tracked separately from UI mock geometry) with an automatic offline SVG fallback.
+- **Data Layer (`src/services/api.ts`):** All reads/writes go through `src/services/api.ts`, currently backed by static mock files in `public/mock/` (`neighborhoods.geojson`, `streets.geojson`, `area-stats.json`, `reports.json`, `routes.json`, `session.json`, `zones.json`, `stations.json`, `cities.json`) and `localStorage`, structured for a clean swap to a PHP + MySQL REST API (production backend work tracked separately).
 
 ---
 

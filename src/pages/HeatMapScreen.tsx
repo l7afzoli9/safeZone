@@ -575,6 +575,7 @@ export const HeatMapScreen: React.FC = () => {
         open={routeSheetOpen}
         onOpenChange={setRouteSheetOpen}
         snapPoints={['160px', 0.5, 0.9]}
+        initialSnapPoint={0.9}
         title={t('routes.sheetTitle')}
         description={t('routes.sheetDesc')}
       >

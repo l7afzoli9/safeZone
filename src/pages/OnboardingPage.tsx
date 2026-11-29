@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
@@ -8,8 +8,13 @@ import { useApp } from '../context/AppContext';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ConsentToggle } from '../components/domain/ConsentToggle';
-import { PrivacyPolicySheet } from '../components/domain/PrivacyPolicySheet';
 import { cn } from '../lib/cn';
+
+const PrivacyPolicySheet = lazy(() =>
+  import('../components/domain/PrivacyPolicySheet').then((mod) => ({
+    default: mod.PrivacyPolicySheet,
+  }))
+);
 
 const TOTAL_STEPS = 4; // 3 slides + 1 consent step
 
@@ -82,7 +87,7 @@ export const OnboardingPage: React.FC = () => {
       </div>
 
       <div className="flex-1 py-2">
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           <m.div
             key={step}
             initial={{ opacity: 0, x: dir === 'rtl' ? -14 : 14 }}
@@ -247,7 +252,11 @@ export const OnboardingPage: React.FC = () => {
         )}
       </div>
 
-      <PrivacyPolicySheet open={policyOpen} onOpenChange={setPolicyOpen} />
+      {policyOpen && (
+        <Suspense fallback={null}>
+          <PrivacyPolicySheet open={policyOpen} onOpenChange={setPolicyOpen} />
+        </Suspense>
+      )}
     </div>
   );
 };

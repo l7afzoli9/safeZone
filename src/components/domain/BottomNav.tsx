@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Compass,
@@ -12,7 +12,10 @@ import {
 import { useApp } from '../../context/AppContext';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
-import { BottomSheet } from '../ui/BottomSheet';
+
+const BottomSheet = lazy(() =>
+  import('../ui/BottomSheet').then((mod) => ({ default: mod.BottomSheet }))
+);
 
 export const BottomNav: React.FC = () => {
   const { activeTrip } = useApp();
@@ -107,29 +110,33 @@ export const BottomNav: React.FC = () => {
         </div>
       </nav>
 
-      <BottomSheet
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-        title={t('nav.secondaryTitle')}
-        description={t('nav.secondarySubtitle')}
-      >
-        <div className="flex flex-col gap-2">
-          {secondaryItems.map(({ to, label, icon: Icon }) => (
-            <button
-              key={to}
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false);
-                navigate(to);
-              }}
-              className="flex min-h-[52px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-start text-base font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] cursor-pointer"
-            >
-              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-      </BottomSheet>
+      {drawerOpen && (
+        <Suspense fallback={null}>
+          <BottomSheet
+            open={drawerOpen}
+            onOpenChange={setDrawerOpen}
+            title={t('nav.secondaryTitle')}
+            description={t('nav.secondarySubtitle')}
+          >
+            <div className="flex flex-col gap-2">
+              {secondaryItems.map(({ to, label, icon: Icon }) => (
+                <button
+                  key={to}
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    navigate(to);
+                  }}
+                  className="flex min-h-[52px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-start text-base font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] cursor-pointer"
+                >
+                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </BottomSheet>
+        </Suspense>
+      )}
     </>
   );
 };
