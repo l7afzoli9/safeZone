@@ -9,6 +9,7 @@ interface BottomSheetProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  snapPoints?: Array<number | string>;
   children: React.ReactNode;
   className?: string;
 }
@@ -18,13 +19,14 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   onOpenChange,
   title,
   description,
+  snapPoints,
   children,
   className,
 }) => {
   const { t, dir } = useI18n();
 
   return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange}>
+    <Drawer.Root open={open} onOpenChange={onOpenChange} snapPoints={snapPoints}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px]" />
         <Drawer.Content

@@ -319,8 +319,8 @@ export const HeatMapScreen: React.FC = () => {
 
   return (
     <div className="flex flex-col">
-      {/* Compact Top Docked Controls */}
-      <div className="flex flex-col gap-2.5 px-4 pb-3 pt-3">
+      {/* Compact Frosted Top Controls */}
+      <div className="sticky top-[58px] z-20 flex flex-col gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-4 pb-3 pt-3 backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-[1.25rem] font-extrabold text-[var(--text-primary)]">
             {t('routes.title')}
@@ -570,10 +570,11 @@ export const HeatMapScreen: React.FC = () => {
         onOpenChange={setFlagSheetOpen}
       />
 
-      {/* Merged Route Planner Overlay Sheet */}
+      {/* Merged Route Planner 3-Snap-Point Vaul Overlay Sheet (peek, half, full) */}
       <BottomSheet
         open={routeSheetOpen}
         onOpenChange={setRouteSheetOpen}
+        snapPoints={['160px', 0.5, 0.9]}
         title={t('routes.sheetTitle')}
         description={t('routes.sheetDesc')}
       >

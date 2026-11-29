@@ -98,11 +98,11 @@ export const MapFilters: React.FC<MapFiltersProps> = ({
         </div>
       </div>
 
-      {/* Row 2: Time-of-day chips */}
+      {/* Row 2: Horizontally scrollable single-row time-of-day chips */}
       <div
         role="group"
         aria-label={t('heatmap.timeFilters.label')}
-        className="flex flex-wrap gap-1.5"
+        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
       >
         {TIME_OPTIONS.map((opt) => {
           const active = timeBucket === opt;
@@ -113,7 +113,7 @@ export const MapFilters: React.FC<MapFiltersProps> = ({
               aria-pressed={active}
               onClick={() => onTimeBucketChange(opt)}
               className={cn(
-                'min-h-[38px] rounded-full border px-3 py-1 text-[0.8125rem] font-semibold transition-colors cursor-pointer',
+                'min-h-[40px] shrink-0 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold transition-colors cursor-pointer',
                 active
                   ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
