@@ -101,15 +101,6 @@ const ReportIncidentPage = lazy(() =>
 const HeatMapScreen = lazy(() =>
   import('./pages/HeatMapScreen').then((mod) => ({ default: mod.HeatMapScreen }))
 );
-const StartTripPage = lazy(() =>
-  import('./pages/StartTripPage').then((mod) => ({ default: mod.StartTripPage }))
-);
-const ActiveTripPage = lazy(() =>
-  import('./pages/ActiveTripPage').then((mod) => ({ default: mod.ActiveTripPage }))
-);
-const TripStatusPage = lazy(() =>
-  import('./pages/TripStatusPage').then((mod) => ({ default: mod.TripStatusPage }))
-);
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((mod) => ({ default: mod.SettingsPage }))
 );
@@ -179,9 +170,6 @@ const AppShellRoutes: React.FC = () => {
             <Routes>
               <Route path="/onboarding" element={<OnboardingPage />} />
               <Route path="/" element={<HomePage />} />
-              <Route path="/trip/new" element={<StartTripPage />} />
-              <Route path="/trip/active" element={<ActiveTripPage />} />
-              <Route path="/t/:token" element={<TripStatusPage />} />
               <Route path="/report" element={<ReportIncidentPage />} />
               <Route path="/routes" element={<HeatMapScreen />} />
               <Route path="/zones" element={<Navigate to="/routes" replace />} />
