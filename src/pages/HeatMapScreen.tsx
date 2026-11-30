@@ -85,6 +85,7 @@ export const HeatMapScreen: React.FC = () => {
     typeof navigator !== 'undefined' ? !navigator.onLine : false
   );
   const [tileFailed, setTileFailed] = useState(false);
+  const [basemapCachedOffline, setBasemapCachedOffline] = useState(false);
 
   useEffect(() => {
     const onOnline = () => setIsOffline(false);
@@ -415,7 +416,7 @@ export const HeatMapScreen: React.FC = () => {
         </div>
       ) : (
         <>
-          {(isOffline || tileFailed) && (
+          {(tileFailed || (isOffline && !basemapCachedOffline)) && (
             <div className="px-4 pb-2.5">
               <Card className="border-[var(--warning-border)] bg-[var(--warning-soft)] p-3 text-[var(--warning-ink)]">
                 <div className="flex items-start gap-2 text-[0.8125rem] font-semibold">
@@ -457,6 +458,7 @@ export const HeatMapScreen: React.FC = () => {
               onSelectArea={handleSelectArea}
               offline={isOffline}
               onTileFailure={() => setTileFailed(true)}
+              onBasemapCachedOfflineChange={setBasemapCachedOffline}
               topStartOverlay={
                 <>
                   <button

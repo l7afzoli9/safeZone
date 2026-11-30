@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CircleMarker,
   GeoJSON,
@@ -25,6 +25,8 @@ import { Badge } from '../../ui/Badge';
 import { cn } from '../../../lib/cn';
 import type { SelectedAreaInfo } from './AreaSheet';
 import { StationLayer } from '../stations/StationLayer';
+import { PmtilesBasemapLayer, isBasemapCached } from './PmtilesBasemapLayer';
+import { BASEMAP_PALETTES } from './openMapTilesStyle';
 
 interface AreaLayerProps {
   areaType: AreaType;
@@ -39,6 +41,7 @@ interface AreaLayerProps {
   onSelectArea: (area: SelectedAreaInfo) => void;
   offline: boolean;
   onTileFailure?: () => void;
+  onBasemapCachedOfflineChange?: (cached: boolean) => void;
   topStartOverlay?: React.ReactNode;
 }
 
@@ -92,13 +95,50 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   onSelectStation,
   onSelectArea,
   offline,
+  onTileFailure,
+  onBasemapCachedOfflineChange,
   topStartOverlay,
 }) => {
   const { language, dir, t, formatNumber } = useI18n();
   const { resolvedTheme } = useTheme();
   const [zoom, setZoom] = useState<number>(MAP_ZOOM.default);
+  const [basemapFailed, setBasemapFailed] = useState(false);
+  const [basemapCachedOffline, setBasemapCachedOffline] = useState<boolean>(!offline);
 
-  const useFallback = offline;
+  useEffect(() => {
+    if (!offline) {
+      setBasemapFailed(false);
+      setBasemapCachedOffline(true);
+      onBasemapCachedOfflineChange?.(false);
+      return;
+    }
+
+    let cancelled = false;
+    void isBasemapCached().then((cached) => {
+      if (cancelled) return;
+      setBasemapCachedOffline(cached);
+      onBasemapCachedOfflineChange?.(cached);
+      if (cached) setBasemapFailed(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [offline, onBasemapCachedOfflineChange]);
+
+  const handleBasemapFailure = useCallback(() => {
+    setBasemapFailed(true);
+    onTileFailure?.();
+  }, [onTileFailure]);
+
+  const handleCacheReady = useCallback(() => {
+    if (offline) {
+      setBasemapCachedOffline(true);
+      onBasemapCachedOfflineChange?.(true);
+    }
+  }, [offline, onBasemapCachedOfflineChange]);
+
+  const useFallback = basemapFailed || (offline && !basemapCachedOffline);
 
   const neighborhoodNameById = useMemo(() => {
     const map = new Map<string, string>();
@@ -148,6 +188,16 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   const highlightSig = useMemo(
     () => (highlightedNeighborhoodIds ? Array.from(highlightedNeighborhoodIds).sort().join(',') : ''),
     [highlightedNeighborhoodIds]
+  );
+
+  const highlightedCollection = useMemo<FeatureCollection<Polygon, NeighborhoodProperties>>(
+    () => ({
+      type: 'FeatureCollection',
+      features: neighborhoods.features.filter((f) =>
+        highlightedNeighborhoodIds?.has(f.properties.id) ?? false
+      ),
+    }),
+    [neighborhoods, highlightedNeighborhoodIds]
   );
 
   const renderKey = useMemo(() => {
@@ -303,7 +353,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   }
 
   return (
-    <div className="relative mx-3 mt-2 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-card)]">
+      <div className="relative mx-3 mt-2 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-card)]">
       {topStartOverlay && (
         <div className="pointer-events-none absolute start-2.5 top-2.5 z-[500] flex flex-wrap items-center gap-1.5 pe-12">
           <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
@@ -312,57 +362,40 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
         </div>
       )}
 
-      <MapContainer
-        center={[33.586, -7.632]}
-        zoom={MAP_ZOOM.default}
-        minZoom={MAP_ZOOM.min}
-        maxZoom={MAP_ZOOM.max}
-        zoomControl={false}
-        scrollWheelZoom={false}
-        attributionControl={false}
-        style={{ backgroundColor: resolvedTheme === 'dark' ? '#17242C' : '#E2DED3' }}
-        className="h-[416px] w-full"
-        aria-label={t('heatmap.mapAriaLabel')}
-      >
-        <ZoomControl position={dir === 'rtl' ? 'topleft' : 'topright'} />
-        <ZoomWatcher onZoomChange={setZoom} />
-        <FitBoundsHelper collection={activeCollection} />
+      <div className="relative">
+        <MapContainer
+          center={[33.586, -7.632]}
+          zoom={MAP_ZOOM.default}
+          minZoom={MAP_ZOOM.min}
+          maxZoom={MAP_ZOOM.max}
+          zoomControl={false}
+          scrollWheelZoom={false}
+          attributionControl={false}
+          style={{ backgroundColor: BASEMAP_PALETTES[resolvedTheme].canvas }}
+          className="h-[400px] w-full"
+          aria-label={t('heatmap.mapAriaLabel')}
+        >
+          <ZoomControl position={dir === 'rtl' ? 'topleft' : 'topright'} />
+          <ZoomWatcher onZoomChange={setZoom} />
+          <FitBoundsHelper collection={activeCollection} />
 
-        {/* Stored OSM GeoJSON base geometry (zero runtime third-party tiles) */}
-        <GeoJSON
-          key={`base-land-${resolvedTheme}-${highlightSig}`}
-          data={neighborhoods}
-          interactive={false}
-          style={(feature) => {
-            const id = feature?.properties?.id as string | undefined;
-            const isHighlighted = id ? highlightedNeighborhoodIds?.has(id) ?? false : false;
-            return {
-              color: isHighlighted
-                ? resolvedTheme === 'dark'
-                  ? '#52C2CE'
-                  : '#0E5A63'
-                : resolvedTheme === 'dark'
-                  ? '#263844'
-                  : '#D7D3C9',
-              weight: isHighlighted ? 2.5 : 1.25,
-              fillColor: resolvedTheme === 'dark' ? '#121E26' : '#EFECE4',
-              fillOpacity: isHighlighted ? 0.45 : 0.72,
-            };
-          }}
-        />
+          {/* Self-hosted OpenMapTiles PMTiles base map (zero third-party tile servers) */}
+          <PmtilesBasemapLayer onFailure={handleBasemapFailure} onCacheReady={handleCacheReady} />
 
-        {areaType === 'neighborhood' && (
-          <GeoJSON
-            key={`base-streets-${resolvedTheme}`}
-            data={streets}
-            interactive={false}
-            style={() => ({
-              color: resolvedTheme === 'dark' ? '#20323D' : '#DED9CE',
-              weight: 2,
-              opacity: 0.75,
-            })}
-          />
-        )}
+          {/* Route planner corridor highlight when an origin/destination route is active */}
+          {highlightedCollection.features.length > 0 && (
+            <GeoJSON
+              key={`route-highlights-${resolvedTheme}-${highlightSig}`}
+              data={highlightedCollection}
+              interactive={false}
+              style={() => ({
+                color: resolvedTheme === 'dark' ? '#52C2CE' : '#0E5A63',
+                weight: 2.5,
+                fillColor: resolvedTheme === 'dark' ? '#52C2CE' : '#0E5A63',
+                fillOpacity: 0.14,
+              })}
+            />
+          )}
 
         {/* Active 5-step single-hue sequential teal choropleth */}
         <GeoJSON
@@ -472,9 +505,35 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
       </MapContainer>
 
       <div className="pointer-events-none absolute bottom-2.5 start-2.5 z-[500]">
-        <Badge tone="warning" className="shadow-xs">
-          {t('common.unverifiedLabel')}
-        </Badge>
+          <Badge tone="warning" className="shadow-xs">
+            {t('common.unverifiedLabel')}
+          </Badge>
+        </div>
+      </div>
+
+      <div
+        aria-label={t('heatmap.attributionAria')}
+        className="flex flex-wrap items-center justify-between gap-x-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[0.6875rem] leading-tight text-[var(--text-secondary)]"
+      >
+        <span dir="ltr" className="inline-flex flex-wrap items-center gap-x-1.5">
+          <a
+            href="https://openmaptiles.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--primary)]"
+          >
+            © OpenMapTiles
+          </a>
+          {' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--primary)]"
+          >
+            © OpenStreetMap contributors
+          </a>
+        </span>
       </div>
     </div>
   );

@@ -61,7 +61,20 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/mock\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/mock\//, /^\/maps\//],
+        runtimeCaching: [
+          {
+            urlPattern: /\.pmtiles$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'pmtiles-cache',
+              cacheableResponse: {
+                statuses: [200],
+              },
+              rangeRequests: true,
+            },
+          },
+        ],
       },
     }),
   ],

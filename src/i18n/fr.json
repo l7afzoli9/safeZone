@@ -315,7 +315,8 @@
       "90d": "90 j"
     },
     "filtersBtn": "{{window}} · {{time}}",
-    "filtersBtnAria": "Filtrer par durée et moment de la journée"
+    "filtersBtnAria": "Filtrer par durée et moment de la journée",
+    "attributionAria": "Attribution et sources cartographiques"
   },
   "stations": {
     "layerToggle": "Postes de police",

@@ -1,6 +1,6 @@
 # Amin PWA — `/routes` Base Map & Heat Map Proposal + Diagnostic Evidence
 
-> **Status:** Compact `/routes` header implemented on `staging` (`c6d2ba2`). Casablanca-only PMTiles built into `%TEMP%\amin-map-build\casablanca.pmtiles` (`5,941,292` bytes / `5.67 MiB`); paused before copying to `public/maps/` or integrating UI tile rendering.
+> **Status:** Compact `/routes` header implemented on `staging` (`c6d2ba2`), and Casablanca-only PMTiles (`public/maps/casablanca.pmtiles`, `5,941,292` bytes / `5.67 MiB`) is wired into `/routes` with custom light/dark OpenMapTiles rules and Workbox `RangeRequestsPlugin` offline caching. **Step 3 (area-stats / mock data changes) not started yet.**
 
 ---
 
@@ -107,12 +107,21 @@ Because `PMTiles` reads specific tiles via **`HTTP Range: bytes=...`** requests 
     "--force" `
     "--output=$env:TEMP\amin-map-build\casablanca.pmtiles"
   ```
-- **Output archive (`%TEMP%\amin-map-build\casablanca.pmtiles`, staged out of repo pending approval):**
+- **Output archive (`public/maps/casablanca.pmtiles`, tracked via `!public/maps/casablanca.pmtiles` exception in `.gitignore`):**
   - **Exact file size:** `5,941,292` bytes (`5.67 MiB`, `5.9 MB` decimal)
   - **SHA-256:** `3e9bb6868bb83971459d2ba7a8a44b7f6aaecebac9fda42c816531d1b4d2609b`
   - **Timestamp (UTC):** `2026-11-29T23:51:03.1307082Z`
   - **PMTiles v3 header:** zoom `0–14`, bounds `-7.82,33.36,-7.42,33.65` (`minLon,minLat,maxLon,maxLat`), center `-7.62,33.505` @ z10, `428` addressed tiles (`409` entries / `397` unique tile contents), `450,974` features, MVT gzip-compressed.
-- **Git exclusion:** `.gitignore` ignores `*.pmtiles`, `*.mbtiles`, `*.osm.pbf`, `*.osm.pbf.md5`, `planetiler.jar`, and `/data/`.
+- **Sample tile attribute audit (`12/1961/1642`, `13/3922/3283`, `14/7844/6567`):**
+  - `place`: `name`, `name:fr`, `name:ar`, `name:latin`, `name:nonlatin`, `name_int`, `name:en`, `name_en`, `name_de`, `name:es`, plus 50+ ISO tags on `Casablanca`. Missing `name:ar` / `name:fr` observed on `Casa Anfa` (`3/32` missing `name:ar`, `2/32` missing `name:fr` at `z12`; `7/36` missing `name:ar`, `5/36` missing `name:fr` at `z14`), which only has Latin tags (`name:latin` / `name_int` / `name`). Raw `name` concatenates scripts (`"Casablanca ⵜⴰⴷⴷⴰⵔⵜ ⵜⵓⵎⵍⵉⵍⵜ الدار البيضاء"`).
+  - `transportation_name`: at `z14` (`375` features, `374` named), `name:fr` is present on `185`, `name:ar` on `179`, `name:nonlatin` on `192` (covering 13 Arabic-labeled streets without an explicit `name:ar` tag), and `name:latin` / `name_int` / `name` on `374`.
+  - `poi` (`z14`, `2,139` features): `name:fr` (`322`), `name:ar` (`274`), `name:nonlatin` (`278`), `name:en` (`118`), `name:latin` (`1,603`), `name` (`1,534`).
+  - `water_name` / `mountain_peak` / `aerodrome_label` / `waterway`: expose `name`, `name:ar`, `name:fr`, `name:latin`, `name:nonlatin`, `name_int`, `name_en`, `name_de` (`place`/`poi`/`transportation_name` carry the populated urban attributes).
+  - **Documented fallback order (`src/components/domain/heatmap/openMapTilesStyle.ts`):**
+    - `fr`: `['name:fr', 'name:latin', 'name_int', 'name']`
+    - `ar`: `['name:ar', 'name:nonlatin', 'name']`
+- **Frontend packages & offline runtime route:** `pmtiles@4.5.0` and `protomaps-leaflet@5.1.0` (loaded inside the lazy `/routes` chunk only) + Workbox `CacheFirst` runtime route in `vite.config.ts` (`urlPattern: /\.pmtiles$/i`, `cacheName: 'pmtiles-cache'`, `statuses: [200]`, `rangeRequests: true`; excluded from precache).
+- **Git exclusion:** `.gitignore` ignores raw/scratch `*.pmtiles`, `*.mbtiles`, `*.osm.pbf`, `*.osm.pbf.md5`, `planetiler.jar`, and `/data/`, with `!public/maps/casablanca.pmtiles` keeping the runtime Casablanca archive versioned.
 
 ---
 

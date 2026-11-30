@@ -1,0 +1,135 @@
+import React, { useEffect, useRef } from 'react';
+import { useMap } from 'react-leaflet';
+import type * as L from 'leaflet';
+import { PMTiles } from 'pmtiles';
+import { leafletLayer, type LeafletLayerOptions } from 'protomaps-leaflet';
+import { useI18n } from '../../../i18n';
+import { useTheme } from '../../../context/ThemeContext';
+import {
+  BASEMAP_PALETTES,
+  buildOpenMapTilesLabelRules,
+  buildOpenMapTilesPaintRules,
+} from './openMapTilesStyle';
+
+export const CASABLANCA_PMTILES_URL = '/maps/casablanca.pmtiles';
+export const PMTILES_CACHE_NAME = 'pmtiles-cache';
+
+let sharedArchive: PMTiles | null = null;
+let warmCachePromise: Promise<boolean> | null = null;
+
+export function getCasablancaArchive(): PMTiles {
+  if (!sharedArchive) {
+    sharedArchive = new PMTiles(CASABLANCA_PMTILES_URL);
+  }
+  return sharedArchive;
+}
+
+export async function isBasemapCached(url: string = CASABLANCA_PMTILES_URL): Promise<boolean> {
+  if (typeof window === 'undefined' || !('caches' in window)) return false;
+  try {
+    const absUrl = new URL(url, window.location.origin).href;
+    const cache = await window.caches.open(PMTILES_CACHE_NAME);
+    const match = (await cache.match(absUrl)) ?? (await cache.match(url));
+    return Boolean(match);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Populates `pmtiles-cache` with a full `200 OK` response once while `/routes` is online.
+ * Workbox `RangeRequestsPlugin` requires a cached full response so subsequent HTTP `Range`
+ * tile slices succeed offline as `206 Partial Content`.
+ */
+export async function warmBasemapCache(url: string = CASABLANCA_PMTILES_URL): Promise<boolean> {
+  if (typeof window === 'undefined' || !('caches' in window)) return false;
+  if (await isBasemapCached(url)) return true;
+  if (!navigator.onLine) return false;
+  if (warmCachePromise) return warmCachePromise;
+
+  warmCachePromise = (async () => {
+    try {
+      const absUrl = new URL(url, window.location.origin).href;
+      const cache = await window.caches.open(PMTILES_CACHE_NAME);
+      if ((await cache.match(absUrl)) ?? (await cache.match(url))) {
+        return true;
+      }
+      const res = await fetch(absUrl);
+      if (res.ok && res.status === 200) {
+        if (!((await cache.match(absUrl)) ?? (await cache.match(url)))) {
+          await cache.put(absUrl, res);
+        }
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      warmCachePromise = null;
+    }
+  })();
+
+  return warmCachePromise;
+}
+
+interface PmtilesBasemapLayerProps {
+  onFailure?: () => void;
+  onCacheReady?: () => void;
+}
+
+export const PmtilesBasemapLayer: React.FC<PmtilesBasemapLayerProps> = ({
+  onFailure,
+  onCacheReady,
+}) => {
+  const map = useMap();
+  const { language } = useI18n();
+  const { resolvedTheme } = useTheme();
+  const onFailureRef = useRef(onFailure);
+  const onCacheReadyRef = useRef(onCacheReady);
+  onFailureRef.current = onFailure;
+  onCacheReadyRef.current = onCacheReady;
+
+  useEffect(() => {
+    let cancelled = false;
+    const archive = getCasablancaArchive();
+    const palette = BASEMAP_PALETTES[resolvedTheme];
+
+    // Runtime interface matches protomaps-leaflet `PmtilesSource` (`getZxy`), while top-level
+    // `pmtiles@4.5.0` carries distinct TS class identity from nested `pmtiles@3.2.1` types, and
+    // `leafletLayer`'s `.d.ts` omits its inherited `L.GridLayer` base methods.
+    const layer = leafletLayer({
+      url: archive as unknown as LeafletLayerOptions['url'],
+      maxDataZoom: 14,
+      noWrap: true,
+      lang: language,
+      backgroundColor: palette.canvas,
+      paintRules: buildOpenMapTilesPaintRules(resolvedTheme),
+      labelRules: buildOpenMapTilesLabelRules(resolvedTheme, language),
+    }) as unknown as L.GridLayer;
+
+    layer.addTo(map);
+
+    void archive
+      .getHeader()
+      .then(() => {
+        if (cancelled) return;
+        return warmBasemapCache().then((cached) => {
+          if (!cancelled && cached) {
+            onCacheReadyRef.current?.();
+          }
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          onFailureRef.current?.();
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      map.removeLayer(layer);
+    };
+  }, [map, language, resolvedTheme]);
+
+  return null;
+};

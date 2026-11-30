@@ -315,7 +315,8 @@
       "90d": "90 ي"
     },
     "filtersBtn": "{{window}} · {{time}}",
-    "filtersBtnAria": "تصفية حسب المدة والفترة الزمنية"
+    "filtersBtnAria": "تصفية حسب المدة والفترة الزمنية",
+    "attributionAria": "مصادر الخريطة وحقوق النشر"
   },
   "stations": {
     "layerToggle": "مراكز الشرطة",
