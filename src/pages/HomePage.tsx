@@ -1,13 +1,12 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Compass, Flag, Layers, Navigation, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Compass, Flag, Layers, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
 import type { IncidentReport, StationRecord } from '../types';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
 import { EmergencyCard } from '../components/domain/EmergencyButton';
 import { InstallHintCard } from '../components/domain/InstallHintCard';
 import { ReportCard } from '../components/domain/ReportCard';
@@ -31,7 +30,7 @@ const StationSheet = lazy(() =>
 
 export const HomePage: React.FC = () => {
   const { t } = useI18n();
-  const { activeTrip, zones, loading: appLoading, error: appError, refreshAll } = useApp();
+  const { zones, loading: appLoading, error: appError, refreshAll } = useApp();
   const navigate = useNavigate();
 
   const [reports, setReports] = useState<IncidentReport[]>([]);
@@ -78,39 +77,11 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5 px-4 py-5">
-      {/* Greeting & Primary Share Trip Hero + Quick Incident Report */}
-      <section aria-labelledby="home-hero-title" className="flex flex-col gap-3">
+      {/* Greeting & Quick Incident Report */}
+      <section className="flex flex-col gap-3">
         <p className="text-[0.9375rem] font-medium text-[var(--text-secondary)]">
           {t(greetingKey)}
         </p>
-
-        <Card
-          className="border-transparent text-white shadow-[var(--shadow-elevated)]"
-          style={{ background: 'var(--hero-gradient)' }}
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h1 id="home-hero-title" className="text-[1.375rem] font-extrabold leading-tight">
-                {activeTrip ? t('home.activeTripBannerTitle') : t('home.heroTitle')}
-              </h1>
-              <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-white/90">
-                {activeTrip ? t('home.activeTripBannerDesc') : t('home.heroDesc')}
-              </p>
-            </div>
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15">
-              <Navigation className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-          </div>
-          <Button
-            size="lg"
-            fullWidth
-            onClick={() => navigate(activeTrip ? '/trip/active' : '/trip/new')}
-            className="mt-4 bg-white text-[#0E5A63] hover:bg-white/90"
-          >
-            <Navigation className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            <span>{activeTrip ? t('home.viewTripCta') : t('home.shareTripCta')}</span>
-          </Button>
-        </Card>
 
         <Button
           variant="outline"
