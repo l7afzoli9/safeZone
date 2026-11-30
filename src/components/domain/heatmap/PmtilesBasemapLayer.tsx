@@ -11,8 +11,18 @@ import {
   buildOpenMapTilesPaintRules,
 } from './openMapTilesStyle';
 
-export const CASABLANCA_PMTILES_URL = '/maps/casablanca.pmtiles';
+export const CASABLANCA_PMTILES_URL = '/maps/casablanca-v1.pmtiles';
 export const PMTILES_CACHE_NAME = 'pmtiles-cache';
+
+interface NetworkInformationLike {
+  saveData?: boolean;
+}
+
+export function isSaveDataEnabled(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as Navigator & { connection?: NetworkInformationLike };
+  return Boolean(nav.connection?.saveData);
+}
 
 let sharedArchive: PMTiles | null = null;
 let warmCachePromise: Promise<boolean> | null = null;
@@ -36,13 +46,24 @@ export async function isBasemapCached(url: string = CASABLANCA_PMTILES_URL): Pro
   }
 }
 
+async function pruneStaleBasemapEntries(cache: Cache, currentAbsUrl: string): Promise<void> {
+  const keys = await cache.keys();
+  await Promise.all(
+    keys
+      .filter((req) => req.url.endsWith('.pmtiles') && req.url !== currentAbsUrl)
+      .map((req) => cache.delete(req))
+  );
+}
+
 /**
  * Populates `pmtiles-cache` with a full `200 OK` response once while `/routes` is online.
- * Workbox `RangeRequestsPlugin` requires a cached full response so subsequent HTTP `Range`
- * tile slices succeed offline as `206 Partial Content`.
+ * Skipped when `navigator.connection.saveData` is enabled so data-saver users only fetch
+ * small viewport byte ranges. Workbox `RangeRequestsPlugin` requires the cached full response
+ * to synthesize offline `206 Partial Content` slices.
  */
 export async function warmBasemapCache(url: string = CASABLANCA_PMTILES_URL): Promise<boolean> {
   if (typeof window === 'undefined' || !('caches' in window)) return false;
+  if (isSaveDataEnabled()) return false;
   if (await isBasemapCached(url)) return true;
   if (!navigator.onLine) return false;
   if (warmCachePromise) return warmCachePromise;
@@ -51,6 +72,7 @@ export async function warmBasemapCache(url: string = CASABLANCA_PMTILES_URL): Pr
     try {
       const absUrl = new URL(url, window.location.origin).href;
       const cache = await window.caches.open(PMTILES_CACHE_NAME);
+      await pruneStaleBasemapEntries(cache, absUrl);
       if ((await cache.match(absUrl)) ?? (await cache.match(url))) {
         return true;
       }

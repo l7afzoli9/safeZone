@@ -71,6 +71,10 @@ export default defineConfig({
               cacheableResponse: {
                 statuses: [200],
               },
+              expiration: {
+                maxEntries: 2,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
               rangeRequests: true,
             },
           },

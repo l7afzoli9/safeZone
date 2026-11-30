@@ -15,7 +15,7 @@ __pycache__/
 
 # Map tile build inputs & Planetiler outputs (keep raw extracts & scratch archives out of git)
 *.pmtiles
-!public/maps/casablanca.pmtiles
+!public/maps/casablanca-v1.pmtiles
 *.mbtiles
 *.osm.pbf
 *.osm.pbf.md5
