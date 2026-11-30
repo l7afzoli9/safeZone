@@ -163,26 +163,6 @@ export const SettingsPage: React.FC = () => {
               label={t('settings.notifZones')}
               description={t('settings.notifZonesDesc')}
             />
-            <ConsentToggle
-              checked={session.notifications.trip_reminders ?? true}
-              onCheckedChange={(checked) =>
-                void updateSession({
-                  notifications: { ...session.notifications, trip_reminders: checked },
-                })
-              }
-              label={t('settings.notifTrips')}
-              description={t('settings.notifTripsDesc')}
-            />
-            <ConsentToggle
-              checked={session.notifications.share_alerts ?? true}
-              onCheckedChange={(checked) =>
-                void updateSession({
-                  notifications: { ...session.notifications, share_alerts: checked },
-                })
-              }
-              label={t('settings.notifAlerts')}
-              description={t('settings.notifAlertsDesc')}
-            />
           </div>
         </section>
       )}
