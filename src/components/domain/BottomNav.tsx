@@ -6,6 +6,7 @@ import {
   Home,
   Menu,
   Settings,
+  ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
 import { useI18n } from '../../i18n';
@@ -24,6 +25,7 @@ export const BottomNav: React.FC = () => {
     { to: '/', label: t('nav.home'), icon: Home, end: true },
     { to: '/routes', label: t('nav.routes'), icon: Compass, end: false },
     { to: '/report', label: t('nav.reportShort'), icon: Flag, end: false },
+    { to: '/safety', label: t('nav.safety'), icon: ShieldAlert, end: false },
   ];
 
   const secondaryItems = [
@@ -45,7 +47,7 @@ export const BottomNav: React.FC = () => {
         aria-label={t('app.name')}
         className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] border-t border-[var(--border-subtle)] bg-[var(--bg-glass)] pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md"
       >
-        <div className="grid grid-cols-4 items-stretch px-1.5 py-1">
+        <div className="grid grid-cols-5 items-stretch px-1.5 py-1">
           {primaryTabs.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}

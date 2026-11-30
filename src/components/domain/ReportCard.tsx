@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertCircle, Clock, Eye, ShieldAlert, PackageX } from 'lucide-react';
+import { AlertCircle, Clock, Eye, ShieldAlert } from 'lucide-react';
+import { TheftIcon } from '../ui/TheftIcon';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
 import type { IncidentReport, IncidentType, Zone } from '../../types';
@@ -8,7 +9,7 @@ import { Card } from '../ui/Card';
 import { ZoneBadge } from './ZoneBadge';
 
 const typeIcons: Record<IncidentType, React.ComponentType<{ className?: string }>> = {
-  theft: PackageX,
+  theft: TheftIcon,
   harassment: ShieldAlert,
   suspicious_activity: Eye,
   other: AlertCircle,

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Clock, Flag, MapPin } from 'lucide-react';
 import { useI18n } from '../../../i18n';
+import { storage } from '../../../services/storage';
 import type {
   AreaAggregate,
   AreaType,
@@ -60,6 +61,9 @@ export const AreaSheet: React.FC<AreaSheetProps> = ({
   const maxTypeCount = Math.max(1, ...typeRows.map((r) => r.count));
   const timeValues = !isBelow && stats.by_time ? TIME_ORDER.map((k) => stats.by_time![k]) : [];
   const maxTimeCount = Math.max(1, ...timeValues);
+  const localAreaReports = storage
+    .getUserReports()
+    .filter((r) => r.zone_id === area.areaId || r.area_id === area.areaId);
 
   return (
     <BottomSheet
@@ -167,6 +171,30 @@ export const AreaSheet: React.FC<AreaSheetProps> = ({
               {t('heatmap.busyStreetsNote')}
             </p>
           </>
+        )}
+
+        {localAreaReports.length > 0 && (
+          <section className="flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-3">
+            <h3 className="text-[0.875rem] font-bold text-[var(--text-primary)]">
+              {t('heatmap.yourReportsInAreaTitle', { count: localAreaReports.length })}
+            </h3>
+            <div className="flex flex-col gap-1.5">
+              {localAreaReports.slice(0, 5).map((rep) => (
+                <div
+                  key={rep.id}
+                  className="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-2.5 py-2 text-[0.8125rem]"
+                >
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {t(`report.types.${rep.incident_type}`)}
+                    {rep.exact_location_label ? ` · ${rep.exact_location_label}` : ''}
+                  </span>
+                  <span className="text-[0.75rem] text-[var(--text-secondary)]">
+                    {t(`report.times.${rep.time_bucket}`)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
         )}
 
         <Button

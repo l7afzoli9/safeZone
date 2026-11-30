@@ -1,6 +1,8 @@
 import type {
   IncidentReport,
   Language,
+  RecentPlaceEntry,
+  SafetyContact,
   ThemePreference,
   UserSession,
   VoteChoice,
@@ -13,6 +15,9 @@ const KEYS = {
   USER_REPORTS: 'amin_user_reports',
   REPORT_VOTES: 'amin_report_votes',
   INSTALL_ELIGIBLE: 'amin_install_eligible',
+  RECENT_PATHS: 'amin_recent_paths',
+  RECENT_PLACES_5D: 'amin_recent_places_5d',
+  SAFETY_CONTACTS: 'amin_safety_contacts',
 } as const;
 
 const LEGACY_KEYS = [
@@ -230,11 +235,49 @@ export const storage = {
     }
   },
 
+  getRecentPathZoneIds(): string[] {
+    return readJson<string[]>(KEYS.RECENT_PATHS, []);
+  },
+
+  addRecentPathZoneIds(zoneIds: string[]): void {
+    const existing = this.getRecentPathZoneIds();
+    const merged = Array.from(new Set([...zoneIds, ...existing])).slice(0, 12);
+    writeJson(KEYS.RECENT_PATHS, merged);
+  },
+
+  getSafetyContacts(): SafetyContact[] {
+    return readJson<SafetyContact[]>(KEYS.SAFETY_CONTACTS, []);
+  },
+
+  setSafetyContacts(contacts: SafetyContact[]): void {
+    writeJson(KEYS.SAFETY_CONTACTS, contacts);
+  },
+
+  getRecentPlaces5Days(): RecentPlaceEntry[] {
+    const fiveDaysAgo = Date.now() - 5 * 24 * 60 * 60 * 1000;
+    const raw = readJson<RecentPlaceEntry[]>(KEYS.RECENT_PLACES_5D, []);
+    return raw.filter((p) => new Date(p.visitedAt).getTime() >= fiveDaysAgo);
+  },
+
+  addRecentPlace(entry: Omit<RecentPlaceEntry, 'visitedAt'>): void {
+    const existing = this.getRecentPlaces5Days().filter(
+      (p) => p.zoneId !== entry.zoneId || (entry.label && p.label !== entry.label)
+    );
+    const next: RecentPlaceEntry = {
+      ...entry,
+      visitedAt: new Date().toISOString(),
+    };
+    writeJson(KEYS.RECENT_PLACES_5D, [next, ...existing].slice(0, 10));
+  },
+
   clearAllUserData(): void {
     localStorage.removeItem(KEYS.SESSION);
     localStorage.removeItem(KEYS.USER_REPORTS);
     localStorage.removeItem(KEYS.REPORT_VOTES);
     localStorage.removeItem(KEYS.INSTALL_ELIGIBLE);
+    localStorage.removeItem(KEYS.RECENT_PATHS);
+    localStorage.removeItem(KEYS.RECENT_PLACES_5D);
+    localStorage.removeItem(KEYS.SAFETY_CONTACTS);
     this.cleanupLegacyData();
   },
 };

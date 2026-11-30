@@ -44,6 +44,9 @@ export interface IncidentReport {
   zone_id: string;
   area_type?: AreaType;
   area_id?: string;
+  exact_lat?: number | null;
+  exact_lng?: number | null;
+  exact_location_label?: string | null;
   incident_type: IncidentType;
   time_bucket: TimeBucket;
   note_key?: string | null;
@@ -144,6 +147,9 @@ export interface CreateReportInput {
   zone_id: string;
   area_type?: AreaType;
   area_id?: string;
+  exact_lat?: number | null;
+  exact_lng?: number | null;
+  exact_location_label?: string | null;
   incident_type: IncidentType;
   time_bucket: TimeBucket;
 }
@@ -205,4 +211,20 @@ export interface StationFlagResponse {
 export interface NearestStationItem {
   station: StationRecord;
   distanceMeters: number;
+}
+
+export type SafetyLevel = 'green' | 'yellow' | 'red';
+
+export interface SafetyContact {
+  id: string;
+  name: string;
+  phone: string;
+}
+
+export interface RecentPlaceEntry {
+  zoneId: string;
+  label?: string;
+  lat?: number;
+  lng?: number;
+  visitedAt: string;
 }

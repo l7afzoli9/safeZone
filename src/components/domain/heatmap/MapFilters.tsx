@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
 import { useI18n } from '../../../i18n';
 import { cn } from '../../../lib/cn';
-import type { AreaType, RecencyWindow, TimeBucketFilter } from '../../../types';
+import type { RecencyWindow, TimeBucketFilter } from '../../../types';
 
 interface MapFiltersProps {
-  areaType: AreaType;
-  onAreaTypeChange: (next: AreaType) => void;
+  showNeighborhoods: boolean;
+  onToggleNeighborhoods: () => void;
   timeBucket: TimeBucketFilter;
   onTimeBucketChange: (next: TimeBucketFilter) => void;
   windowRange: RecencyWindow;
@@ -17,8 +17,8 @@ const TIME_OPTIONS: TimeBucketFilter[] = ['all', 'morning', 'afternoon', 'evenin
 const WINDOW_OPTIONS: RecencyWindow[] = ['7d', '30d', '90d'];
 
 export const MapFilters: React.FC<MapFiltersProps> = ({
-  areaType,
-  onAreaTypeChange,
+  showNeighborhoods,
+  onToggleNeighborhoods,
   timeBucket,
   onTimeBucketChange,
   windowRange,
@@ -36,32 +36,26 @@ export const MapFilters: React.FC<MapFiltersProps> = ({
 
   return (
     <div className="flex flex-col gap-1.5">
-      {/* Compact Row 2: Streets / Neighborhoods segmented control + Expandable Filter pill */}
+      {/* Compact Row 2: Quartiers on/off toggle + Expandable Filter pill */}
       <div className="flex items-center justify-between gap-2">
         <div
           role="group"
           aria-label={t('heatmap.title')}
-          className="grid flex-1 grid-cols-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
+          className="grid flex-1 grid-cols-1 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
         >
-          {(['street', 'neighborhood'] as AreaType[]).map((type) => {
-            const active = areaType === type;
-            return (
-              <button
-                key={type}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onAreaTypeChange(type)}
-                className={cn(
-                  'min-h-[36px] rounded-[var(--radius-sm)] px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer',
-                  active
-                    ? 'bg-[var(--primary)] text-[var(--primary-ink)] shadow-xs'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                {t(`heatmap.areaTypes.${type}`)}
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            aria-pressed={showNeighborhoods}
+            onClick={onToggleNeighborhoods}
+            className={cn(
+              'min-h-[36px] rounded-[var(--radius-sm)] px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer',
+              showNeighborhoods
+                ? 'bg-[var(--primary)] text-[var(--primary-ink)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            )}
+          >
+            {t('heatmap.areaTypes.neighborhood')}
+          </button>
         </div>
 
         <button

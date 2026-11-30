@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { centerOfMass } from '@turf/turf';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import {
@@ -10,16 +11,17 @@ import {
   Crosshair,
   Eye,
   MapPin,
-  PackageX,
   Search,
   ShieldAlert,
 } from 'lucide-react';
+import { TheftIcon } from '../components/ui/TheftIcon';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api, RateLimitError } from '../services/api';
 import { storage } from '../services/storage';
-import { detectApproximateZone } from '../services/geo';
-import type { IncidentType, TimeBucket } from '../types';
+import { detectApproximateZone, getConsentedCurrentPosition, quantizeCoordinatesToZone } from '../services/geo';
+import type { IncidentType, RecentPlaceEntry, StationRecord, StreetProperties, TimeBucket } from '../types';
+import type { FeatureCollection, LineString } from 'geojson';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
@@ -29,11 +31,27 @@ import { LocationConsentPrompt } from '../components/domain/LocationConsentPromp
 import { ErrorState, LoadingListSkeleton } from '../components/domain/EmptyState';
 import { cn } from '../lib/cn';
 
+const ReportLocationMap = lazy(() =>
+  import('../components/domain/ReportLocationMap').then((mod) => ({
+    default: mod.ReportLocationMap,
+  }))
+);
+
+interface PlaceSuggestion {
+  id: string;
+  label: string;
+  sublabel: string;
+  zoneId: string;
+  lat: number;
+  lng: number;
+  isExact: boolean;
+}
+
 const INCIDENT_TYPES: Array<{
   id: IncidentType;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'theft', icon: PackageX },
+  { id: 'theft', icon: TheftIcon },
   { id: 'harassment', icon: ShieldAlert },
   { id: 'suspicious_activity', icon: Eye },
   { id: 'other', icon: AlertCircle },
@@ -86,21 +104,102 @@ export const ReportIncidentPage: React.FC = () => {
     }
   }, [paramAreaType, paramAreaId, language, zones, zoneId]);
   const [timeBucket, setTimeBucket] = useState<TimeBucket | null>(null);
+  const [exactCoords, setExactCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [mapPreviewCoords, setMapPreviewCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [exactLocationLabel, setExactLocationLabel] = useState<string>('');
+  const [detectingExact, setDetectingExact] = useState<boolean>(false);
+  const [streetsGeo, setStreetsGeo] = useState<FeatureCollection<LineString, StreetProperties> | null>(null);
+  const [stationsList, setStationsList] = useState<StationRecord[]>([]);
+  const [recentPlaces, setRecentPlaces] = useState<RecentPlaceEntry[]>(() =>
+    storage.getRecentPlaces5Days()
+  );
   const [stepError, setStepError] = useState<string | null>(null);
   const [detecting, setDetecting] = useState<boolean>(false);
   const [consentPromptOpen, setConsentPromptOpen] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
-  const filteredZones = useMemo(() => {
+  useEffect(() => {
+    void api.getStreetsGeoJson().then(setStreetsGeo).catch(() => {});
+    void api.getStations({ city: 'Casablanca' }).then((r) => setStationsList(r.stations)).catch(() => {});
+  }, []);
+
+  const placeSuggestions = useMemo<PlaceSuggestion[]>(() => {
     const q = zoneQuery.trim().toLowerCase();
-    if (!q) return zones;
-    return zones.filter(
-      (z) =>
-        t(z.name_key).toLowerCase().includes(q) ||
-        t(z.city_key).toLowerCase().includes(q) ||
+    if (!q) return [];
+    const results: PlaceSuggestion[] = [];
+
+    for (const z of zones) {
+      const name = t(z.name_key);
+      const city = t(z.city_key);
+      if (
+        name.toLowerCase().includes(q) ||
+        city.toLowerCase().includes(q) ||
         z.zone_code.toLowerCase().includes(q)
-    );
-  }, [zones, zoneQuery, t]);
+      ) {
+        results.push({
+          id: `zone-${z.id}`,
+          label: name,
+          sublabel: city,
+          zoneId: z.id,
+          lat: z.center[0],
+          lng: z.center[1],
+          isExact: false,
+        });
+      }
+    }
+
+    if (streetsGeo) {
+      for (const f of streetsGeo.features) {
+        const label = language === 'ar' ? f.properties.name_ar : f.properties.name_fr;
+        if (label.toLowerCase().includes(q)) {
+          const c = centerOfMass(f);
+          const [lng, lat] = c.geometry.coordinates;
+          const parentZone = zones.find((z) => z.id === f.properties.neighborhood_id);
+          results.push({
+            id: `st-${f.properties.id}`,
+            label,
+            sublabel: parentZone ? t(parentZone.name_key) : 'Casablanca',
+            zoneId: f.properties.neighborhood_id,
+            lat,
+            lng,
+            isExact: true,
+          });
+        }
+      }
+    }
+
+    for (const st of stationsList) {
+      const label = (language === 'ar' ? st.name_ar : st.name_fr) || st.name;
+      if (label.toLowerCase().includes(q)) {
+        const nearest = quantizeCoordinatesToZone(st.latitude, st.longitude, zones);
+        if (nearest) {
+          results.push({
+            id: `station-${st.id}`,
+            label,
+            sublabel: t(nearest.name_key),
+            zoneId: nearest.id,
+            lat: st.latitude,
+            lng: st.longitude,
+            isExact: true,
+          });
+        }
+      }
+    }
+
+    return results.slice(0, 5);
+  }, [zoneQuery, zones, streetsGeo, stationsList, language, t]);
+
+  // Google-Maps-like live preview: snap map to top matching place as user types
+  useEffect(() => {
+    if (placeSuggestions.length === 0) return;
+    const top = placeSuggestions[0];
+    setMapPreviewCoords({ lat: top.lat, lng: top.lng });
+    setZoneId(top.zoneId);
+    if (top.isExact) {
+      setExactCoords({ lat: top.lat, lng: top.lng });
+      setExactLocationLabel(top.label);
+    }
+  }, [placeSuggestions]);
 
   const runZoneDetection = async (hasLocationConsent: boolean) => {
     setDetecting(true);
@@ -108,6 +207,13 @@ export const ReportIncidentPage: React.FC = () => {
       const detected = await detectApproximateZone(zones, hasLocationConsent);
       if (detected) {
         setZoneId(detected.id);
+        setMapPreviewCoords({ lat: detected.center[0], lng: detected.center[1] });
+        storage.addRecentPlace({
+          zoneId: detected.id,
+          lat: detected.center[0],
+          lng: detected.center[1],
+        });
+        setRecentPlaces(storage.getRecentPlaces5Days());
         setStepError(null);
         toast.success(t('report.zoneDetectedToast', { zone: t(detected.name_key) }));
       } else {
@@ -134,6 +240,34 @@ export const ReportIncidentPage: React.FC = () => {
     });
     setConsentPromptOpen(false);
     await runZoneDetection(true);
+  };
+
+  const handleDetectExactLocation = async () => {
+    if (!session?.location_consent) {
+      setConsentPromptOpen(true);
+      return;
+    }
+    setDetectingExact(true);
+    try {
+      const coords = await getConsentedCurrentPosition(true, {
+        enableHighAccuracy: true,
+        timeout: 6000,
+        maximumAge: 0,
+      });
+      if (coords) {
+        setExactCoords({ lat: coords.latitude, lng: coords.longitude });
+        setMapPreviewCoords({ lat: coords.latitude, lng: coords.longitude });
+        const detected = quantizeCoordinatesToZone(coords.latitude, coords.longitude, zones);
+        if (detected) {
+          setZoneId(detected.id);
+        }
+        toast.success(t('report.exactLocationCaptured'));
+      } else {
+        toast.info(t('report.zoneDetectUnavailable'));
+      }
+    } finally {
+      setDetectingExact(false);
+    }
   };
 
   const handleNextFromStep1 = () => {
@@ -181,9 +315,19 @@ export const ReportIncidentPage: React.FC = () => {
             ? paramAreaType
             : 'neighborhood',
         area_id: paramAreaId ?? zoneId,
+        exact_lat: exactCoords?.lat ?? null,
+        exact_lng: exactCoords?.lng ?? null,
+        exact_location_label: exactLocationLabel.trim() || null,
         incident_type: incidentType,
         time_bucket: timeBucket,
       });
+      storage.addRecentPlace({
+        zoneId,
+        label: exactLocationLabel.trim() || undefined,
+        lat: exactCoords?.lat,
+        lng: exactCoords?.lng,
+      });
+      setRecentPlaces(storage.getRecentPlaces5Days());
       await refreshAll();
       storage.markInstallHintEligible();
       setStep(4);
@@ -203,6 +347,9 @@ export const ReportIncidentPage: React.FC = () => {
     setIncidentType(null);
     setZoneId('');
     setZoneQuery('');
+    setExactCoords(null);
+    setMapPreviewCoords(null);
+    setExactLocationLabel('');
     setTimeBucket(null);
     setConsentPromptOpen(false);
     setStepError(null);
@@ -375,52 +522,150 @@ export const ReportIncidentPage: React.FC = () => {
               />
               <Input
                 value={zoneQuery}
-                onChange={(e) => setZoneQuery(e.target.value)}
+                onChange={(e) => {
+                  setZoneQuery(e.target.value);
+                  setStepError(null);
+                }}
                 placeholder={t('report.zoneSearchPlaceholder')}
                 aria-label={t('report.zoneSearchPlaceholder')}
                 className="ps-10"
               />
             </div>
 
-            {filteredZones.length === 0 ? (
-              <Card className="py-6 text-center text-[0.9375rem] text-[var(--text-secondary)]">
-                {t('report.noZonesMatch')}
-              </Card>
-            ) : (
-              <div
-                className="grid grid-cols-2 gap-2.5"
-                role="radiogroup"
-                aria-label={t('report.step2Title')}
-              >
-                {filteredZones.map((zone) => {
-                  const selected = zoneId === zone.id;
-                  return (
-                    <button
-                      key={zone.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => {
-                        setZoneId(zone.id);
-                        setStepError(null);
-                      }}
-                      className={cn(
-                        'flex min-h-[64px] flex-col items-start justify-center gap-0.5 rounded-[var(--radius-md)] border p-3 text-start transition-colors cursor-pointer',
-                        selected
-                          ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]/50'
-                      )}
-                    >
-                      <span className="flex items-center gap-1.5 font-bold leading-tight">
-                        <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{t(zone.name_key)}</span>
-                      </span>
-                      <span className="text-[0.8125rem] opacity-80">{t(zone.city_key)}</span>
-                    </button>
-                  );
-                })}
+            {placeSuggestions.length > 0 && (
+              <div className="flex flex-col gap-1 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-sm">
+                {placeSuggestions.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setZoneQuery(item.label);
+                      setZoneId(item.zoneId);
+                      setMapPreviewCoords({ lat: item.lat, lng: item.lng });
+                      if (item.isExact) {
+                        setExactCoords({ lat: item.lat, lng: item.lng });
+                        setExactLocationLabel(item.label);
+                      } else {
+                        setExactCoords(null);
+                      }
+                      setStepError(null);
+                    }}
+                    className="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-2 text-start text-[0.8125rem] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2 font-bold text-[var(--text-primary)]">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </span>
+                    <span className="text-[0.75rem] text-[var(--text-secondary)]">
+                      {item.sublabel}
+                    </span>
+                  </button>
+                ))}
               </div>
             )}
+
+            {/* Dynamic Map Preview (updates live as user types or taps map) */}
+            <Suspense fallback={<div className="h-[240px] rounded-[var(--radius-lg)] bg-[var(--bg-subtle)]" />}>
+              <ReportLocationMap
+                selectedCoords={mapPreviewCoords}
+                placeLabel={
+                  exactLocationLabel.trim() ||
+                  (zoneId ? t(zones.find((z) => z.id === zoneId)?.name_key ?? '') : null)
+                }
+                onPickCoords={(lat, lng) => {
+                  setExactCoords({ lat, lng });
+                  setMapPreviewCoords({ lat, lng });
+                  const nearest = quantizeCoordinatesToZone(lat, lng, zones);
+                  if (nearest) {
+                    setZoneId(nearest.id);
+                    setExactLocationLabel(t(nearest.name_key));
+                  }
+                  setStepError(null);
+                }}
+              />
+            </Suspense>
+
+            <div className="flex items-center justify-between gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={detectingExact}
+                onClick={() => void handleDetectExactLocation()}
+              >
+                <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {exactCoords
+                    ? t('report.exactLocationSet')
+                    : detectingExact
+                      ? t('report.detectingZone')
+                      : t('report.useExactLocationBtn')}
+                </span>
+              </Button>
+              {exactCoords && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExactCoords(null);
+                    setExactLocationLabel('');
+                  }}
+                  className="text-[0.75rem] font-semibold text-[var(--text-secondary)] underline cursor-pointer"
+                >
+                  {t('common.cancel')}
+                </button>
+              )}
+            </div>
+
+            {/* Last places passed in the last 5 days (replaces static neighborhood cards) */}
+            <div className="flex flex-col gap-2">
+              <h3 className="text-[0.875rem] font-bold text-[var(--text-primary)]">
+                {t('report.recentPlaces5dTitle')}
+              </h3>
+              {recentPlaces.length === 0 ? (
+                <Card className="p-3 text-[0.8125rem] text-[var(--text-secondary)]">
+                  {t('report.recentPlaces5dEmpty')}
+                </Card>
+              ) : (
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('report.recentPlaces5dTitle')}>
+                  {recentPlaces.map((place) => {
+                    const zone = zones.find((z) => z.id === place.zoneId);
+                    if (!zone) return null;
+                    const selected = zoneId === zone.id;
+                    const label = place.label || t(zone.name_key);
+                    return (
+                      <button
+                        key={`${place.zoneId}-${place.visitedAt}`}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => {
+                          setZoneId(zone.id);
+                          const lat = place.lat ?? zone.center[0];
+                          const lng = place.lng ?? zone.center[1];
+                          setMapPreviewCoords({ lat, lng });
+                          if (place.lat != null && place.lng != null) {
+                            setExactCoords({ lat: place.lat, lng: place.lng });
+                          }
+                          setStepError(null);
+                        }}
+                        className={cn(
+                          'flex min-h-[56px] flex-col items-start justify-center gap-0.5 rounded-[var(--radius-md)] border p-2.5 text-start transition-colors cursor-pointer',
+                          selected
+                            ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]/50'
+                        )}
+                      >
+                        <span className="flex items-center gap-1.5 text-[0.8125rem] font-bold leading-tight">
+                          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{label}</span>
+                        </span>
+                        <span className="text-[0.75rem] opacity-80">{t(zone.city_key)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             {stepError && (
               <p role="alert" className="text-[0.875rem] font-semibold text-[var(--alert-soft-ink)]">

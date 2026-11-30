@@ -12,7 +12,8 @@
     "more": "المزيد",
     "openMenu": "فتح القائمة الثانوية",
     "secondaryTitle": "أدوات واختصارات",
-    "secondarySubtitle": "وصول سريع إلى الإعدادات والمقدمة"
+    "secondarySubtitle": "وصول سريع إلى الإعدادات والمقدمة",
+    "safety": "الأمان"
   },
   "languages": {
     "switcherLabel": "لغة التطبيق",
@@ -44,7 +45,8 @@
     "anonymousBadge": "دون اسمك",
     "locationConsentPromptTitle": "مطلوب الموافقة على تحديد الموقع",
     "locationConsentPromptDesc": "تقدير الموقع معطّل على هذا الجهاز حالياً. يمكنك السماح به الآن أو اختيار منطقتك يدوياً.",
-    "locationConsentAllowBtn": "السماح على هذا الجهاز"
+    "locationConsentAllowBtn": "السماح على هذا الجهاز",
+    "save": "حفظ"
   },
   "emergency": {
     "cardTitle": "أرقام الطوارئ الرسمية",
@@ -53,7 +55,8 @@
     "policeAria": "الاتصال بالشرطة على الرقم 19",
     "gendarmerieLabel": "الدرك الملكي",
     "gendarmerieAria": "الاتصال بالدرك الملكي على الرقم 177",
-    "bannerReminder": "في حالة الطوارئ الفورية، اتصل بالرقم 19 (الشرطة) أو 177 (الدرك الملكي)."
+    "bannerReminder": "في حالة الطوارئ الفورية، اتصل بالرقم 19 (الشرطة) أو 177 (الدرك الملكي).",
+    "nearestDistance": "أقرب مركز · {{distance}} ({{name}})"
   },
   "onboarding": {
     "skipToConsent": "تخطي إلى الموافقة",
@@ -86,6 +89,10 @@
       "privacyLink": "قراءة سياسة الخصوصية (القانون 09-08)",
       "startBtn": "ابدأ باستخدام أمين",
       "withoutLocationNote": "يمكنك المتابعة دون تفعيل الموقع وتفعيله لاحقاً."
+    },
+    "contacts": {
+      "title": "جهات اتصال الطوارئ",
+      "summary": "أضف جهات اتصال موثوقة لمشاركة موقعك عبر واتساب بسهولة عند الحاجة (اختياري)."
     }
   },
   "privacy": {
@@ -124,7 +131,13 @@
     "recentReportsSubtitle": "معلومات مجتمعية حديثة على مستوى الحي",
     "viewMapLink": "فتح الخريطة",
     "emptyReportsTitle": "لا توجد بلاغات حديثة",
-    "emptyReportsDesc": "ستظهر البلاغات الجديدة في منطقتك هنا."
+    "emptyReportsDesc": "ستظهر البلاغات الجديدة في منطقتك هنا.",
+    "reportsFilterLabel": "تصفية البلاغات الأخيرة",
+    "reportsFilterCity": "في مدينتي ({{city}})",
+    "reportsFilterPaths": "مساراتي الأخيرة",
+    "emptyPathsTitle": "لا توجد مسارات أخيرة",
+    "emptyPathsDesc": "خطط لمسار على الخريطة لمتابعة البلاغات المرتبطة بمساراتك الأخيرة.",
+    "planRouteCta": "عرض المسارات"
   },
   "report": {
     "title": "الإبلاغ عن حادث",
@@ -177,7 +190,16 @@
     "successBody": "تم حفظ بلاغك دون ذكر اسمك لهذا الحي وسيُحتسب ضمن الإحصاء المجتمعي.",
     "successRetention": "تخضع البلاغات للمراجعة عند الاعتراض وتنتهي صلاحيتها تلقائياً بعد 14 يوماً.",
     "anotherBtn": "بلاغ جديد",
-    "doneBtn": "العودة إلى الرئيسية"
+    "doneBtn": "العودة إلى الرئيسية",
+    "exactLocationTitle": "الموقع الدقيق (اختياري)",
+    "exactLocationHint": "بدون موقع دقيق، يُضاف البلاغ إلى تصفية الأحياء فقط دون أيقونة على الخريطة.",
+    "exactLocationPlaceholder": "مثال: اسم الشارع أو تقاطع أو معلم",
+    "useExactLocationBtn": "الموقع الدقيق (GPS)",
+    "exactLocationSet": "تم حفظ الموقع الدقيق",
+    "exactLocationCaptured": "تم تسجيل الموقع الدقيق لهذا البلاغ.",
+    "dynamicMapAria": "خريطة تفاعلية لموقع البلاغ",
+    "recentPlaces5dTitle": "الأماكن خلال آخر 5 أيام",
+    "recentPlaces5dEmpty": "لا توجد أماكن مسجلة خلال آخر 5 أيام. ابحث عن مكان أو اضغط على الخريطة."
   },
   "zones": {
     "cities": {
@@ -249,7 +271,8 @@
     "deleteConfirmDesc": "سيتم حذف موافقاتك وبلاغاتك المحلية بشكل نهائي.",
     "deleteConfirmBtn": "حذف الكل",
     "deletedToast": "تم حذف جميع بياناتك المحلية.",
-    "appVersion": "تطبيق أمين PWA v1.2 · بلاغات مجتمعية وخريطة"
+    "appVersion": "تطبيق أمين PWA v1.2 · بلاغات مجتمعية وخريطة",
+    "contactsSection": "جهات اتصال الطوارئ (واتساب)"
   },
   "mockReports": {
     "rep_901": "بلاغ عن سرقة هاتف قرب محطة نقل في بداية المساء.",
@@ -317,7 +340,9 @@
     },
     "filtersBtn": "{{window}} · {{time}}",
     "filtersBtnAria": "تصفية حسب المدة والفترة الزمنية",
-    "attributionAria": "مصادر الخريطة وحقوق النشر"
+    "attributionAria": "مصادر الخريطة وحقوق النشر",
+    "incidentsLayerToggle": "البلاغات",
+    "yourReportsInAreaTitle": "بلاغاتك هنا ({{count}})"
   },
   "stations": {
     "layerToggle": "مراكز الشرطة",
@@ -368,5 +393,40 @@
     "installTitle": "تثبيت أمين على الشاشة الرئيسية",
     "installDesc": "للوصول السريع لأرقام الطوارئ والبيانات حتى دون اتصال.",
     "installBtn": "تثبيت التطبيق"
+  },
+  "safetyStatus": {
+    "cardTitle": "حالة الأمان",
+    "selectAria": "اختر حالة الأمان",
+    "levels": {
+      "green": "أخضر · الوضع آمن",
+      "yellow": "أصفر · غير مرتاح",
+      "red": "أحمر · خطر فوري"
+    },
+    "options": {
+      "green": "أخضر",
+      "yellow": "أصفر",
+      "red": "أحمر"
+    },
+    "greenDesc": "لا يوجد إجراء نشط. اختر الأصفر أو الأحمر عند الحاجة.",
+    "yellowDesc": "شارك موقعك الحالي عبر واتساب مع جهات اتصالك.",
+    "redDesc": "وضع الخطر نشط: الاتصال بالشرطة، تنبيه جهات الاتصال والتقاط الصور.",
+    "redTitle": "تنبيه خطر أمين",
+    "yellowMessage": "أمين: لا أشعر بالأمان. موقعي الحالي: {{location}}",
+    "redMessage": "طوارئ أمين: أنا في خطر. موقعي الحالي: {{location}}",
+    "locationPending": "جارٍ تحديد الموقع",
+    "callPoliceBtn": "الاتصال بالشرطة (19)",
+    "capturingNow": "جارٍ التقاط صور الكاميرا الأمامية والخلفية…",
+    "captureIntervalLabel": "التقاط أمامي/خلفي كل دقيقة و30 ثانية",
+    "sharePhotosBtn": "إرسال الصور",
+    "cameraUnavailable": "الكاميرا غير متاحة أو تم رفض الإذن في المتصفح.",
+    "contactsTitle": "جهات اتصال الطوارئ (واتساب)",
+    "noContactsHint": "أضف جهة اتصال أدناه لإرسال موقعك عبر واتساب.",
+    "contactNamePlaceholder": "الاسم",
+    "contactPhonePlaceholder": "رقم واتساب",
+    "addContactBtn": "إضافة جهة اتصال",
+    "editContactAria": "تعديل {{name}}",
+    "savedContactsCount": "{{count}} جهة اتصال طوارئ محفوظة",
+    "manageContactsLink": "إدارة جهات الاتصال",
+    "holdToActivateHint": "اضغط مطولاً على الأصفر أو الأحمر (0.8 ثانية) لتجنب الضغط بالخطأ"
   }
 }

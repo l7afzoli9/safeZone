@@ -12,7 +12,8 @@
     "more": "Plus",
     "openMenu": "Ouvrir le menu secondaire",
     "secondaryTitle": "Outils et raccourcis",
-    "secondarySubtitle": "Accès rapide aux réglages et à l'introduction"
+    "secondarySubtitle": "Accès rapide aux réglages et à l'introduction",
+    "safety": "Sécurité"
   },
   "languages": {
     "switcherLabel": "Langue de l'application",
@@ -44,7 +45,8 @@
     "anonymousBadge": "Sans votre nom",
     "locationConsentPromptTitle": "Autorisation de localisation requise",
     "locationConsentPromptDesc": "L'estimation de position est désactivée sur cet appareil. Autorisez-la maintenant ou choisissez votre secteur manuellement.",
-    "locationConsentAllowBtn": "Autoriser sur cet appareil"
+    "locationConsentAllowBtn": "Autoriser sur cet appareil",
+    "save": "Enregistrer"
   },
   "emergency": {
     "cardTitle": "Urgences officielles",
@@ -53,7 +55,8 @@
     "policeAria": "Appeler la Police DGSN au 19",
     "gendarmerieLabel": "Gendarmerie Royale",
     "gendarmerieAria": "Appeler la Gendarmerie Royale au 177",
-    "bannerReminder": "En cas d'urgence immédiate, appelez le 19 (Police) ou le 177 (Gendarmerie)."
+    "bannerReminder": "En cas d'urgence immédiate, appelez le 19 (Police) ou le 177 (Gendarmerie).",
+    "nearestDistance": "Poste le plus proche · {{distance}} ({{name}})"
   },
   "onboarding": {
     "skipToConsent": "Passer au consentement",
@@ -86,6 +89,10 @@
       "privacyLink": "Lire la politique de confidentialité (Loi 09-08)",
       "startBtn": "Commencer avec Amin",
       "withoutLocationNote": "Vous pouvez continuer sans géolocalisation et l'activer plus tard."
+    },
+    "contacts": {
+      "title": "Contacts d’urgence",
+      "summary": "Ajoutez des contacts de confiance pour partager votre position via WhatsApp plus facilement en cas de besoin (optionnel)."
     }
   },
   "privacy": {
@@ -124,7 +131,13 @@
     "recentReportsSubtitle": "Informations communautaires récentes par quartier",
     "viewMapLink": "Ouvrir la carte",
     "emptyReportsTitle": "Aucun signalement récent",
-    "emptyReportsDesc": "Les nouveaux signalements de votre secteur apparaîtront ici."
+    "emptyReportsDesc": "Les nouveaux signalements de votre secteur apparaîtront ici.",
+    "reportsFilterLabel": "Filtrer les signalements récents",
+    "reportsFilterCity": "Dans ma ville ({{city}})",
+    "reportsFilterPaths": "Mes derniers trajets",
+    "emptyPathsTitle": "Aucun trajet récent",
+    "emptyPathsDesc": "Planifiez un itinéraire sur la carte pour suivre les signalements sur vos derniers trajets.",
+    "planRouteCta": "Voir les itinéraires"
   },
   "report": {
     "title": "Signaler un incident",
@@ -177,7 +190,16 @@
     "successBody": "Votre signalement a été enregistré sans votre nom pour ce quartier et sera pris en compte dans la fenêtre communautaire.",
     "successRetention": "Les signalements sont modérés en cas de litige et expirent automatiquement après 14 jours.",
     "anotherBtn": "Nouveau signalement",
-    "doneBtn": "Retour à l'accueil"
+    "doneBtn": "Retour à l'accueil",
+    "exactLocationTitle": "Lieu exact (optionnel)",
+    "exactLocationHint": "Sans lieu exact, le signalement est ajouté au filtre Quartiers uniquement, sans icône sur la carte.",
+    "exactLocationPlaceholder": "Ex. Rue, intersection ou repère",
+    "useExactLocationBtn": "Position exacte (GPS)",
+    "exactLocationSet": "Position exacte enregistrée",
+    "exactLocationCaptured": "Position exacte enregistrée pour ce signalement.",
+    "dynamicMapAria": "Carte interactive du lieu du signalement",
+    "recentPlaces5dTitle": "Lieux des 5 derniers jours",
+    "recentPlaces5dEmpty": "Aucun lieu récent enregistré ces 5 derniers jours. Recherchez un lieu ou touchez la carte."
   },
   "zones": {
     "cities": {
@@ -249,7 +271,8 @@
     "deleteConfirmDesc": "Vos consentements et signalements locaux seront définitivement supprimés.",
     "deleteConfirmBtn": "Tout supprimer",
     "deletedToast": "Toutes vos données locales ont été supprimées.",
-    "appVersion": "Amin PWA v1.2 · Signalements communautaires et carte"
+    "appVersion": "Amin PWA v1.2 · Signalements communautaires et carte",
+    "contactsSection": "Contacts d’urgence (WhatsApp)"
   },
   "mockReports": {
     "rep_901": "Vol de téléphone signalé près d'un arrêt de transport en début de soirée.",
@@ -317,7 +340,9 @@
     },
     "filtersBtn": "{{window}} · {{time}}",
     "filtersBtnAria": "Filtrer par durée et moment de la journée",
-    "attributionAria": "Attribution et sources cartographiques"
+    "attributionAria": "Attribution et sources cartographiques",
+    "incidentsLayerToggle": "Signalements",
+    "yourReportsInAreaTitle": "Vos signalements ici ({{count}})"
   },
   "stations": {
     "layerToggle": "Postes de police",
@@ -368,5 +393,40 @@
     "installTitle": "Installer Amin sur l'écran d'accueil",
     "installDesc": "Accédez aux numéros d'urgence et à vos données hors ligne en un geste.",
     "installBtn": "Installer l'application"
+  },
+  "safetyStatus": {
+    "cardTitle": "État de sécurité",
+    "selectAria": "Choisir votre état de sécurité",
+    "levels": {
+      "green": "Vert · Tout va bien",
+      "yellow": "Jaune · Mal à l’aise",
+      "red": "Rouge · Danger immédiat"
+    },
+    "options": {
+      "green": "Vert",
+      "yellow": "Jaune",
+      "red": "Rouge"
+    },
+    "greenDesc": "Aucune action active. Sélectionnez Jaune ou Rouge en cas de besoin.",
+    "yellowDesc": "Partagez votre position actuelle par WhatsApp avec vos contacts.",
+    "redDesc": "Mode danger actif : appel police, alerte contacts et capture photo.",
+    "redTitle": "Alerte danger Amin",
+    "yellowMessage": "Amin : Je ne me sens pas en sécurité. Ma position : {{location}}",
+    "redMessage": "URGENCE Amin : Je suis en danger. Ma position : {{location}}",
+    "locationPending": "Position en cours de récupération",
+    "callPoliceBtn": "Appeler la police (19)",
+    "capturingNow": "Capture caméras avant/arrière…",
+    "captureIntervalLabel": "Capture avant/arrière toutes les 1 min 30 s",
+    "sharePhotosBtn": "Envoyer les photos",
+    "cameraUnavailable": "Caméra indisponible ou permission refusée dans le navigateur.",
+    "contactsTitle": "Contacts d’urgence (WhatsApp)",
+    "noContactsHint": "Ajoutez un contact ci-dessous pour envoyer votre position via WhatsApp.",
+    "contactNamePlaceholder": "Nom",
+    "contactPhonePlaceholder": "Téléphone WhatsApp",
+    "addContactBtn": "Ajouter un contact",
+    "editContactAria": "Modifier {{name}}",
+    "savedContactsCount": "{{count}} contact(s) d’urgence enregistré(s)",
+    "manageContactsLink": "Gérer les contacts",
+    "holdToActivateHint": "Maintenez Jaune ou Rouge (0,8 s) pour éviter les clics accidentels"
   }
 }

@@ -15,9 +15,11 @@ import { useI18n } from '../../../i18n';
 import type {
   AreaAggregate,
   AreaType,
+  IncidentReport,
   NeighborhoodProperties,
   StationRecord,
   StreetProperties,
+  Zone,
 } from '../../../types';
 import { Badge } from '../../ui/Badge';
 import { cn } from '../../../lib/cn';
@@ -25,6 +27,8 @@ import type { SelectedAreaInfo } from './AreaSheet';
 import { StationLayer } from '../stations/StationLayer';
 import { PmtilesBasemapLayer, isBasemapCached } from './PmtilesBasemapLayer';
 import { BASEMAP_PALETTES } from './openMapTilesStyle';
+import { ThermalOverlay, type ThermalPoint } from './ThermalOverlay';
+import { IncidentIconsLayer } from './IncidentIconsLayer';
 
 interface AreaLayerProps {
   areaType: AreaType;
@@ -35,6 +39,10 @@ interface AreaLayerProps {
   highlightedNeighborhoodIds?: Set<string>;
   stations?: StationRecord[];
   showStations?: boolean;
+  showNeighborhoods?: boolean;
+  reports?: IncidentReport[];
+  showIncidents?: boolean;
+  zones?: Zone[];
   onSelectStation?: (station: StationRecord) => void;
   onSelectArea: (area: SelectedAreaInfo) => void;
   offline: boolean;
@@ -90,6 +98,10 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   highlightedNeighborhoodIds,
   stations = [],
   showStations = false,
+  showNeighborhoods = true,
+  reports = [],
+  showIncidents = false,
+  zones = [],
   onSelectStation,
   onSelectArea,
   offline,
@@ -153,6 +165,32 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
     return areaType === 'neighborhood' ? neighborhoods : streets;
   }, [areaType, neighborhoods, streets]);
 
+  const thermalPoints = useMemo<ThermalPoint[]>(() => {
+    const pts: ThermalPoint[] = [];
+    let maxCount = 0;
+    for (const f of activeCollection.features) {
+      const id = (f.properties as { id?: string } | undefined)?.id;
+      const st = id ? statsById.get(id) : undefined;
+      if (st && !st.below_threshold && st.report_count !== null) {
+        if (st.report_count > maxCount) maxCount = st.report_count;
+      }
+    }
+    const denom = Math.max(25, maxCount);
+    for (const f of activeCollection.features) {
+      const id = (f.properties as { id?: string } | undefined)?.id;
+      const st = id ? statsById.get(id) : undefined;
+      if (!st || st.below_threshold || st.report_count === null) continue;
+      const c = centerOfMass(f);
+      const [lng, lat] = c.geometry.coordinates;
+      pts.push({
+        lat,
+        lng,
+        weight: Math.min(1, Math.max(0.22, st.report_count / denom)),
+      });
+    }
+    return pts;
+  }, [activeCollection, statsById]);
+
   const getLocalizedName = (props: NeighborhoodProperties | StreetProperties): string => {
     return language === 'ar' ? props.name_ar : props.name_fr;
   };
@@ -202,8 +240,8 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
     const statsSig = Array.from(statsById.entries())
       .map(([id, s]) => `${id}:${s.below_threshold ? 'x' : s.report_count}`)
       .join('|');
-    return `${areaType}-${resolvedTheme}-${language}-${zoom}-${selectedAreaId ?? 'none'}-${highlightSig}-${statsSig}`;
-  }, [areaType, resolvedTheme, language, zoom, selectedAreaId, highlightSig, statsById]);
+    return `${areaType}-${showNeighborhoods ? 'on' : 'off'}-${resolvedTheme}-${language}-${zoom}-${selectedAreaId ?? 'none'}-${highlightSig}-${statsSig}`;
+  }, [areaType, showNeighborhoods, resolvedTheme, language, zoom, selectedAreaId, highlightSig, statsById]);
 
   // Offline SVG schematic fallback using @turf/turf bbox
   const svgProjection = useMemo(() => {
@@ -257,7 +295,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   if (useFallback) {
     return (
       <div
-        className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-card)]"
+        className="relative isolate z-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-card)]"
         aria-label={t('heatmap.mapAriaLabel')}
       >
         <svg
@@ -291,9 +329,25 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
               <path
                 key={f.properties.id}
                 d={svgProjection.polyToPath(f.geometry.coordinates)}
-                fill={colors.fill}
-                fillOpacity={areaType === 'neighborhood' ? colors.fillOpacity : isHighlighted ? 0.14 : 0}
-                stroke={isHighlighted ? (resolvedTheme === 'dark' ? '#7AD1DB' : '#0F5C66') : colors.stroke}
+                fill={isBelow && !isHighlighted ? 'transparent' : colors.fill}
+                fillOpacity={
+                  areaType === 'neighborhood'
+                    ? isBelow && !isSelected && !isHighlighted
+                      ? 0
+                      : colors.fillOpacity
+                    : isHighlighted
+                      ? 0.14
+                      : 0
+                }
+                stroke={
+                  isHighlighted
+                    ? resolvedTheme === 'dark'
+                      ? '#7AD1DB'
+                      : '#0F5C66'
+                    : isBelow && !isSelected
+                      ? 'none'
+                      : colors.stroke
+                }
                 strokeWidth={isSelected || isHighlighted ? 3 : 1.5}
                 strokeDasharray={isHighlighted ? undefined : colors.dashArray}
                 className={cn(areaType === 'neighborhood' && 'cursor-pointer')}
@@ -306,23 +360,23 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
             );
           })}
 
-          {/* Street segments when Streets mode is active */}
+          {/* Street segments when Streets mode is active (hide grey below-threshold lines) */}
           {areaType === 'street' &&
             streets.features.map((f) => {
               const stats = statsById.get(f.properties.id) ?? null;
               const isBelow = !stats || stats.below_threshold;
+              const isSelected = selectedAreaId === f.properties.id;
+              if (isBelow && !isSelected) return null;
               const colors = getAreaColors(
                 stats?.report_count ?? null,
                 isBelow,
                 resolvedTheme
               );
-              const isSelected = selectedAreaId === f.properties.id;
               return (
-                <>
+                <React.Fragment key={f.properties.id}>
                   {/* Halo for above-threshold streets */}
                   {!isBelow && (
                     <path
-                      key={`${f.properties.id}-halo`}
                       d={svgProjection.lineToPath(f.geometry.coordinates)}
                       fill="none"
                       stroke="#ffffff"
@@ -333,17 +387,16 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
                     />
                   )}
                   <path
-                    key={f.properties.id}
                     d={svgProjection.lineToPath(f.geometry.coordinates)}
                     fill="none"
                     stroke={isBelow ? colors.stroke : colors.fill}
-                    strokeWidth={isSelected ? 8 : (isBelow ? 2.5 : streetWeight)}
+                    strokeWidth={isSelected ? 8 : streetWeight}
                     strokeLinecap="round"
                     strokeDasharray={colors.dashArray}
                     className="cursor-pointer"
                     onClick={() => onSelectArea(buildSelectedInfo(f))}
                   />
-                </>
+                </React.Fragment>
               );
             })}
 
@@ -377,7 +430,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   }
 
   return (
-      <div className="relative mx-3 mt-2 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-card)]">
+      <div className="relative isolate z-0 mx-3 mt-2 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-card)]">
       {topStartOverlay && (
         <div className="pointer-events-none absolute start-2.5 top-2.5 z-[500] flex flex-wrap items-center gap-1.5 pe-12">
           <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
@@ -422,7 +475,10 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
             />
           )}
 
-        {/* Active 5-step single-hue sequential teal choropleth */}
+          {/* Thermal Density Glow Layer (aggregated area centroids only) */}
+          <ThermalOverlay points={thermalPoints} />
+
+        {/* Active interactive layer (below-threshold grey lines hidden) */}
         <GeoJSON
           key={renderKey}
           data={activeCollection}
@@ -447,13 +503,44 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
                   : false;
 
             if (areaType === 'street') {
+              if (!showNeighborhoods && !isSelected && !isHighlighted) {
+              return {
+                weight: 0,
+                opacity: 0,
+                fillOpacity: 0,
+              };
+            }
+
+            if (isBelow && !isSelected && !isHighlighted) {
+                return {
+                  weight: 0,
+                  opacity: 0,
+                  fillOpacity: 0,
+                };
+              }
               return {
                 color: isBelow ? colors.stroke : colors.fill,
                 weight: isSelected ? streetWeight + 3 : isHighlighted ? streetWeight + 2 : streetWeight,
-                opacity: isBelow ? 0.85 : isHighlighted ? 1 : 0.92,
+                opacity: isHighlighted ? 1 : 0.92,
                 lineCap: 'round',
                 lineJoin: 'round',
                 dashArray: colors.dashArray,
+              };
+            }
+
+            if (!showNeighborhoods && !isSelected && !isHighlighted) {
+              return {
+                weight: 0,
+                opacity: 0,
+                fillOpacity: 0,
+              };
+            }
+
+            if (isBelow && !isSelected && !isHighlighted) {
+              return {
+                weight: 0,
+                opacity: 0,
+                fillOpacity: 0,
               };
             }
 
@@ -502,6 +589,18 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
             onSelectStation={onSelectStation}
           />
         )}
+
+        {/* Individual Incident Type Icons (off by default, visible only when zoomed in close) */}
+        <IncidentIconsLayer
+          areaType={areaType}
+          reports={reports}
+          statsById={statsById}
+          visible={showIncidents}
+          zoom={zoom}
+          neighborhoods={neighborhoods}
+          streets={streets}
+          zones={zones}
+        />
       </MapContainer>
 
       <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-[500] flex flex-wrap items-center justify-between gap-1.5">

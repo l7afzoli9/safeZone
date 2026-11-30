@@ -1,9 +1,18 @@
-import React from 'react';
-import { LocateFixed, PhoneCall, ShieldAlert } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { LocateFixed, MapPin, PhoneCall, ShieldAlert } from 'lucide-react';
+import { useApp } from '../../context/AppContext';
 import { useI18n } from '../../i18n';
+import { api } from '../../services/api';
+import { getConsentedCurrentPosition } from '../../services/geo';
+import type { NearestStationItem } from '../../types';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { cn } from '../../lib/cn';
+import {
+  formatStationDistance,
+  getStationDisplayName,
+  haversineMeters,
+} from './stations/stationUtils';
 
 interface EmergencyCallButtonProps {
   service: 'police' | 'gendarmerie';
@@ -53,7 +62,49 @@ export const EmergencyCard: React.FC<{
   className?: string;
   onFindNearestStation?: () => void;
 }> = ({ className, onFindNearestStation }) => {
-  const { t } = useI18n();
+  const { language, t } = useI18n();
+  const { session } = useApp();
+  const [nearestPolice, setNearestPolice] = useState<NearestStationItem | null>(null);
+
+  useEffect(() => {
+    if (!session?.location_consent) {
+      setNearestPolice(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const coords = await getConsentedCurrentPosition(true, {
+        enableHighAccuracy: false,
+        timeout: 6000,
+        maximumAge: 60000,
+      });
+      if (!coords || cancelled) return;
+      try {
+        const res = await api.getStations();
+        if (cancelled) return;
+        const policeStations = res.stations.filter((s) => s.type === 'dgsn');
+        const pool = policeStations.length > 0 ? policeStations : res.stations;
+        let best: NearestStationItem | null = null;
+        for (const station of pool) {
+          const distanceMeters = haversineMeters(
+            coords.latitude,
+            coords.longitude,
+            station.latitude,
+            station.longitude
+          );
+          if (!best || distanceMeters < best.distanceMeters) {
+            best = { station, distanceMeters };
+          }
+        }
+        setNearestPolice(best);
+      } catch {
+        // Ignore offline/station lookup error quietly on Home card
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.location_consent]);
 
   return (
     <Card className={cn('border-[var(--border-subtle)] bg-[var(--bg-surface)]', className)}>
@@ -75,6 +126,21 @@ export const EmergencyCard: React.FC<{
         <EmergencyCallButton service="police" />
         <EmergencyCallButton service="gendarmerie" />
       </div>
+
+      {nearestPolice && (
+        <div
+          data-testid="nearest-police-distance"
+          className="mt-3 flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[0.8125rem] font-semibold text-[var(--text-primary)]"
+        >
+          <MapPin className="h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden="true" />
+          <span className="truncate">
+            {t('emergency.nearestDistance', {
+              distance: formatStationDistance(nearestPolice.distanceMeters, language, t),
+              name: getStationDisplayName(nearestPolice.station, language),
+            })}
+          </span>
+        </div>
+      )}
 
       {onFindNearestStation && (
         <Button

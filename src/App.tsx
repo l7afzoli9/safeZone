@@ -104,6 +104,9 @@ const HeatMapScreen = lazy(() =>
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((mod) => ({ default: mod.SettingsPage }))
 );
+const SafetyModePage = lazy(() =>
+  import('./pages/SafetyModePage').then((mod) => ({ default: mod.SafetyModePage }))
+);
 
 const AppShellRoutes: React.FC = () => {
   const { t, dir } = useI18n();
@@ -171,6 +174,7 @@ const AppShellRoutes: React.FC = () => {
               <Route path="/onboarding" element={<OnboardingPage />} />
               <Route path="/" element={<HomePage />} />
               <Route path="/report" element={<ReportIncidentPage />} />
+              <Route path="/safety" element={<SafetyModePage />} />
               <Route path="/routes" element={<HeatMapScreen />} />
               <Route path="/zones" element={<Navigate to="/routes" replace />} />
               <Route path="/map" element={<Navigate to="/routes" replace />} />

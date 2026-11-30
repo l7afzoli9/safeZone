@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FeatureCollection, LineString, Polygon } from 'geojson';
-import { Compass, Info, List, LocateFixed, Map as MapIcon, MapPin, Navigation, Shield, WifiOff, X } from 'lucide-react';
-import { MIN_REPORTS } from '../constants/safety';
+import { AlertTriangle, Compass, Info, LocateFixed, MapPin, Navigation, Shield, WifiOff, X } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
+import { storage } from '../services/storage';
 import type {
   AreaAggregate,
   AreaType,
+  IncidentReport,
   NeighborhoodProperties,
   RecencyWindow,
   RouteHintPreset,
@@ -22,11 +23,9 @@ import { BottomSheet } from '../components/ui/BottomSheet';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Skeleton } from '../components/ui/Skeleton';
-import { cn } from '../lib/cn';
 import { EmptyState, ErrorState } from '../components/domain/EmptyState';
 import { EmergencyNumbers } from '../components/domain/EmergencyNumbers';
 import { AreaLayer } from '../components/domain/heatmap/AreaLayer';
-import { AreaListView } from '../components/domain/heatmap/AreaListView';
 import { AreaSheet, type SelectedAreaInfo } from '../components/domain/heatmap/AreaSheet';
 import { HeatLegend } from '../components/domain/heatmap/HeatLegend';
 import { MapFilters } from '../components/domain/heatmap/MapFilters';
@@ -48,10 +47,10 @@ export const HeatMapScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const [selectedCity, setSelectedCity] = useState<PreviewCityId>('Casablanca');
-  const [areaType, setAreaType] = useState<AreaType>('street');
+  const [areaType] = useState<AreaType>('neighborhood');
+  const [showNeighborhoods, setShowNeighborhoods] = useState(true);
   const [timeBucket, setTimeBucket] = useState<TimeBucketFilter>('all');
   const [windowRange, setWindowRange] = useState<RecencyWindow>('30d');
-  const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
 
   const [neighborhoods, setNeighborhoods] = useState<FeatureCollection<
     Polygon,
@@ -66,6 +65,8 @@ export const HeatMapScreen: React.FC = () => {
   const [presets, setPresets] = useState<RouteHintPreset[]>([]);
   const [stations, setStations] = useState<StationRecord[]>([]);
   const [showStations, setShowStations] = useState(false);
+  const [reports, setReports] = useState<IncidentReport[]>([]);
+  const [showIncidents, setShowIncidents] = useState(false);
   const [stationsFromCache, setStationsFromCache] = useState(false);
   const [selectedStation, setSelectedStation] = useState<StationRecord | null>(null);
   const [stationSheetOpen, setStationSheetOpen] = useState(false);
@@ -145,6 +146,14 @@ export const HeatMapScreen: React.FC = () => {
     }
   };
 
+  const handleToggleIncidents = () => {
+    const next = !showIncidents;
+    setShowIncidents(next);
+    if (next) {
+      void api.getReports().then(setReports).catch(() => {});
+    }
+  };
+
   const loadStats = useCallback(async () => {
     setStatsLoading(true);
     setLoadError(false);
@@ -172,6 +181,7 @@ export const HeatMapScreen: React.FC = () => {
 
   useEffect(() => {
     void loadGeometries();
+    void api.getReports().then(setReports).catch(() => {});
   }, [loadGeometries]);
 
   useEffect(() => {
@@ -194,17 +204,6 @@ export const HeatMapScreen: React.FC = () => {
     return map;
   }, [neighborhoodStats]);
 
-  const anyAboveThreshold = useMemo(
-    () =>
-      stats.some(
-        (s) =>
-          !s.below_threshold &&
-          s.report_count !== null &&
-          s.report_count >= MIN_REPORTS
-      ),
-    [stats]
-  );
-
   const casablancaZones = useMemo(
     () => zones.filter((z) => z.city_key === 'zones.cities.casablanca'),
     [zones]
@@ -214,36 +213,6 @@ export const HeatMapScreen: React.FC = () => {
     if (!plannedRoute) return undefined;
     return new Set(plannedRoute.zones.map((z) => z.id));
   }, [plannedRoute]);
-
-  const listItems = useMemo<SelectedAreaInfo[]>(() => {
-    if (!neighborhoods || !streets) return [];
-    const nNames = new Map<string, string>();
-    for (const f of neighborhoods.features) {
-      nNames.set(
-        f.properties.id,
-        language === 'ar' ? f.properties.name_ar : f.properties.name_fr
-      );
-    }
-
-    if (areaType === 'neighborhood') {
-      return neighborhoods.features.map((f) => ({
-        areaType: 'neighborhood',
-        areaId: f.properties.id,
-        name: language === 'ar' ? f.properties.name_ar : f.properties.name_fr,
-        parentNeighborhoodName: null,
-        stats: statsById.get(f.properties.id) ?? null,
-      }));
-    }
-
-    return streets.features.map((f) => ({
-      areaType: 'street',
-      areaId: f.properties.id,
-      name: language === 'ar' ? f.properties.name_ar : f.properties.name_fr,
-      parentNeighborhoodId: f.properties.neighborhood_id,
-      parentNeighborhoodName: nNames.get(f.properties.neighborhood_id) ?? null,
-      stats: statsById.get(f.properties.id) ?? null,
-    }));
-  }, [areaType, neighborhoods, streets, statsById, language]);
 
   const handleSelectArea = (area: SelectedAreaInfo) => {
     setSelectedArea(area);
@@ -278,6 +247,10 @@ export const HeatMapScreen: React.FC = () => {
       const traversed = preset.traversed_zone_ids
         .map((id) => zones.find((z) => z.id === id))
         .filter((z): z is Zone => Boolean(z));
+      storage.addRecentPathZoneIds(traversed.map((z) => z.id));
+      for (const z of traversed) {
+        storage.addRecentPlace({ zoneId: z.id, lat: z.center[0], lng: z.center[1] });
+      }
       setPlannedRoute({
         zones: traversed,
         estimatedMinutes: preset.estimated_walk_minutes,
@@ -301,6 +274,10 @@ export const HeatMapScreen: React.FC = () => {
       const traversed = match.traversed_zone_ids
         .map((id) => zones.find((z) => z.id === id))
         .filter((z): z is Zone => Boolean(z));
+      storage.addRecentPathZoneIds(traversed.map((z) => z.id));
+      for (const z of traversed) {
+        storage.addRecentPlace({ zoneId: z.id, lat: z.center[0], lng: z.center[1] });
+      }
       setPlannedRoute({
         zones: traversed,
         estimatedMinutes: match.estimated_walk_minutes,
@@ -312,6 +289,7 @@ export const HeatMapScreen: React.FC = () => {
 
     const extras = casablancaZones.filter((z) => z.id !== orig && z.id !== dest);
     const traversed = extras.length > 0 ? [originZone, extras[0], destZone] : [originZone, destZone];
+    storage.addRecentPathZoneIds(traversed.map((z) => z.id));
     setPlannedRoute({
       zones: traversed,
       estimatedMinutes: traversed.length * 9,
@@ -360,52 +338,15 @@ export const HeatMapScreen: React.FC = () => {
               ))}
             </select>
           </div>
-
-          <div
-            role="group"
-            aria-label={t('heatmap.viewModes.label')}
-            className="inline-flex shrink-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
-          >
-            <button
-              type="button"
-              aria-pressed={viewMode === 'map'}
-              aria-label={t('heatmap.viewModes.map')}
-              onClick={() => setViewMode('map')}
-              className={cn(
-                'inline-flex min-h-[36px] min-w-[40px] items-center justify-center gap-1 rounded-[var(--radius-sm)] px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer',
-                viewMode === 'map'
-                  ? 'bg-[var(--bg-surface)] text-[var(--primary)] shadow-xs'
-                  : 'text-[var(--text-secondary)]'
-              )}
-            >
-              <MapIcon className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">{t('heatmap.viewModes.map')}</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === 'list'}
-              aria-label={t('heatmap.viewModes.list')}
-              onClick={() => setViewMode('list')}
-              className={cn(
-                'inline-flex min-h-[36px] min-w-[40px] items-center justify-center gap-1 rounded-[var(--radius-sm)] px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer',
-                viewMode === 'list'
-                  ? 'bg-[var(--bg-surface)] text-[var(--primary)] shadow-xs'
-                  : 'text-[var(--text-secondary)]'
-              )}
-            >
-              <List className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">{t('heatmap.viewModes.list')}</span>
-            </button>
-          </div>
         </div>
 
         {!isLoading && !loadError && isCasablanca && (
           <MapFilters
-            areaType={areaType}
-            onAreaTypeChange={(next) => {
+            showNeighborhoods={showNeighborhoods}
+            onToggleNeighborhoods={() => {
               setSelectedArea(null);
               setSheetOpen(false);
-              setAreaType(next);
+              setShowNeighborhoods((prev) => !prev);
             }}
             timeBucket={timeBucket}
             onTimeBucketChange={(next) => {
@@ -468,17 +409,7 @@ export const HeatMapScreen: React.FC = () => {
             <div className="px-4">
               <Skeleton className="h-[370px] w-full rounded-[var(--radius-lg)]" />
             </div>
-          ) : !anyAboveThreshold ? (
-            <div className="px-4">
-              <EmptyState
-                icon={<MapPin className="h-6 w-6" aria-hidden="true" />}
-                title={t('heatmap.emptyTitle')}
-                description={t('heatmap.emptyDesc', { min: MIN_REPORTS })}
-                actionLabel={windowRange !== '90d' ? t('heatmap.widenWindowBtn') : undefined}
-                onAction={windowRange !== '90d' ? () => setWindowRange('90d') : undefined}
-              />
-            </div>
-          ) : viewMode === 'map' && neighborhoods && streets ? (
+          ) : neighborhoods && streets ? (
             <AreaLayer
               areaType={areaType}
               neighborhoods={neighborhoods}
@@ -488,6 +419,10 @@ export const HeatMapScreen: React.FC = () => {
               highlightedNeighborhoodIds={highlightedNeighborhoodIds}
               stations={stations}
               showStations={showStations}
+              showNeighborhoods={showNeighborhoods}
+              reports={reports}
+              showIncidents={showIncidents}
+              zones={zones}
               onSelectStation={(st) => {
                 setSelectedStation(st);
                 setStationSheetOpen(true);
@@ -513,6 +448,19 @@ export const HeatMapScreen: React.FC = () => {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={showIncidents}
+                    onClick={handleToggleIncidents}
+                    className={
+                      showIncidents
+                        ? 'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-2.5 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
+                    }
+                  >
+                    <AlertTriangle className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                    <span>{t('heatmap.incidentsLayerToggle')}</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setNearestSheetOpen(true)}
                     className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-bold text-[var(--text-primary)] shadow-sm hover:bg-[var(--bg-subtle)] cursor-pointer"
                   >
@@ -522,21 +470,7 @@ export const HeatMapScreen: React.FC = () => {
                 </>
               }
             />
-          ) : (
-            <div className="flex flex-col gap-2.5 px-4 pt-2.5">
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setNearestSheetOpen(true)}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.75rem] font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
-                >
-                  <LocateFixed className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
-                  <span>{t('stations.nearestBtn')}</span>
-                </button>
-              </div>
-              <AreaListView areas={listItems} onSelectArea={handleSelectArea} />
-            </div>
-          )}
+          ) : null}
 
           {/* Collapsible Route Planner Bar + Frequent Routes + Legend */}
           <div className="flex flex-col gap-3 px-4 pt-3">

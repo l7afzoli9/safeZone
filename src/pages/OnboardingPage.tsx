@@ -2,12 +2,13 @@ import React, { Suspense, lazy, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { Check, ChevronRight, Compass, EyeOff, MapPin, ShieldCheck } from 'lucide-react';
+import { Check, ChevronRight, Compass, EyeOff, MapPin, ShieldCheck, Users } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ConsentToggle } from '../components/domain/ConsentToggle';
+import { EmergencyContactsManager } from '../components/domain/EmergencyContactsManager';
 import { cn } from '../lib/cn';
 
 const PrivacyPolicySheet = lazy(() =>
@@ -16,7 +17,7 @@ const PrivacyPolicySheet = lazy(() =>
   }))
 );
 
-const TOTAL_STEPS = 4; // 3 slides + 1 consent step
+const TOTAL_STEPS = 5; // 3 slides + 1 consent step + 1 emergency contacts step
 
 export const OnboardingPage: React.FC = () => {
   const { t, tRaw, dir } = useI18n();
@@ -46,7 +47,7 @@ export const OnboardingPage: React.FC = () => {
     }
   };
 
-  const slideIcons = [MapPin, Compass, EyeOff, ShieldCheck];
+  const slideIcons = [MapPin, Compass, EyeOff, ShieldCheck, Users];
   const ActiveIcon = slideIcons[step] ?? ShieldCheck;
 
   return (
@@ -213,6 +214,18 @@ export const OnboardingPage: React.FC = () => {
                 </button>
               </>
             )}
+
+            {step === 4 && (
+              <>
+                <h1 className="text-[1.5rem] font-extrabold leading-tight text-[var(--text-primary)]">
+                  {t('onboarding.contacts.title')}
+                </h1>
+                <p className="text-base leading-relaxed text-[var(--text-secondary)]">
+                  {t('onboarding.contacts.summary')}
+                </p>
+                <EmergencyContactsManager compact />
+              </>
+            )}
           </m.div>
         </AnimatePresence>
       </div>
@@ -229,12 +242,12 @@ export const OnboardingPage: React.FC = () => {
           </Button>
         )}
 
-        {step < 3 ? (
+        {step < 4 ? (
           <Button
             variant="primary"
             size="lg"
             fullWidth
-            onClick={() => setStep((s) => Math.min(3, s + 1))}
+            onClick={() => setStep((s) => Math.min(4, s + 1))}
           >
             <span>{t('common.next')}</span>
             <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />

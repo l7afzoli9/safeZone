@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Sun,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useTheme } from '../context/ThemeContext';
@@ -19,6 +20,7 @@ import { Card } from '../components/ui/Card';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 import { toast } from '../components/ui/Toast';
 import { ConsentToggle } from '../components/domain/ConsentToggle';
+import { EmergencyContactsManager } from '../components/domain/EmergencyContactsManager';
 import { PrivacyPolicySheet } from '../components/domain/PrivacyPolicySheet';
 import { cn } from '../lib/cn';
 
@@ -144,6 +146,15 @@ export const SettingsPage: React.FC = () => {
             );
           })}
         </Card>
+      </section>
+
+      {/* Emergency Contacts */}
+      <section className="flex flex-col gap-2.5">
+        <h2 className="flex items-center gap-2 text-[1rem] font-bold text-[var(--text-primary)]">
+          <Users className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+          <span>{t('settings.contactsSection')}</span>
+        </h2>
+        <EmergencyContactsManager />
       </section>
 
       {/* Notification Preferences */}
