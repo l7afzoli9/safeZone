@@ -187,20 +187,25 @@
   },
   "zones": {
     "cities": {
-      "casablanca": "الدار البيضاء",
-      "rabat": "الرباط"
+      "casablanca": "الدار البيضاء"
     },
     "names": {
-      "maarif": "المعاريف",
-      "gauthier": "غوتييه",
-      "racine": "راسين",
-      "oasis": "الوازيس",
+      "alFida": "الفداء",
       "anfa": "أنفا",
+      "ainSebaa": "عين السبع",
+      "ainChock": "عين الشق",
+      "benMsick": "ابن امسيك",
+      "hayHassani": "الحي الحسني",
+      "hayMohammadi": "الحي المحمدي",
+      "maarif": "المعاريف",
       "mersSultan": "مرس السلطان",
-      "bourgogne": "بورغون",
-      "agdal": "أكدال",
-      "hassan": "حسان",
-      "hayRiad": "حي الرياض"
+      "moulayRachid": "مولاي رشيد",
+      "rochesNoires": "الصخور السوداء",
+      "sbata": "سباتة",
+      "sidiBelyout": "سيدي بليوط",
+      "sidiBernoussi": "سيدي البرنوصي",
+      "sidiMoumen": "سيدي مومن",
+      "sidiOthmane": "سيدي عثمان"
     }
   },
   "routes": {
@@ -221,6 +226,7 @@
     "estimatedWalk": "مدة المشي التقريبية: ~{{minutes}} دقيقة",
     "traversedZonesTitle": "المناطق التي يمر بها المسار",
     "belowThresholdNote": "لا توجد تقارير كافية في هذه المنطقة بعد.",
+    "stagingNotPublicNote": "بيانات تجريبية (نسخة تجريبية) — يُمنع نشرها للعموم ما دامت الإحصائيات الافتراضية تظهر على أسماء شوارع وأحياء حقيقية.",
     "advisories": {
       "eveningBusy": "شوارع تجارية نشطة في بداية المساء؛ يُنصح بسلوك المحاور المضاءة.",
       "mainBoulevard": "يمر المسار عبر شوارع رئيسية؛ انتبه لما يحيط بك.",
@@ -309,6 +315,11 @@
     "mapAriaLabel": "خريطة تدرج البلاغات حسب الشوارع والأحياء",
     "previewBadge": "معاينة",
     "previewSyntheticNote": "معاينة (بيانات تجريبية): تعرض هذه الخريطة بيانات افتراضية للتوضيح فقط.",
+    "syntheticMapBanner": "بيانات تجريبية",
+    "citySelectorLabel": "المدينة",
+    "casablancaOnlyTitle": "معاينة: الدار البيضاء فقط",
+    "casablancaOnlyDesc": "لا تتوفر أي مناطق أو إحصائيات لمدينة {{city}} بعد. عُد إلى الدار البيضاء لعرض المعاينة.",
+    "backToCasablancaBtn": "عرض الدار البيضاء",
     "shortWindows": {
       "7d": "7 أ",
       "30d": "30 ي",

@@ -187,20 +187,25 @@
   },
   "zones": {
     "cities": {
-      "casablanca": "Casablanca",
-      "rabat": "Rabat"
+      "casablanca": "Casablanca"
     },
     "names": {
-      "maarif": "Maârif",
-      "gauthier": "Gauthier",
-      "racine": "Racine",
-      "oasis": "Oasis",
+      "alFida": "Al Fida",
       "anfa": "Anfa",
+      "ainSebaa": "Aïn Sebaâ",
+      "ainChock": "Aïn-Chock",
+      "benMsick": "Ben M'Sick",
+      "hayHassani": "Hay Hassani",
+      "hayMohammadi": "Hay Mohammadi",
+      "maarif": "Maârif",
       "mersSultan": "Mers Sultan",
-      "bourgogne": "Bourgogne",
-      "agdal": "Agdal",
-      "hassan": "Hassan",
-      "hayRiad": "Hay Riad"
+      "moulayRachid": "Moulay Rachid",
+      "rochesNoires": "Roches Noires",
+      "sbata": "Sbata",
+      "sidiBelyout": "Sidi Belyout",
+      "sidiBernoussi": "Sidi Bernoussi",
+      "sidiMoumen": "Sidi Moumen",
+      "sidiOthmane": "Sidi Othmane"
     }
   },
   "routes": {
@@ -221,6 +226,7 @@
     "estimatedWalk": "Marche estimée : ~{{minutes}} min",
     "traversedZonesTitle": "Zones traversées",
     "belowThresholdNote": "Pas encore assez de signalements dans cette zone.",
+    "stagingNotPublicNote": "Données synthétiques (staging) — ne pas partager publiquement tant que des chiffres fictifs figurent sur des rues et quartiers réels.",
     "advisories": {
       "eveningBusy": "Axes commerçants fréquentés en début de soirée ; privilégiez les boulevards éclairés.",
       "mainBoulevard": "Trajet traversant des avenues principales ; restez attentif à votre environnement.",
@@ -309,6 +315,11 @@
     "mapAriaLabel": "Carte choroplèthe des signalements par rue et quartier",
     "previewBadge": "Aperçu",
     "previewSyntheticNote": "Aperçu (données synthétiques) : cette carte affiche des données d'exemple pour démonstration.",
+    "syntheticMapBanner": "Données synthétiques",
+    "citySelectorLabel": "Ville",
+    "casablancaOnlyTitle": "Aperçu : Casablanca uniquement",
+    "casablancaOnlyDesc": "Aucune zone ni statistique n'est disponible pour {{city}}. Revenez à Casablanca pour consulter l'aperçu.",
+    "backToCasablancaBtn": "Afficher Casablanca",
     "shortWindows": {
       "7d": "7 j",
       "30d": "30 j",

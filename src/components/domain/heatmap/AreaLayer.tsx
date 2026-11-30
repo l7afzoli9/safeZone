@@ -1,9 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  CircleMarker,
   GeoJSON,
   MapContainer,
-  Tooltip,
   ZoomControl,
   useMap,
   useMapEvents,
@@ -64,7 +62,7 @@ const FitBoundsHelper: React.FC<{
           [minLat, minLng],
           [maxLat, maxLng],
         ],
-        { padding: [22, 22], maxZoom: MAP_ZOOM.default }
+        { padding: [22, 22], maxZoom: MAP_ZOOM.default, animate: false }
       );
     }
   }, [collection, map]);
@@ -348,6 +346,17 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
             </text>
           ))}
         </svg>
+        <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex flex-wrap items-center justify-between gap-1.5">
+          <Badge tone="warning" className="shadow-xs">
+            {t('common.unverifiedLabel')}
+          </Badge>
+          <span
+            data-testid="map-synthetic-banner"
+            className="inline-flex items-center rounded-full border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-0.5 text-[0.6875rem] font-bold text-[var(--warning-ink)] shadow-xs"
+          >
+            {t('heatmap.syntheticMapBanner')}
+          </span>
+        </div>
       </div>
     );
   }
@@ -362,13 +371,14 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
         </div>
       )}
 
-      <div className="relative">
+      <div className="relative" data-map-zoom={zoom}>
         <MapContainer
           center={[33.586, -7.632]}
           zoom={MAP_ZOOM.default}
           minZoom={MAP_ZOOM.min}
           maxZoom={MAP_ZOOM.max}
           zoomControl={false}
+          zoomAnimation={false}
           scrollWheelZoom={false}
           attributionControl={false}
           style={{ backgroundColor: BASEMAP_PALETTES[resolvedTheme].canvas }}
@@ -469,31 +479,6 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
           }}
         />
 
-        {/* Neighborhood centroid labels */}
-        {areaType === 'neighborhood' &&
-          neighborhoods.features.map((f) => {
-            const center = centerOfMass(f);
-            const [lng, lat] = center.geometry.coordinates;
-            const name = getLocalizedName(f.properties);
-            return (
-              <CircleMarker
-                key={`lbl-${f.properties.id}-${language}`}
-                center={[lat, lng]}
-                radius={0}
-                interactive={false}
-                pathOptions={{ opacity: 0, fillOpacity: 0 }}
-              >
-                <Tooltip
-                  permanent
-                  direction="center"
-                  className="!border-0 !bg-transparent !px-1 !py-0 !text-[11px] !font-bold !text-[var(--text-primary)] !shadow-none"
-                >
-                  {name}
-                </Tooltip>
-              </CircleMarker>
-            );
-          })}
-
         {/* Clustered Official Police (DGSN) & Gendarmerie Royale Stations (off by default) */}
         {onSelectStation && (
           <StationLayer
@@ -504,10 +489,16 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
         )}
       </MapContainer>
 
-      <div className="pointer-events-none absolute bottom-2.5 start-2.5 z-[500]">
+      <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-[500] flex flex-wrap items-center justify-between gap-1.5">
           <Badge tone="warning" className="shadow-xs">
             {t('common.unverifiedLabel')}
           </Badge>
+          <span
+            data-testid="map-synthetic-banner"
+            className="inline-flex items-center rounded-full border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-0.5 text-[0.6875rem] font-bold text-[var(--warning-ink)] shadow-xs"
+          >
+            {t('heatmap.syntheticMapBanner')}
+          </span>
         </div>
       </div>
 

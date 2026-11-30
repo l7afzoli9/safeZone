@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FeatureCollection, LineString, Polygon } from 'geojson';
-import { Compass, Info, Layers, List, LocateFixed, Map as MapIcon, MapPin, Navigation, Shield, WifiOff, X } from 'lucide-react';
+import { Compass, Info, List, LocateFixed, Map as MapIcon, MapPin, Navigation, Shield, WifiOff, X } from 'lucide-react';
 import { MIN_REPORTS } from '../constants/safety';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
@@ -34,11 +34,20 @@ import { NearestStationsSheet } from '../components/domain/stations/NearestStati
 import { StationFlagForm } from '../components/domain/stations/StationFlagForm';
 import { StationSheet } from '../components/domain/stations/StationSheet';
 
+const PREVIEW_CITIES = [
+  { id: 'Casablanca', fr: 'Casablanca', ar: 'الدار البيضاء' },
+  { id: 'Rabat', fr: 'Rabat', ar: 'الرباط' },
+  { id: 'Marrakech', fr: 'Marrakech', ar: 'مراكش' },
+] as const;
+
+type PreviewCityId = (typeof PREVIEW_CITIES)[number]['id'];
+
 export const HeatMapScreen: React.FC = () => {
   const { language, t, formatNumber, formatRelativeTime } = useI18n();
   const { zones, minDisplayThreshold } = useApp();
   const navigate = useNavigate();
 
+  const [selectedCity, setSelectedCity] = useState<PreviewCityId>('Casablanca');
   const [areaType, setAreaType] = useState<AreaType>('street');
   const [timeBucket, setTimeBucket] = useState<TimeBucketFilter>('all');
   const [windowRange, setWindowRange] = useState<RecencyWindow>('30d');
@@ -318,6 +327,10 @@ export const HeatMapScreen: React.FC = () => {
   };
 
   const isLoading = geoLoading || statsLoading;
+  const activeCityObj =
+    PREVIEW_CITIES.find((c) => c.id === selectedCity) ?? PREVIEW_CITIES[0];
+  const activeCityLabel = language === 'ar' ? activeCityObj.ar : activeCityObj.fr;
+  const isCasablanca = selectedCity === 'Casablanca';
 
   return (
     <div className="flex flex-col">
@@ -328,10 +341,24 @@ export const HeatMapScreen: React.FC = () => {
             <h1 className="truncate text-[1.125rem] font-extrabold leading-tight text-[var(--text-primary)]">
               {t('routes.title')}
             </h1>
-            <Badge tone="primary" className="shrink-0">
-              <Layers className="h-3 w-3" aria-hidden="true" />
-              <span>{t('heatmap.previewBadge')}</span>
-            </Badge>
+            <select
+              aria-label={t('heatmap.citySelectorLabel')}
+              data-testid="city-selector"
+              value={selectedCity}
+              onChange={(e) => {
+                const next = e.target.value as PreviewCityId;
+                setSelectedCity(next);
+                setSelectedArea(null);
+                setSheetOpen(false);
+              }}
+              className="h-[34px] shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-bold text-[var(--primary)] cursor-pointer"
+            >
+              {PREVIEW_CITIES.map((city) => (
+                <option key={city.id} value={city.id}>
+                  {language === 'ar' ? city.ar : city.fr}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div
@@ -372,7 +399,7 @@ export const HeatMapScreen: React.FC = () => {
           </div>
         </div>
 
-        {!isLoading && !loadError && (
+        {!isLoading && !loadError && isCasablanca && (
           <MapFilters
             areaType={areaType}
             onAreaTypeChange={(next) => {
@@ -397,7 +424,17 @@ export const HeatMapScreen: React.FC = () => {
       </div>
 
       {/* Main Map / List Canvas */}
-      {isLoading && !neighborhoods ? (
+      {!isCasablanca ? (
+        <div className="flex flex-col gap-3 px-4 py-5" data-testid="casablanca-only-empty">
+          <EmptyState
+            icon={<MapPin className="h-6 w-6" aria-hidden="true" />}
+            title={t('heatmap.casablancaOnlyTitle')}
+            description={t('heatmap.casablancaOnlyDesc', { city: activeCityLabel })}
+            actionLabel={t('heatmap.backToCasablancaBtn')}
+            onAction={() => setSelectedCity('Casablanca')}
+          />
+        </div>
+      ) : isLoading && !neighborhoods ? (
         <div className="flex flex-col gap-3 px-4" aria-busy="true" aria-label={t('common.loading')}>
           <div className="grid grid-cols-2 gap-2">
             <Skeleton className="h-11" />
@@ -551,6 +588,10 @@ export const HeatMapScreen: React.FC = () => {
                   })}
                 </div>
               )}
+
+              <p className="rounded-[var(--radius-sm)] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-1.5 text-[0.75rem] font-semibold leading-snug text-[var(--warning-ink)]">
+                {t('routes.stagingNotPublicNote')}
+              </p>
             </Card>
 
             {showStations && stationsFromCache && (

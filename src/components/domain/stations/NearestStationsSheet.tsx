@@ -246,7 +246,8 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
                 ))}
               </select>
 
-              {selectedCity.toLowerCase() === 'casablanca' && zones.length > 0 && (
+              {selectedCity.toLowerCase() === 'casablanca' &&
+                zones.some((z) => z.city_key === 'zones.cities.casablanca') && (
                 <select
                   aria-label={t('stations.pickNeighborhoodAria')}
                   value={selectedNeighborhoodId}
@@ -258,11 +259,13 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
                   className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.875rem] text-[var(--text-primary)]"
                 >
                   <option value="">{t('stations.allNeighborhoodsOption')}</option>
-                  {zones.map((z) => (
-                    <option key={z.id} value={z.id}>
-                      {t(z.name_key)}
-                    </option>
-                  ))}
+                  {zones
+                    .filter((z) => z.city_key === 'zones.cities.casablanca')
+                    .map((z) => (
+                      <option key={z.id} value={z.id}>
+                        {t(z.name_key)}
+                      </option>
+                    ))}
                 </select>
               )}
             </div>

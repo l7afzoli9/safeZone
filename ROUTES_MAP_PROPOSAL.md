@@ -132,7 +132,7 @@ Because `PMTiles` reads specific tiles via **`HTTP Range: bytes=...`** requests 
 
 ---
 
-## Step 3 (Revised): Casablanca OSM Data Inspection & Alignment Plan (Proposal Only — No Mock Data Modified Yet)
+## Step 3 Implemented (Option 1): Casablanca OSM Arrondissements & Central Streets
 
 ### 1. Ground-Truth Inspection of `morocco-latest.osm.pbf` (`-7.82,33.36,-7.42,33.65`)
 - **Nodes & ways in bounds:** `758,830` nodes and `123,623` ways.
@@ -140,15 +140,29 @@ Because `PMTiles` reads specific tiles via **`HTTP Range: bytes=...`** requests 
   - **Point nodes (`142`):** `89` `neighbourhood`, `30` `quarter`, `23` `suburb` (e.g., `Racine`, `Bourgogne`, `Oasis`, `Riviera`, `Berger` are mapped only as point nodes).
   - **`place` polygons (`2` closed ways, `0` relations):** only **`1`** `place=neighbourhood` closed way (`way/375456667` `Diar Essaada`, missing `name:ar`), **`1`** `place=quarter` closed way (`way/765404271` `Omrane Sahel`), and **`0`** `place=suburb` polygons.
 - **Administrative boundary polygons (`boundary=administrative`):**
-  - **`admin_level=10` (Casablanca's `16` official arrondissements):** **All `16/16` relations** (`Anfa`, `Maârif`, `Sidi Belyout`, `Mers Sultan`, `Al Fida`, `Aïn Chock`, `Hay Hassani`, `Sidi Moumen`, `Moulay Rachid`, `Sidi Othmane`, `Ben M'Sick`, `Sbata`, `Roches Noires`, `Hay Mohammadi`, `Aïn Sebaâ`, `Sidi Bernoussi`, plus `admin_level=8` `Méchouar de Casablanca`) have **`0` missing ways** inside our bounds and **`16/16` carry both `name:fr` and `name:ar`**.
-  - **`admin_level=11` (sub-neighborhoods):** partial coverage only (`6` relations including `Gauthier`, `Beauséjour`, `CIL`, `Val Fleuri`, `Triangle d'Or`, `Hay El Hana`, plus `4` named closed ways `Derb Lakdim`, `Hay Rmila`, `Derb el Kheir`, `Hay el Yacout`).
-  - **Assessment:** `place=suburb|neighbourhood` polygons alone are **not** usable (`0` suburbs, `1` neighbourhood polygon). By contrast, OSM's **`16` `admin_level=10` arrondissement boundaries** are complete, non-overlapping, bilingual polygons that align cleanly with coastline/road borders in `casablanca-v1.pmtiles`. (Sub-arrondissement labels like `Gauthier`/`Racine`/`Bourgogne`/`Oasis` lack uniform polygons in OSM.)
-- **Named roads (`highway`):** **`60,339`** total highway ways in bounds, of which **`11,258` are named** (**`2,506`** distinct street names; `5,238` ways with `name:fr`, `5,376` ways with `name:ar`; including `183` `motorway`, `288` `trunk`, `1,073` `primary`, `1,141` `secondary`, `1,518` `tertiary`, and `6,494` `residential`), including **`270`** distinct named `trunk`/`primary`/`secondary`/`tertiary` arterials in central Casablanca (`-7.68..-7.59, 33.54..33.61`).
+  - **`admin_level=10` (Casablanca's `16` official arrondissements):** **All `16/16` relations** (`Anfa`, `Maârif`, `Sidi Belyout`, `Mers Sultan`, `Al Fida`, `Aïn-Chock`, `Hay Hassani`, `Sidi Moumen`, `Moulay Rachid`, `Sidi Othmane`, `Ben M'Sick`, `Sbata`, `Roches Noires`, `Hay Mohammadi`, `Aïn Sebaâ`, `Sidi Bernoussi`) have **`0` missing ways** inside our bounds and **`16/16` carry both `name:fr` and `name:ar`**.
+  - **Decision (Option 1):** Use the `16` official `admin_level=10` arrondissements only (no mixed `admin_level=11` shapes), make `zones.json` Casablanca-only (remove `z_rab_*` from `zones.json` and `i18n`, remap `rep_904 -> z_cas_roches_noires`, preserve 3-city police station lookup in `stations.json`, filter `NearestStationsSheet` neighborhood dropdown to Casablanca only).
+- **Named roads (`highway`):** **`60,339`** total highway ways in bounds, of which **`11,258` are named** (`2,506` distinct street names).
 
-### 2. Proposed Extraction Plan (Casablanca Only — No Rabat / Marrakech Areas Added)
-1. **Extract from the exact same `morocco-latest.osm.pbf`** (using a reproducible Node/Java extraction script backed by `planetiler.jar`'s `OsmInputFile` + JTS polygon/simplification utilities — zero new system binaries required):
-   - **`public/mock/neighborhoods.geojson`:** Extract core Casablanca arrondissement polygons (`admin_level=10`: e.g. `Arrondissement du Maârif`, `Arrondissement d'Anfa`, `Arrondissement de Sidi Belyout`, `Arrondissement de Mers Sultan`, `Arrondissement d'Aïn Chock`, `Arrondissement de Hay Hassani`, etc. — simplified cleanly to ~10–25 KB) so area borders follow real roads/coastline in `casablanca-v1.pmtiles`. *(Alternative if finer central zones like `Gauthier` are kept: retain `admin_level=11` `Gauthier` relation + `Maârif`/`Anfa`/`Sidi Belyout`/`Mers Sultan` `admin_level=10` arrondissements, or partition central arrondissements along major arteries; open for your preference.)*
-   - **`public/mock/streets.geojson`:** Extract & merge contiguous named OSM ways (`LineString` / `MultiLineString`, simplified via Douglas-Peucker) for key central Casablanca corridors (`Boulevard Mohamed Zerktouni`, `Boulevard Brahim Roudani`, `Boulevard Al Massira Al Khadra`, `Boulevard d'Anfa`, `Rue Jean Jaurès`, `Boulevard Moulay Youssef`, `Boulevard de Bourgogne`, `Avenue Hassan II`, `Avenue Mers Sultan`, `Avenue 2 Mars`, `Boulevard Ouled Ziane`, etc.), tagged with `neighborhood_id` matching the extracted arrondissement IDs.
-2. **Synchronize synthetic demo tables (`zones.json`, `area-stats.json`, `routes.json`) strictly for Casablanca:**
-   - Keep stats **synthetic**, preserve **`MIN_REPORTS = 5`**, keep `3–5` Casablanca areas above threshold in teal and the rest gray (`"Pas encore assez de signalements"`), and keep the **`Aperçu (données synthétiques)`** badge & legend text.
-   - Do **not** add mock areas to Rabat or Marrakech (`zones.json` / city selectors referencing non-Casablanca routes show a clear `"Aperçu : Casablanca uniquement"` notice when selected).
+### 2. Reproducible Extraction Script & Output Record (`tools/` — not shipped in `dist/`)
+- **Script:** [`tools/ExtractCasablancaMockGeoJson.java`](tools/ExtractCasablancaMockGeoJson.java) (Java source run directly via JDK 21 source-file launcher against `planetiler.jar`'s `OsmInputFile` and JTS `Polygonizer`, `LineMerger`, `DouglasPeuckerSimplifier`).
+- **Tool versions & inputs:**
+  - **JDK:** Eclipse Temurin `21.0.13.1+2`
+  - **Planetiler:** `v0.10.2` (`SHA-256: f310bd0413e2e4512b27f4046d468418664e8e1d3bf31603c2a70e23de06c167e4d`)
+  - **OSM Snapshot:** Geofabrik `morocco-latest.osm.pbf` (`SHA-256: fa33f42165397642e317998448e71c96fe377b1bb2b3375c052597887dc07a70`, UTC `2026-11-29T23:39:24.4307520Z`)
+- **Command run:**
+  ```powershell
+  & "$env:LOCALAPPDATA\Programs\Eclipse Adoptium\jdk-21.0.13.1+2\bin\java.exe" -Xmx2g `
+    -cp "$env:TEMP\amin-map-build\planetiler.jar" `
+    tools\ExtractCasablancaMockGeoJson.java `
+    "--pbf=$env:TEMP\amin-map-build\morocco-latest.osm.pbf" `
+    "--out=public\mock"
+  ```
+- **Output files & hashes:**
+  - `public/mock/neighborhoods.geojson`: **`13,068` bytes**, `16` `Polygon` features, `SHA-256: 82228cf331e6bcaae7731c82e70b0887c6f8aa57dc12455fb464dd643a80ba3b`
+  - `public/mock/streets.geojson`: **`8,427` bytes**, `16` merged central arterial `LineString` features (`[-7.658, 33.564, -7.590, 33.602]`), `SHA-256: b2c49f0b96a78dee15aca07f3588418aae6f19c6c61f18ff25ae94975cd09067`
+- **Synthetic Data Guardrails & Disappearing Names:**
+  - Stats remain synthetic with `MIN_REPORTS = 5`; top counts sit on non-famous districts/corridors (`Hay Mohammadi`, `Al Fida`, `Boulevard El Fida`, `Boulevard Youssef Ibn Tachafine`) rather than famous central streets/districts (`Maârif`, `Anfa`, `Sidi Belyout`, `Boulevard Mohamed Zerktouni`, `Avenue des Forces Armées Royales`).
+  - Rabat & Marrakech carry `0` areas/stats and render **`Aperçu : Casablanca uniquement`** on `/routes`.
+  - A persistent **`Données synthétiques`** (`بيانات تجريبية`) banner sits inside the map frame itself (`AreaLayer.tsx` Leaflet view and SVG fallback) plus a non-public staging notice on the Route Presets card. **`staging` must NOT be shared publicly while synthetic stats appear on real street and district names.**
+  - Retired names (`Gauthier`, `Racine`, `Bourgogne`, `Oasis`, `Agdal`, `Hassan`, `Hay Riad`) are cleared from stale `localStorage` entries on boot by `storage.migrateStaleZoneData()`. Before live data, a local reviewer must verify `Oasis`-in-`Maârif` and all French & Arabic names.

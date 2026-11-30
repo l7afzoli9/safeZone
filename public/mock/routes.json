@@ -2,25 +2,25 @@
   "preset_routes": [
     {
       "id": "rt_cas_center",
-      "origin_zone_id": "z_cas_gauthier",
+      "origin_zone_id": "z_cas_sidi_belyout",
       "destination_zone_id": "z_cas_maarif",
-      "traversed_zone_ids": ["z_cas_gauthier", "z_cas_racine", "z_cas_maarif"],
+      "traversed_zone_ids": ["z_cas_sidi_belyout", "z_cas_anfa", "z_cas_maarif"],
       "estimated_walk_minutes": 18,
       "advisory_key": "routes.advisories.eveningBusy"
     },
     {
       "id": "rt_cas_west",
       "origin_zone_id": "z_cas_maarif",
-      "destination_zone_id": "z_cas_oasis",
-      "traversed_zone_ids": ["z_cas_maarif", "z_cas_oasis"],
-      "estimated_walk_minutes": 26,
+      "destination_zone_id": "z_cas_hay_hassani",
+      "traversed_zone_ids": ["z_cas_maarif", "z_cas_ain_chock", "z_cas_hay_hassani"],
+      "estimated_walk_minutes": 28,
       "advisory_key": "routes.advisories.mainBoulevard"
     },
     {
       "id": "rt_cas_east",
-      "origin_zone_id": "z_cas_gauthier",
-      "destination_zone_id": "z_cas_mers_sultan",
-      "traversed_zone_ids": ["z_cas_gauthier", "z_cas_maarif", "z_cas_mers_sultan"],
+      "origin_zone_id": "z_cas_mers_sultan",
+      "destination_zone_id": "z_cas_roches_noires",
+      "traversed_zone_ids": ["z_cas_mers_sultan", "z_cas_al_fida", "z_cas_roches_noires"],
       "estimated_walk_minutes": 22,
       "advisory_key": "routes.advisories.tramCorridor"
     }

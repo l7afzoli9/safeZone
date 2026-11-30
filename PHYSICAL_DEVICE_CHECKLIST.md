@@ -2,6 +2,9 @@
 
 This checklist covers real-phone validation required **before merging `staging` to `main`**. Headless Chromium and WebKit emulation tests cannot verify real OS share sheets, WebView clipboard restrictions, or capacitive touch behavior.
 
+> **WARNING — Internal QA Only (Do Not Share `staging` Publicly):**
+> While synthetic statistics (`/public/mock/area-stats.json`, `routes.json`, `reports.json`) appear on real Casablanca street and arrondissement names (`neighborhoods.geojson`, `streets.geojson`), the **`staging` build must not be shared publicly**—distribute test URLs strictly to trusted internal QA testers on real devices.
+
 **Allowed Result Values:** `PASS` | `FAIL` | `NOT TESTED`
 
 ---

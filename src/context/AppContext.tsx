@@ -43,9 +43,10 @@ function buildInitialSession(): UserSession {
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [session, setSession] = useState<UserSession | null>(
-    () => storage.getSession() ?? buildInitialSession()
-  );
+  const [session, setSession] = useState<UserSession | null>(() => {
+    storage.cleanupLegacyData();
+    return storage.getSession() ?? buildInitialSession();
+  });
   const [activeTrip, setActiveTrip] = useState<ActiveTrip | null>(() => storage.getActiveTrip());
   const [zones, setZones] = useState<Zone[]>([]);
   const [minDisplayThreshold, setMinDisplayThreshold] = useState<number>(5);
@@ -57,11 +58,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setError(false);
     try {
       storage.cleanupLegacyData();
-      const [sess, trip, zonesData] = await Promise.all([
+      const [sess, zonesData] = await Promise.all([
         api.getSession(),
-        api.getActiveTrip(),
         api.getZones(),
       ]);
+      const cleared = storage.migrateStaleZoneData(zonesData.zones.map((z) => z.id));
+      const trip = cleared.includes('amin_active_trip') ? null : await api.getActiveTrip();
       setSession(sess);
       setActiveTrip(trip);
       setZones(zonesData.zones);

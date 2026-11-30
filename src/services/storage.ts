@@ -22,6 +22,63 @@ const LEGACY_KEYS = [
   'amin_contacts_initialized',
 ] as const;
 
+const PROTECTED_KEYS = new Set<string>([
+  KEYS.LANGUAGE,
+  KEYS.THEME,
+  KEYS.SESSION,
+  KEYS.INSTALL_ELIGIBLE,
+]);
+
+const DEFAULT_VALID_ZONE_IDS = new Set<string>([
+  'z_cas_al_fida',
+  'z_cas_anfa',
+  'z_cas_ain_sebaa',
+  'z_cas_ain_chock',
+  'z_cas_ben_msick',
+  'z_cas_hay_hassani',
+  'z_cas_hay_mohammadi',
+  'z_cas_maarif',
+  'z_cas_mers_sultan',
+  'z_cas_moulay_rachid',
+  'z_cas_roches_noires',
+  'z_cas_sbata',
+  'z_cas_sidi_belyout',
+  'z_cas_sidi_bernoussi',
+  'z_cas_sidi_moumen',
+  'z_cas_sidi_othmane',
+]);
+
+const VALID_STREET_IDS = new Set<string>([
+  'st_cas_avenue_2_mars',
+  'st_cas_avenue_ahmed_charci',
+  'st_cas_avenue_des_forces_armees_royales',
+  'st_cas_boulevard_abdelmoumen',
+  'st_cas_boulevard_al_massira_al_khadra',
+  'st_cas_boulevard_anoual',
+  'st_cas_boulevard_el_fida',
+  'st_cas_boulevard_ghandi',
+  'st_cas_boulevard_mohamed_zerktouni',
+  'st_cas_boulevard_mohammed_vi',
+  'st_cas_boulevard_moulay_hassan_ier',
+  'st_cas_boulevard_youssef_ibn_tachafine',
+  'st_cas_boulevard_ziraoui',
+  'st_cas_boulevard_de_bordeaux',
+  'st_cas_boulevard_de_bourgogne',
+  'st_cas_boulevard_du_9_avril',
+]);
+
+function containsStaleAreaId(rawValue: string, validZones: Set<string>): boolean {
+  const zoneMatches = rawValue.match(/z_(?:cas|rab)_[a-z0-9_]+/gi) ?? [];
+  for (const id of zoneMatches) {
+    if (!validZones.has(id)) return true;
+  }
+  const streetMatches = rawValue.match(/st_(?:cas|rab)_[a-z0-9_]+/gi) ?? [];
+  for (const id of streetMatches) {
+    if (!VALID_STREET_IDS.has(id)) return true;
+  }
+  return false;
+}
+
 function readJson<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -55,7 +112,31 @@ export function normalizeLocale(raw: string | null | undefined): Language | null
 }
 
 export const storage = {
-  cleanupLegacyData(): void {
+  migrateStaleZoneData(validZoneIds?: Iterable<string>): string[] {
+    const clearedKeys: string[] = [];
+    const validZones = validZoneIds ? new Set(validZoneIds) : DEFAULT_VALID_ZONE_IDS;
+    try {
+      const keysToCheck: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('amin_') && !PROTECTED_KEYS.has(k)) {
+          keysToCheck.push(k);
+        }
+      }
+      for (const key of keysToCheck) {
+        const raw = localStorage.getItem(key);
+        if (raw && containsStaleAreaId(raw, validZones)) {
+          localStorage.removeItem(key);
+          clearedKeys.push(key);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return clearedKeys;
+  },
+
+  cleanupLegacyData(validZoneIds?: Iterable<string>): void {
     try {
       for (const legacyKey of LEGACY_KEYS) {
         localStorage.removeItem(legacyKey);
@@ -63,6 +144,7 @@ export const storage = {
     } catch {
       // Ignore storage access errors
     }
+    this.migrateStaleZoneData(validZoneIds);
   },
 
   getLanguage(): Language {

@@ -15,7 +15,7 @@
     },
     {
       "id": "rep_902",
-      "zone_id": "z_cas_gauthier",
+      "zone_id": "z_cas_sidi_belyout",
       "incident_type": "harassment",
       "time_bucket": "night",
       "note_key": "mockReports.rep_902",
@@ -28,7 +28,7 @@
     },
     {
       "id": "rep_903",
-      "zone_id": "z_cas_racine",
+      "zone_id": "z_cas_anfa",
       "incident_type": "suspicious_activity",
       "time_bucket": "evening",
       "note_key": "mockReports.rep_903",
@@ -41,7 +41,7 @@
     },
     {
       "id": "rep_904",
-      "zone_id": "z_rab_agdal",
+      "zone_id": "z_cas_roches_noires",
       "incident_type": "theft",
       "time_bucket": "afternoon",
       "note_key": "mockReports.rep_904",
