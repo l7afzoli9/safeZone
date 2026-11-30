@@ -75,28 +75,6 @@ export interface RoutesPayload {
 
 export interface NotificationPrefs {
   zone_updates: boolean;
-  trip_reminders?: boolean;
-  share_alerts?: boolean;
-}
-
-export type TripStatus = 'active' | 'paused' | 'alerted' | 'ended';
-
-export interface ActiveTrip {
-  id: string;
-  share_token: string;
-  duration_minutes: number;
-  note: string | null;
-  status: TripStatus;
-  started_at: string;
-  expires_at: string;
-  last_update_at: string;
-  approx_lat: number | null;
-  approx_lng: number | null;
-}
-
-export interface CreateTripInput {
-  duration_minutes: number;
-  note: string;
 }
 
 export interface UserSession {
@@ -174,7 +152,6 @@ export interface ExportedUserData {
   exported_at: string;
   schema_version: string;
   session: UserSession;
-  active_trip: ActiveTrip | null;
   submitted_reports: IncidentReport[];
 }
 

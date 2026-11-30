@@ -1,5 +1,4 @@
 import type {
-  ActiveTrip,
   IncidentReport,
   Language,
   ThemePreference,
@@ -11,7 +10,6 @@ const KEYS = {
   LANGUAGE: 'amin_language',
   THEME: 'amin_theme',
   SESSION: 'amin_session',
-  ACTIVE_TRIP: 'amin_active_trip',
   USER_REPORTS: 'amin_user_reports',
   REPORT_VOTES: 'amin_report_votes',
   INSTALL_ELIGIBLE: 'amin_install_eligible',
@@ -20,6 +18,7 @@ const KEYS = {
 const LEGACY_KEYS = [
   'amin_contacts',
   'amin_contacts_initialized',
+  'amin_active_trip',
 ] as const;
 
 const PROTECTED_KEYS = new Set<string>([
@@ -215,18 +214,6 @@ export const storage = {
     writeJson(KEYS.REPORT_VOTES, votes);
   },
 
-  getActiveTrip(): ActiveTrip | null {
-    return readJson<ActiveTrip | null>(KEYS.ACTIVE_TRIP, null);
-  },
-
-  setActiveTrip(trip: ActiveTrip | null): void {
-    if (!trip) {
-      localStorage.removeItem(KEYS.ACTIVE_TRIP);
-      return;
-    }
-    writeJson(KEYS.ACTIVE_TRIP, trip);
-  },
-
   isInstallHintEligible(): boolean {
     try {
       return localStorage.getItem(KEYS.INSTALL_ELIGIBLE) === '1';
@@ -245,7 +232,6 @@ export const storage = {
 
   clearAllUserData(): void {
     localStorage.removeItem(KEYS.SESSION);
-    localStorage.removeItem(KEYS.ACTIVE_TRIP);
     localStorage.removeItem(KEYS.USER_REPORTS);
     localStorage.removeItem(KEYS.REPORT_VOTES);
     localStorage.removeItem(KEYS.INSTALL_ELIGIBLE);
