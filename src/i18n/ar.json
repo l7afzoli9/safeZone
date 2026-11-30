@@ -21,8 +21,10 @@
     "ar": "العربية",
     "short": {
       "fr": "FR",
-      "ar": "ع"
-    }
+      "ar": "ع",
+      "en": "EN"
+    },
+    "en": "English"
   },
   "themes": {
     "system": "النظام",

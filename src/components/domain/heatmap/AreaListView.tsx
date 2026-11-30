@@ -17,7 +17,7 @@ export const AreaListView: React.FC<AreaListViewProps> = ({ areas, onSelectArea 
 
   // Strictly sorted alphabetically by localized area name — never by report count
   const sorted = useMemo(() => {
-    const locale = language === 'fr' ? 'fr-MA' : 'ar-MA';
+    const locale = language === 'fr' ? 'fr-MA' : language === 'en' ? 'en-US' : 'ar-MA';
     return [...areas].sort((a, b) => a.name.localeCompare(b.name, locale));
   }, [areas, language]);
 

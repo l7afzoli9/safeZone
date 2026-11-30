@@ -30,7 +30,7 @@ export function formatStationDistance(
   lang: Language,
   t: (key: string, params?: Record<string, string | number>) => string
 ): string {
-  const locale = lang === 'fr' ? 'fr-MA' : 'ar-MA';
+  const locale = lang === 'fr' ? 'fr-MA' : lang === 'en' ? 'en-US' : 'ar-MA';
   if (meters < 1000) {
     const rounded = Math.max(50, Math.round(meters / 10) * 10);
     const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(rounded);

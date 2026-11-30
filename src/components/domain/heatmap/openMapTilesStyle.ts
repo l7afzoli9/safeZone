@@ -22,6 +22,7 @@ import type { Language } from '../../../types';
  */
 export const OPENMAPTILES_NAME_PROPS: Record<Language, string[]> = {
   fr: ['name:fr', 'name:latin', 'name_int', 'name'],
+  en: ['name:en', 'name:latin', 'name_int', 'name'],
   ar: ['name:ar', 'name:nonlatin', 'name'],
 };
 
@@ -489,8 +490,8 @@ export function buildOpenMapTilesLabelRules(
         fontFamily,
         fontSize: (z) => (z >= 13 ? 12 : 11),
         fontWeight: 700,
-        textTransform: language === 'fr' ? 'uppercase' : undefined,
-        letterSpacing: language === 'fr' ? 0.4 : 0,
+        textTransform: language !== 'ar' ? 'uppercase' : undefined,
+        letterSpacing: language !== 'ar' ? 0.4 : 0,
       }),
     },
     {

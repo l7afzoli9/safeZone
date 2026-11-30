@@ -1,0 +1,435 @@
+{
+  "app": {
+    "name": "Amin",
+    "pageTitle": "Amin — Community Safety",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "home": "Home",
+    "routes": "Routes",
+    "reportShort": "Report",
+    "settings": "Settings",
+    "more": "More",
+    "openMenu": "Open secondary menu",
+    "secondaryTitle": "Tools & shortcuts",
+    "secondarySubtitle": "Quick access to settings and onboarding",
+    "safety": "Safety"
+  },
+  "languages": {
+    "switcherLabel": "App language",
+    "fr": "Français",
+    "en": "English",
+    "ar": "العربية",
+    "short": {
+      "fr": "FR",
+      "en": "EN",
+      "ar": "ع"
+    }
+  },
+  "themes": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "common": {
+    "back": "Back",
+    "next": "Next",
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Retry",
+    "loading": "Loading…",
+    "errorTitle": "Unable to load this data",
+    "errorDesc": "Check your connection or try again in a moment.",
+    "optional": "Optional",
+    "phase2Badge": "Phase 2 Preview",
+    "unverifiedLabel": "User-reported, unverified",
+    "justNow": "Just now",
+    "anonymousBadge": "Without your name",
+    "locationConsentPromptTitle": "Location permission required",
+    "locationConsentPromptDesc": "Location estimation is turned off on this device. Allow it now or choose your area manually.",
+    "locationConsentAllowBtn": "Allow on this device",
+    "save": "Save",
+    "delete": "Delete"
+  },
+  "emergency": {
+    "cardTitle": "Official emergencies",
+    "cardSubtitle": "Amin complements official services without ever replacing them.",
+    "policeLabel": "Police (DGSN)",
+    "policeAria": "Call DGSN Police on 19",
+    "gendarmerieLabel": "Royal Gendarmerie",
+    "gendarmerieAria": "Call Royal Gendarmerie on 177",
+    "bannerReminder": "In an immediate emergency, call 19 (Police) or 177 (Gendarmerie).",
+    "nearestDistance": "Nearest station · {{distance}} ({{name}})"
+  },
+  "onboarding": {
+    "skipToConsent": "Skip to consent",
+    "stepIndicator": "Step {{current}} of {{total}}",
+    "slide1": {
+      "title": "Local mutual aid without exposure",
+      "body": "Report an incident by approximate neighborhood or street and time window to help residents stay alert.",
+      "highlight": "No exact GPS coordinates are sent unless you choose to provide them."
+    },
+    "slide2": {
+      "title": "Explore areas and routes with context",
+      "body": "View aggregated trends on a clear map, protected by a minimum independence threshold.",
+      "highlight": "Areas with few reports do not display any counts."
+    },
+    "slide3": {
+      "title": "What Amin never does",
+      "body": "We design community safety with strict respect for your privacy and Moroccan Law 09-08.",
+      "notTitle": "Firm commitments",
+      "notList": [
+        "No tracking or history of your regular trips",
+        "No public map showing where people are",
+        "No danger scores or neighborhood rankings"
+      ]
+    },
+    "consent": {
+      "title": "Your location consent",
+      "summary": "Location is used only on your device to estimate your approximate neighborhood when reporting.",
+      "toggleLabel": "Allow neighborhood estimation on this device",
+      "toggleDesc": "Can be disabled anytime in settings. Without location, choose your neighborhood manually.",
+      "privacyLink": "Read the privacy policy (Law 09-08)",
+      "startBtn": "Get started with Amin",
+      "withoutLocationNote": "You can continue without geolocation and enable it later."
+    },
+    "contacts": {
+      "title": "Emergency contacts",
+      "summary": "Add trusted contacts to share your location via WhatsApp quickly when needed (optional)."
+    }
+  },
+  "privacy": {
+    "sheetTitle": "Privacy policy & data protection",
+    "lawReference": "Aligned with the minimization principles of Law 09-08 (CNDP — Morocco).",
+    "sections": [
+      {
+        "title": "1. Approximate area minimization",
+        "body": "Precise coordinates are converted into a neighborhood or grid cell directly on your device before any report is sent."
+      },
+      {
+        "title": "2. No movement history",
+        "body": "Amin does not store an address book or a history of your movements on any server."
+      },
+      {
+        "title": "3. Nameless reports & expiration",
+        "body": "Your name is never published on reports, which are rate-limited to prevent abuse and automatically expire after 14 days."
+      },
+      {
+        "title": "4. Your access & deletion rights",
+        "body": "You can export all your local data as JSON or delete everything in one tap from settings."
+      }
+    ]
+  },
+  "home": {
+    "greeting": "Stay calm and safe on your way",
+    "greetingMorning": "Good morning · Have a safe journey",
+    "greetingAfternoon": "Good afternoon · Stay safe on your way",
+    "greetingEvening": "Good evening · Stay alert on your route",
+    "heroTitle": "Share my trip",
+    "heroDesc": "Generate a private temporary link to share from your usual messaging app.",
+    "quickReportTitle": "Report an incident",
+    "quickReportDesc": "Share an event by neighborhood and time window, without your name.",
+    "quickReportCta": "Report an incident",
+    "recentReportsTitle": "Recent nearby reports",
+    "recentReportsSubtitle": "Recent community updates by neighborhood",
+    "viewMapLink": "Open map",
+    "emptyReportsTitle": "No recent reports",
+    "emptyReportsDesc": "New reports in your area will appear here.",
+    "reportsFilterLabel": "Filter recent reports",
+    "reportsFilterCity": "In my city ({{city}})",
+    "reportsFilterPaths": "My recent paths",
+    "emptyPathsTitle": "No recent paths",
+    "emptyPathsDesc": "Plan a route on the map to follow reports along your recent paths.",
+    "planRouteCta": "View routes"
+  },
+  "report": {
+    "title": "Report an incident",
+    "stepLabel": "Step {{current}} of {{total}}",
+    "step1Title": "Incident type",
+    "step1Subtitle": "Choose the category closest to what you observed.",
+    "step2Title": "Approximate neighborhood",
+    "step2Subtitle": "Select a general area. No exact GPS point is saved unless you choose to.",
+    "step3Title": "Time window",
+    "step3Subtitle": "Simply indicate the approximate time of day.",
+    "types": {
+      "theft": "Theft or attempted theft",
+      "harassment": "Harassment",
+      "suspicious_activity": "Suspicious activity",
+      "other": "Other incident"
+    },
+    "typeDescriptions": {
+      "theft": "Snatching, pickpocketing, or an attempt without confrontation.",
+      "harassment": "Verbal harassment, persistent following, or intimidation.",
+      "suspicious_activity": "Unusual situation warranting extra vigilance.",
+      "other": "Broken street lighting, road incident, or other issue."
+    },
+    "useApproxZoneBtn": "Estimate my current neighborhood",
+    "detectingZone": "Detecting area…",
+    "zoneDetectedToast": "Approximate area selected: {{zone}}",
+    "zoneDetectUnavailable": "Location unavailable. Select your neighborhood from the list.",
+    "zoneSearchPlaceholder": "Search a street, neighborhood, or landmark…",
+    "noZonesMatch": "No neighborhood matches your search.",
+    "timeLabel": "Time window",
+    "times": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "night": "Night"
+    },
+    "timeRanges": {
+      "morning": "06:00 – 12:00",
+      "afternoon": "12:00 – 18:00",
+      "evening": "18:00 – 22:00",
+      "night": "22:00 – 06:00"
+    },
+    "anonymousLabel": "Publish without your name",
+    "anonymousDesc": "Recommended. Your pseudonym is never displayed publicly.",
+    "submitBtn": "Submit report",
+    "rateLimitError": "Limit reached ({{max}} reports per hour) to prevent abuse. Please try again later.",
+    "requiredTypeError": "Please select an incident type.",
+    "requiredZoneError": "Please select an approximate neighborhood.",
+    "requiredTimeError": "Please choose a time window.",
+    "successTitle": "Thank you for your contribution",
+    "successBody": "Your report was saved without your name for this neighborhood and will be included in the community window.",
+    "successRetention": "Reports are moderated if disputed and automatically expire after 14 days.",
+    "anotherBtn": "New report",
+    "doneBtn": "Back to home",
+    "exactLocationTitle": "Exact location (optional)",
+    "exactLocationHint": "Without an exact location, the report is added to the Neighborhoods filter only, with no map icon.",
+    "exactLocationPlaceholder": "E.g. Street, intersection, or landmark",
+    "useExactLocationBtn": "Exact position (GPS)",
+    "exactLocationSet": "Exact position saved",
+    "exactLocationCaptured": "Exact position saved for this report.",
+    "dynamicMapAria": "Interactive map of the incident location",
+    "recentPlaces5dTitle": "Places from the last 5 days",
+    "recentPlaces5dEmpty": "No recent places recorded in the last 5 days. Search a place or tap the map."
+  },
+  "zones": {
+    "cities": {
+      "casablanca": "Casablanca"
+    },
+    "names": {
+      "alFida": "Al Fida",
+      "anfa": "Anfa",
+      "ainSebaa": "Aïn Sebaâ",
+      "ainChock": "Aïn-Chock",
+      "benMsick": "Ben M'Sick",
+      "hayHassani": "Hay Hassani",
+      "hayMohammadi": "Hay Mohammadi",
+      "maarif": "Maârif",
+      "mersSultan": "Mers Sultan",
+      "moulayRachid": "Moulay Rachid",
+      "rochesNoires": "Roches Noires",
+      "sbata": "Sbata",
+      "sidiBelyout": "Sidi Belyout",
+      "sidiBernoussi": "Sidi Bernoussi",
+      "sidiMoumen": "Sidi Moumen",
+      "sidiOthmane": "Sidi Othmane"
+    }
+  },
+  "routes": {
+    "title": "Routes",
+    "disclaimerTitle": "Informational guidance only",
+    "disclaimerBody": "These indicators reflect unverified community reports only and do not guarantee safety.",
+    "originLabel": "Starting area",
+    "destinationLabel": "Destination area",
+    "selectPlaceholder": "Choose a neighborhood",
+    "planBtn": "Show indicators",
+    "planOverlayBtn": "Plan a route",
+    "sheetTitle": "Plan a route",
+    "sheetDesc": "Highlight traversed areas on the map.",
+    "clearRouteBtn": "Clear",
+    "highlightedAreasHint": "Traversed areas are highlighted on the map.",
+    "sameZoneError": "Please choose a destination different from the starting area.",
+    "selectBothError": "Select both a starting area and a destination.",
+    "estimatedWalk": "Estimated walk: ~{{minutes}} min",
+    "traversedZonesTitle": "Traversed areas",
+    "belowThresholdNote": "Not enough reports in this area yet.",
+    "stagingNotPublicNote": "Synthetic data (staging) — do not share publicly while sample numbers appear on real streets and neighborhoods.",
+    "advisories": {
+      "eveningBusy": "Busy commercial streets in the early evening; prefer well-lit boulevards.",
+      "mainBoulevard": "Route crosses main avenues; stay aware of your surroundings.",
+      "tramCorridor": "Near tramway stations; keep an eye on your belongings during peak hours."
+    }
+  },
+  "settings": {
+    "title": "Settings & privacy",
+    "languageSection": "Language & display",
+    "themeSection": "Visual theme",
+    "notificationsSection": "Notification preferences",
+    "notifZones": "Area updates (Phase 2)",
+    "notifZonesDesc": "Discreet weekly summary with no background geolocation.",
+    "privacySection": "Privacy & consent",
+    "locationConsentLabel": "Neighborhood estimation when reporting",
+    "locationConsentDesc": "Used only on your device to suggest an approximate area.",
+    "viewPolicyBtn": "View privacy policy",
+    "replayOnboardingBtn": "Replay introduction",
+    "dataSection": "Your data (Law 09-08)",
+    "exportBtn": "Export my data (JSON)",
+    "exportDesc": "Downloads your local preferences and reports.",
+    "exportSuccessToast": "JSON export file downloaded.",
+    "deleteBtn": "Delete my data",
+    "deleteDesc": "Immediately erases all your local data from this device.",
+    "deleteConfirmTitle": "Delete all your local data?",
+    "deleteConfirmDesc": "Your consents and local reports will be permanently deleted.",
+    "deleteConfirmBtn": "Delete everything",
+    "deletedToast": "All your local data has been deleted.",
+    "appVersion": "Amin PWA v1.2 · Community reports & map",
+    "contactsSection": "Emergency contacts (WhatsApp)"
+  },
+  "mockReports": {
+    "rep_901": "Phone theft reported near a transit stop in the early evening.",
+    "rep_902": "Verbal harassment reported on a poorly lit side street.",
+    "rep_903": "Unusual gathering observed near a crosswalk late at night.",
+    "rep_904": "Attempted snatch theft reported outside a station exit."
+  },
+  "heatmap": {
+    "title": "Incident map",
+    "busyStreetsNote": "Busy streets receive more reports simply because more people pass through them.",
+    "areaTypes": {
+      "street": "Streets",
+      "neighborhood": "Neighborhoods"
+    },
+    "timeFilters": {
+      "label": "Time of day",
+      "all": "All",
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "night": "Night"
+    },
+    "windows": {
+      "label": "Period",
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    },
+    "viewModes": {
+      "label": "View mode",
+      "map": "Map",
+      "list": "List"
+    },
+    "legendTitle": "Legend (reports)",
+    "legendRange": "{{min}}–{{max}}",
+    "legendRangePlus": "{{min}}+",
+    "legendBelowThreshold": "Not enough reports yet (< {{min}})",
+    "legendToggle": "Show or hide legend",
+    "belowThresholdTitle": "Not enough reports yet",
+    "belowThresholdExplanation": "To avoid misleading conclusions in low-traffic areas, we wait for at least {{min}} independent reports before showing counts.",
+    "reportCountLabel": "{{count}} recorded reports",
+    "lastReportedLabel": "Last report: {{time}}",
+    "byTimeTitle": "Breakdown by time of day",
+    "byTypeTitle": "Breakdown by category",
+    "reportHereBtn": "Report an incident here",
+    "preselectedStreetBanner": "Selected street for this report: {{name}}",
+    "emptyTitle": "No area meets the threshold for these filters",
+    "emptyDesc": "Fewer than {{min}} independent reports exist in this window. Try widening the period.",
+    "widenWindowBtn": "Widen to 90 days",
+    "offlineBanner": "Offline mode: base map tiles may be unavailable, but cached areas and stats remain accessible.",
+    "listHeading": "Alphabetical list of areas",
+    "listSortedHint": "Sorted by name only",
+    "mapAriaLabel": "Choropleth map of reports by street and neighborhood",
+    "previewBadge": "Preview",
+    "previewSyntheticNote": "Preview (synthetic data): this map displays sample data for demonstration.",
+    "syntheticMapBanner": "Synthetic data",
+    "citySelectorLabel": "City",
+    "casablancaOnlyTitle": "Preview: Casablanca only",
+    "casablancaOnlyDesc": "No areas or stats are available for {{city}}. Switch back to Casablanca to view the preview.",
+    "backToCasablancaBtn": "Show Casablanca",
+    "shortWindows": {
+      "7d": "7 d",
+      "30d": "30 d",
+      "90d": "90 d"
+    },
+    "filtersBtn": "{{window}} · {{time}}",
+    "filtersBtnAria": "Filter by duration and time of day",
+    "attributionAria": "Map attribution and data sources",
+    "incidentsLayerToggle": "Reports",
+    "yourReportsInAreaTitle": "Your reports here ({{count}})"
+  },
+  "stations": {
+    "layerToggle": "Police stations",
+    "layerToggleAria": "Show or hide police and gendarmerie stations on the map",
+    "nearestBtn": "Nearest stations",
+    "findNearestShortcut": "Find nearest station",
+    "nearestTitle": "Nearest stations",
+    "nearestSubtitle": "Computed on your device only — no location is sent or saved.",
+    "nearestConsentNote": "Your location is used once locally to rank the 3 nearest stations, then immediately discarded.",
+    "useOneTimeLocationBtn": "Use my location (once)",
+    "locationDeniedFallback": "Location denied or unavailable. Choose a city or neighborhood below:",
+    "pickCityOrNeighborhoodLabel": "Or select your city / neighborhood",
+    "pickNeighborhoodAria": "Select a neighborhood",
+    "allNeighborhoodsOption": "All neighborhoods",
+    "types": {
+      "dgsn": "Police (DGSN)",
+      "gendarmerie": "Royal Gendarmerie",
+      "unknown": "Station / Unspecified type"
+    },
+    "distanceMeters": "{{value}} m",
+    "distanceKm": "{{value}} km",
+    "openingHoursLabel": "Hours",
+    "navigateBtn": "Directions",
+    "reportProblemBtn": "Report an issue with this station",
+    "reportMissingBtn": "Report a missing station",
+    "showingSavedData": "Showing saved data (offline)",
+    "emptyTitle": "No known station in this area",
+    "emptyDesc": "OpenStreetMap data may be incomplete here. In an emergency, use the official numbers below.",
+    "disclaimer": "Station data may be incomplete or outdated",
+    "osmAttribution": "© OpenStreetMap contributors",
+    "flagFormTitle": "Report a station issue",
+    "flagFormSubtitle": "Contribution without your name or public identifier",
+    "flagTypeLabel": "Report type",
+    "flagTypes": {
+      "wrong_info": "Incorrect information (phone, name, hours)",
+      "closed": "Station closed or relocated",
+      "missing": "Missing station in this area"
+    },
+    "flagApproxAreaLabel": "Approximate neighborhood",
+    "flagApproxAreaHint": "Only the approximate neighborhood center (2 decimals) is sent.",
+    "flagNoteLabel": "Details",
+    "flagNotePlaceholder": "E.g. new phone number or helpful note…",
+    "flagSubmitBtn": "Submit report",
+    "flagSuccessToast": "Thank you, your report about this station has been saved.",
+    "flagErrorToast": "Unable to submit this report right now."
+  },
+  "pwa": {
+    "installTitle": "Install Amin on your home screen",
+    "installDesc": "Access emergency numbers and offline data in one tap.",
+    "installBtn": "Install app"
+  },
+  "safetyStatus": {
+    "cardTitle": "Safety status",
+    "selectAria": "Choose your safety status",
+    "levels": {
+      "green": "Green · All is well",
+      "yellow": "Yellow · Uncomfortable",
+      "red": "Red · Immediate danger"
+    },
+    "options": {
+      "green": "Green",
+      "yellow": "Yellow",
+      "red": "Red"
+    },
+    "greenDesc": "No active action. Hold Yellow or Red if you need help.",
+    "yellowDesc": "Share your current location via WhatsApp with your contacts.",
+    "redDesc": "Danger mode active: call police, alert contacts, and capture photos.",
+    "redTitle": "Amin danger alert",
+    "yellowMessage": "Amin: I don't feel safe. My location: {{location}}",
+    "redMessage": "EMERGENCY Amin: I am in danger. My location: {{location}}",
+    "locationPending": "Fetching location",
+    "callPoliceBtn": "Call police (19)",
+    "capturingNow": "Capturing front/back cameras…",
+    "captureIntervalLabel": "Front/back capture every 1 min 30 s",
+    "sharePhotosBtn": "Send photos",
+    "cameraUnavailable": "Camera unavailable or permission denied in browser.",
+    "contactsTitle": "Emergency contacts (WhatsApp)",
+    "noContactsHint": "Add a contact below to send your location via WhatsApp.",
+    "contactNamePlaceholder": "Name",
+    "contactPhonePlaceholder": "WhatsApp phone",
+    "addContactBtn": "Add contact",
+    "editContactAria": "Edit {{name}}",
+    "savedContactsCount": "{{count}} emergency contact(s) saved",
+    "manageContactsLink": "Manage contacts",
+    "holdToActivateHint": "Hold Yellow or Red (0.8s) to prevent accidental taps"
+  }
+}

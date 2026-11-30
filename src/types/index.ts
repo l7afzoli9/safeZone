@@ -1,4 +1,4 @@
-export type Language = 'ar' | 'fr';
+export type Language = 'ar' | 'fr' | 'en';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 

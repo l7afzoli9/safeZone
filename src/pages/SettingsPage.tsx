@@ -24,7 +24,7 @@ import { EmergencyContactsManager } from '../components/domain/EmergencyContacts
 import { PrivacyPolicySheet } from '../components/domain/PrivacyPolicySheet';
 import { cn } from '../lib/cn';
 
-const LANGUAGES: Language[] = ['fr', 'ar'];
+const LANGUAGES: Language[] = ['fr', 'en', 'ar'];
 const THEMES: Array<{
   value: ThemePreference;
   icon: React.ComponentType<{ className?: string }>;

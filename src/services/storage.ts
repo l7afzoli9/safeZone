@@ -112,7 +112,11 @@ function readCookie(name: string): string | null {
 
 export function normalizeLocale(raw: string | null | undefined): Language | null {
   if (!raw || !raw.trim()) return null;
-  return raw.trim().toLowerCase() === 'fr' ? 'fr' : 'ar';
+  const norm = raw.trim().toLowerCase();
+  if (norm === 'fr' || norm.startsWith('fr-')) return 'fr';
+  if (norm === 'en' || norm.startsWith('en-')) return 'en';
+  if (norm === 'ar' || norm.startsWith('ar-')) return 'ar';
+  return null;
 }
 
 export const storage = {

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import arDict from './ar.json';
+import enDict from './en.json';
 import frDict from './fr.json';
 import type { Language } from '../types';
 import { storage } from '../services/storage';
@@ -8,6 +9,7 @@ type Dict = typeof frDict;
 
 const DICTS: Record<Language, Dict> = {
   fr: frDict,
+  en: enDict,
   ar: arDict,
 };
 
@@ -21,11 +23,13 @@ function getNestedValue(obj: unknown, path: string): unknown {
 }
 
 function getIntlLocale(lang: Language): string {
-  return lang === 'fr' ? 'fr-MA' : 'ar-MA';
+  if (lang === 'fr') return 'fr-MA';
+  if (lang === 'en') return 'en-US';
+  return 'ar-MA';
 }
 
 export function getDirection(lang: Language): 'rtl' | 'ltr' {
-  return lang === 'fr' ? 'ltr' : 'rtl';
+  return lang === 'ar' ? 'rtl' : 'ltr';
 }
 
 interface I18nContextValue {
