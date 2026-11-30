@@ -318,17 +318,32 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
               );
               const isSelected = selectedAreaId === f.properties.id;
               return (
-                <path
-                  key={f.properties.id}
-                  d={svgProjection.lineToPath(f.geometry.coordinates)}
-                  fill="none"
-                  stroke={isBelow ? colors.stroke : colors.fill}
-                  strokeWidth={isSelected ? 8 : 6}
-                  strokeLinecap="round"
-                  strokeDasharray={colors.dashArray}
-                  className="cursor-pointer"
-                  onClick={() => onSelectArea(buildSelectedInfo(f))}
-                />
+                <>
+                  {/* Halo for above-threshold streets */}
+                  {!isBelow && (
+                    <path
+                      key={`${f.properties.id}-halo`}
+                      d={svgProjection.lineToPath(f.geometry.coordinates)}
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeWidth={streetWeight + 2}
+                      strokeLinecap="round"
+                      strokeDasharray={colors.dashArray}
+                      className="pointer-events-none"
+                    />
+                  )}
+                  <path
+                    key={f.properties.id}
+                    d={svgProjection.lineToPath(f.geometry.coordinates)}
+                    fill="none"
+                    stroke={isBelow ? colors.stroke : colors.fill}
+                    strokeWidth={isSelected ? 8 : (isBelow ? 2.5 : streetWeight)}
+                    strokeLinecap="round"
+                    strokeDasharray={colors.dashArray}
+                    className="cursor-pointer"
+                    onClick={() => onSelectArea(buildSelectedInfo(f))}
+                  />
+                </>
               );
             })}
 
