@@ -177,10 +177,10 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
 
   // Zoom-scaled street weight: calm & readable without building-level ambiguity
   const streetWeight = useMemo(() => {
-    if (zoom <= 12) return 5;
-    if (zoom === 13) return 7;
-    if (zoom === 14) return 9;
-    return 11;
+    if (zoom <= 12) return 4;
+    if (zoom === 13) return 5;
+    if (zoom === 14) return 6;
+    return 7;
   }, [zoom]);
 
   const highlightSig = useMemo(
