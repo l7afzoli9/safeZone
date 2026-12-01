@@ -35,7 +35,7 @@ export const ZoneBadge: React.FC<ZoneBadgeProps> = ({
       {showThresholdState && (
         <Badge tone={isSufficient ? 'warning' : 'neutral'}>
           {isSufficient
-            ? `${formatNumber(zone.report_count)} · ${t('common.unverifiedLabel')}`
+            ? formatNumber(zone.report_count)
             : t('heatmap.belowThresholdTitle')}
         </Badge>
       )}

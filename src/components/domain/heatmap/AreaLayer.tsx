@@ -21,7 +21,6 @@ import type {
   StreetProperties,
   Zone,
 } from '../../../types';
-import { Badge } from '../../ui/Badge';
 import { cn } from '../../../lib/cn';
 import type { SelectedAreaInfo } from './AreaSheet';
 import { StationLayer } from '../stations/StationLayer';
@@ -414,10 +413,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
             </text>
           ))}
         </svg>
-        <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex flex-wrap items-center justify-between gap-1.5">
-          <Badge tone="warning" className="shadow-xs">
-            {t('common.unverifiedLabel')}
-          </Badge>
+        <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex flex-wrap items-center justify-end gap-1.5">
           <span
             data-testid="map-synthetic-banner"
             className="inline-flex items-center rounded-full border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-0.5 text-[0.6875rem] font-bold text-[var(--warning-ink)] shadow-xs"
@@ -603,10 +599,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
         />
       </MapContainer>
 
-      <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-[500] flex flex-wrap items-center justify-between gap-1.5">
-          <Badge tone="warning" className="shadow-xs">
-            {t('common.unverifiedLabel')}
-          </Badge>
+      <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-[500] flex flex-wrap items-center justify-end gap-1.5">
           <span
             data-testid="map-synthetic-banner"
             className="inline-flex items-center rounded-full border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-0.5 text-[0.6875rem] font-bold text-[var(--warning-ink)] shadow-xs"

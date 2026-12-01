@@ -2,7 +2,6 @@ import React from 'react';
 import { Info } from 'lucide-react';
 import { MIN_REPORTS } from '../../../constants/safety';
 import { useI18n } from '../../../i18n';
-import { Badge } from '../../ui/Badge';
 import { Card } from '../../ui/Card';
 
 interface ThresholdNoticeProps {
@@ -36,9 +35,6 @@ export const ThresholdNotice: React.FC<ThresholdNoticeProps> = ({
 
       {showBusyNote && (
         <div className="mt-3 flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-2.5">
-          <Badge tone="warning" className="w-fit">
-            {t('common.unverifiedLabel')}
-          </Badge>
           <p className="text-[0.8125rem] leading-snug text-[var(--text-muted)]">
             {t('heatmap.busyStreetsNote')}
           </p>

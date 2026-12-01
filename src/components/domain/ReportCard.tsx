@@ -4,7 +4,6 @@ import { TheftIcon } from '../ui/TheftIcon';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
 import type { IncidentReport, IncidentType, Zone } from '../../types';
-import { Badge } from '../ui/Badge';
 import { Card } from '../ui/Card';
 import { ZoneBadge } from './ZoneBadge';
 
@@ -51,11 +50,6 @@ export const ReportCard: React.FC<ReportCardProps> = ({
             </div>
           </div>
         </div>
-        {report.is_anonymous && (
-          <Badge tone="neutral" className="shrink-0">
-            {t('common.anonymousBadge')}
-          </Badge>
-        )}
       </div>
 
       {zone && <ZoneBadge zone={zone} />}
@@ -65,10 +59,6 @@ export const ReportCard: React.FC<ReportCardProps> = ({
           {localizedSummary}
         </p>
       )}
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5">
-        <Badge tone="warning">{t('common.unverifiedLabel')}</Badge>
-      </div>
     </Card>
   );
 };

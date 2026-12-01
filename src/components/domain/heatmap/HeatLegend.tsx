@@ -3,7 +3,6 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { HEAT_BINS, MIN_REPORTS } from '../../../constants/safety';
 import { useTheme } from '../../../context/ThemeContext';
 import { useI18n } from '../../../i18n';
-import { Badge } from '../../ui/Badge';
 import { Card } from '../../ui/Card';
 
 export const HeatLegend: React.FC = () => {
@@ -14,8 +13,7 @@ export const HeatLegend: React.FC = () => {
   return (
     <Card className="p-3.5">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <Badge tone="warning">{t('common.unverifiedLabel')}</Badge>
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             aria-expanded={expanded}

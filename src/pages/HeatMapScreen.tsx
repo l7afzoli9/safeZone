@@ -522,10 +522,6 @@ export const HeatMapScreen: React.FC = () => {
                   })}
                 </div>
               )}
-
-              <p className="rounded-[var(--radius-sm)] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-1.5 text-[0.75rem] font-semibold leading-snug text-[var(--warning-ink)]">
-                {t('routes.stagingNotPublicNote')}
-              </p>
             </Card>
 
             {showStations && stationsFromCache && (
@@ -732,11 +728,11 @@ export const HeatMapScreen: React.FC = () => {
                             {t(z.name_key)}
                           </span>
                         </div>
-                        <Badge tone={below ? 'neutral' : 'warning'}>
-                          {below
-                            ? t('heatmap.belowThresholdTitle')
-                            : t('common.unverifiedLabel')}
-                        </Badge>
+                        {below && (
+                          <Badge tone="neutral">
+                            {t('heatmap.belowThresholdTitle')}
+                          </Badge>
+                        )}
                       </div>
                       {!below && areaStat ? (
                         <p className="text-[0.875rem] text-[var(--text-secondary)]">

@@ -102,7 +102,6 @@ export const AreaSheet: React.FC<AreaSheetProps> = ({
                   </p>
                 )}
               </div>
-              <Badge tone="warning">{t('common.unverifiedLabel')}</Badge>
             </div>
 
             {stats.by_time && (
