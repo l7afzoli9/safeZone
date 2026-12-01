@@ -14,7 +14,10 @@
     <script>
       (function () {
         try {
-          var savedTheme = localStorage.getItem('amin_theme') || 'system';
+          var savedTheme = 'system';
+          try {
+            savedTheme = localStorage.getItem('amin_theme') || 'system';
+          } catch (themeStorageErr) {}
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           var resolvedTheme = savedTheme === 'system' ? (prefersDark ? 'dark' : 'light') : savedTheme;
           document.documentElement.setAttribute('data-theme', resolvedTheme);
@@ -25,13 +28,25 @@
           var urlLang = new URLSearchParams(window.location.search).get('lang');
           var cookieMatch = document.cookie.match(/(?:^|;\s*)(?:amin_language|lang)=([^;]+)/);
           var cookieLang = cookieMatch ? decodeURIComponent(cookieMatch[1]) : '';
-          var rawLang = urlLang || localStorage.getItem('amin_language') || cookieLang;
-          var validLang = !rawLang ? 'fr' : (rawLang.trim().toLowerCase() === 'fr' ? 'fr' : 'ar');
-          if (rawLang && localStorage.getItem('amin_language') !== validLang) {
-            localStorage.setItem('amin_language', validLang);
-          }
+          var storedLang = null;
+          try {
+            storedLang = localStorage.getItem('amin_language');
+          } catch (storageErr) {}
+          var rawLang = urlLang || storedLang || cookieLang;
+          var normLang = rawLang ? rawLang.trim().toLowerCase() : '';
+          var validLang =
+            normLang === 'ar' || normLang.indexOf('ar-') === 0
+              ? 'ar'
+              : normLang === 'en' || normLang.indexOf('en-') === 0
+                ? 'en'
+                : 'fr';
+          try {
+            if (rawLang && storedLang !== validLang) {
+              localStorage.setItem('amin_language', validLang);
+            }
+          } catch (storageWriteErr) {}
           document.documentElement.setAttribute('lang', validLang);
-          document.documentElement.setAttribute('dir', validLang === 'fr' ? 'ltr' : 'rtl');
+          document.documentElement.setAttribute('dir', validLang === 'ar' ? 'rtl' : 'ltr');
         } catch (e) {}
       })();
     </script>

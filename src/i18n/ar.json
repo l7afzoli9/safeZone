@@ -48,7 +48,8 @@
     "locationConsentPromptTitle": "مطلوب الموافقة على تحديد الموقع",
     "locationConsentPromptDesc": "تقدير الموقع معطّل على هذا الجهاز حالياً. يمكنك السماح به الآن أو اختيار منطقتك يدوياً.",
     "locationConsentAllowBtn": "السماح على هذا الجهاز",
-    "save": "حفظ"
+    "save": "حفظ",
+    "delete": "حذف"
   },
   "emergency": {
     "cardTitle": "أرقام الطوارئ الرسمية",

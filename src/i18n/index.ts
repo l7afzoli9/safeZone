@@ -124,8 +124,16 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const t = useCallback(
     (key: string, params?: Record<string, string | number>): string => {
-      const raw = getNestedValue(DICTS[language], key) ?? getNestedValue(DICTS.fr, key);
-      if (typeof raw !== 'string') return key;
+      const raw =
+        getNestedValue(DICTS[language], key) ??
+        getNestedValue(DICTS.fr, key) ??
+        getNestedValue(DICTS.en, key);
+      if (typeof raw !== 'string') {
+        if (import.meta.env.DEV) {
+          console.warn(`[i18n] Missing translation key: "${key}"`);
+        }
+        return '';
+      }
       if (!params) return raw;
       return raw.replace(/\{\{(\w+)\}\}/g, (_, token: string) => {
         const val = params[token];

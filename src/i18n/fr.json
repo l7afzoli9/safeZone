@@ -48,7 +48,8 @@
     "locationConsentPromptTitle": "Autorisation de localisation requise",
     "locationConsentPromptDesc": "L'estimation de position est désactivée sur cet appareil. Autorisez-la maintenant ou choisissez votre secteur manuellement.",
     "locationConsentAllowBtn": "Autoriser sur cet appareil",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "delete": "Supprimer"
   },
   "emergency": {
     "cardTitle": "Urgences officielles",
