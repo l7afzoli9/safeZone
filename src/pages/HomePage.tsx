@@ -111,21 +111,41 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5 px-4 py-5">
-      {/* Greeting & Quick Incident Report */}
+      {/* Greeting & Quick Incident Report Hero */}
       <section className="flex flex-col gap-3">
         <p className="text-[0.9375rem] font-medium text-[var(--text-secondary)]">
           {t(greetingKey)}
         </p>
 
-        <Button
-          variant="outline"
-          size="md"
-          fullWidth
-          onClick={() => navigate('/report')}
+        <div
+          style={{ background: 'var(--hero-gradient)' }}
+          className="rounded-[var(--radius-lg)] p-4 text-white shadow-[var(--shadow-card)]"
         >
-          <Flag className="h-4 w-4 text-[var(--primary)]" strokeWidth={1.75} aria-hidden="true" />
-          <span>{t('home.quickReportTitle')}</span>
-        </Button>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[1.25rem] font-extrabold leading-snug text-white">
+                {t('home.quickReportTitle')}
+              </h1>
+              <p className="mt-1 text-[0.875rem] leading-relaxed text-white/90">
+                {t('home.quickReportDesc')}
+              </p>
+            </div>
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white">
+              <Flag className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+          </div>
+
+          <Button
+            variant="ghost"
+            size="md"
+            fullWidth
+            onClick={() => navigate('/report')}
+            className="mt-4 bg-white text-[var(--teal-700)] hover:bg-white/95 hover:text-[var(--teal-800)]"
+          >
+            <Flag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>{t('home.quickReportCta')}</span>
+          </Button>
+        </div>
       </section>
 
       {/* Emergency Status Dropdown (Green / Yellow / Red) */}

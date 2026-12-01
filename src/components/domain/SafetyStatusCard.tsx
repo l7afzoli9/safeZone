@@ -10,25 +10,25 @@ const HOLD_DURATION_MS = 800;
 
 const LEVEL_STYLES: Record<
   SafetyLevel,
-  { dot: string; activePill: string; holdFill: string; border: string }
+  { dot: string; activePill: string; holdFill: string; cardTone: string }
 > = {
   green: {
     dot: 'bg-emerald-500',
-    activePill: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40',
+    activePill: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50',
     holdFill: 'bg-emerald-500/20',
-    border: 'border-[var(--border-subtle)]',
+    cardTone: 'border-emerald-500/60 bg-emerald-500/15',
   },
   yellow: {
     dot: 'bg-amber-400',
-    activePill: 'bg-amber-500/15 text-amber-300 border-amber-500/50',
+    activePill: 'bg-amber-500/20 text-amber-800 dark:text-amber-200 border-amber-500/60',
     holdFill: 'bg-amber-500/25',
-    border: 'border-amber-500/60',
+    cardTone: 'border-amber-500/70 bg-amber-500/15',
   },
   red: {
     dot: 'bg-red-500 motion-safe:animate-pulse',
-    activePill: 'bg-red-500/20 text-red-400 border-red-500/60',
+    activePill: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/60',
     holdFill: 'bg-red-500/25',
-    border: 'border-red-500/70',
+    cardTone: 'border-red-500/70 bg-red-500/15',
   },
 };
 
@@ -83,7 +83,7 @@ export const SafetyStatusCard: React.FC = () => {
   const activeStyle = LEVEL_STYLES[safetyLevel];
 
   return (
-    <Card className={cn('p-3 transition-colors', activeStyle.border)}>
+    <Card className={cn('p-3 transition-colors', activeStyle.cardTone)}>
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -109,7 +109,7 @@ export const SafetyStatusCard: React.FC = () => {
         <div
           role="group"
           aria-label={t('safetyStatus.selectAria')}
-          className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1"
+          className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 p-1"
         >
           {(['green', 'yellow', 'red'] as SafetyLevel[]).map((opt) => {
             const active = opt === safetyLevel;
