@@ -21,4 +21,6 @@ __pycache__/
 *.osm.pbf.md5
 planetiler.jar
 /data/
+.netlify/
+coverage/
 
