@@ -9,7 +9,7 @@ export const Card: React.FC<CardProps> = ({ className, elevated, children, ...pr
   return (
     <div
       className={cn(
-        'rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4',
+        'rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4',
         elevated ? 'shadow-[var(--shadow-elevated)]' : 'shadow-[var(--shadow-card)]',
         className
       )}

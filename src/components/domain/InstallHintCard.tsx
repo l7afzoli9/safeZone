@@ -54,9 +54,9 @@ export const InstallHintCard: React.FC = () => {
   };
 
   return (
-    <Card className="flex items-start justify-between gap-3 border-[var(--primary)]/30 bg-[var(--primary-soft)]/70 p-3.5">
+    <Card className="flex items-start justify-between gap-3 border-[var(--primary)]/40 border-s-2 border-s-[var(--primary)] bg-[var(--primary-soft)] p-3.5">
       <div className="flex min-w-0 flex-1 items-start gap-2.5">
-        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--primary)] text-[var(--primary-ink)]">
+        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--primary)] text-[var(--primary-ink)]">
           <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </span>
         <div className="min-w-0">
@@ -76,7 +76,7 @@ export const InstallHintCard: React.FC = () => {
         type="button"
         onClick={handleDismiss}
         aria-label={t('common.close')}
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] cursor-pointer"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] cursor-pointer"
       >
         <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
       </button>

@@ -2,7 +2,9 @@
   "app": {
     "name": "Amin",
     "pageTitle": "Amin — Community Safety",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "themeSwitchAria": "Switch visual theme",
+    "editionLabel": "Urban Field Guide · Morocco"
   },
   "nav": {
     "home": "Home",
@@ -140,7 +142,15 @@
     "reportsFilterPaths": "My recent paths",
     "emptyPathsTitle": "No recent paths",
     "emptyPathsDesc": "Plan a route on the map to follow reports along your recent paths.",
-    "planRouteCta": "View routes"
+    "planRouteCta": "View routes",
+    "mastheadTitle": "Navigate the city with calm, shared awareness.",
+    "mastheadLead": "Immediate emergency access, nameless neighborhood observations, and route context.",
+    "atlasEyebrow": "Urban Atlas",
+    "atlasZonesCount": "{{count}} sectors",
+    "atlasThresholdNote": "Aggregated from {{min}}+ independent reports",
+    "presetRoutesLabel": "Featured corridors",
+    "consentActive": "Device GPS active",
+    "consentOff": "GPS off"
   },
   "report": {
     "title": "Report an incident",

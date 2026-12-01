@@ -13,7 +13,7 @@ import {
   subscribeUrgentFallback,
 } from './components/ui/Toast';
 import { AppHeader } from './components/domain/AppHeader';
-import { BottomNav } from './components/domain/BottomNav';
+import { BottomNav, DesktopNavRail } from './components/domain/BottomNav';
 import { LoadingListSkeleton } from './components/domain/EmptyState';
 import { HomePage } from './pages/HomePage';
 import { OnboardingPage } from './pages/OnboardingPage';
@@ -152,38 +152,46 @@ const AppShellRoutes: React.FC = () => {
 
       <UrgentToastFallbackBanner />
 
-      <main
-        id="main-content"
-        className={isOnboardingRoute ? 'flex flex-1 flex-col' : 'safe-pb flex-1'}
-      >
-        <Suspense
-          fallback={
-            <div className="px-4 py-6">
-              <LoadingListSkeleton count={3} />
-            </div>
+      <div className="flex min-h-0 flex-1">
+        {!isOnboardingRoute && <DesktopNavRail />}
+
+        <main
+          id="main-content"
+          className={
+            isOnboardingRoute
+              ? 'mx-auto flex w-full max-w-[680px] flex-1 flex-col md:px-4'
+              : 'safe-pb min-w-0 flex-1 md:px-3 lg:px-4'
           }
         >
-          <m.div
-            key={location.pathname}
-            initial={hasMountedRef.current ? { opacity: 0.94 } : false}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="flex flex-1 flex-col"
+          <Suspense
+            fallback={
+              <div className="px-4 py-6">
+                <LoadingListSkeleton count={3} />
+              </div>
+            }
           >
-            <Routes>
-              <Route path="/onboarding" element={<OnboardingPage />} />
-              <Route path="/" element={<HomePage />} />
-              <Route path="/report" element={<ReportIncidentPage />} />
-              <Route path="/safety" element={<SafetyModePage />} />
-              <Route path="/routes" element={<HeatMapScreen />} />
-              <Route path="/zones" element={<Navigate to="/routes" replace />} />
-              <Route path="/map" element={<Navigate to="/routes" replace />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </m.div>
-        </Suspense>
-      </main>
+            <m.div
+              key={location.pathname}
+              initial={hasMountedRef.current ? { opacity: 0.96 } : false}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              className="flex flex-1 flex-col"
+            >
+              <Routes>
+                <Route path="/onboarding" element={<OnboardingPage />} />
+                <Route path="/" element={<HomePage />} />
+                <Route path="/report" element={<ReportIncidentPage />} />
+                <Route path="/safety" element={<SafetyModePage />} />
+                <Route path="/routes" element={<HeatMapScreen />} />
+                <Route path="/zones" element={<Navigate to="/routes" replace />} />
+                <Route path="/map" element={<Navigate to="/routes" replace />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </m.div>
+          </Suspense>
+        </main>
+      </div>
 
       {!isOnboardingRoute && <BottomNav />}
     </div>

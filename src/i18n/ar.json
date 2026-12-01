@@ -2,7 +2,9 @@
   "app": {
     "name": "أمين",
     "pageTitle": "أمين — السلامة المجتمعية",
-    "skipToContent": "الانتقال إلى المحتوى الرئيسي"
+    "skipToContent": "الانتقال إلى المحتوى الرئيسي",
+    "themeSwitchAria": "تبديل المظهر",
+    "editionLabel": "الدليل الحضري · المغرب"
   },
   "nav": {
     "home": "الرئيسية",
@@ -140,7 +142,15 @@
     "reportsFilterPaths": "مساراتي الأخيرة",
     "emptyPathsTitle": "لا توجد مسارات أخيرة",
     "emptyPathsDesc": "خطط لمسار على الخريطة لمتابعة البلاغات المرتبطة بمساراتك الأخيرة.",
-    "planRouteCta": "عرض المسارات"
+    "planRouteCta": "عرض المسارات",
+    "mastheadTitle": "التنقل في المدينة بهدوء ووعي مشترك.",
+    "mastheadLead": "وصول فوري للطوارئ، ملاحظات محلية دون اسمك ومعطيات المسارات.",
+    "atlasEyebrow": "الأطلس الحضري",
+    "atlasZonesCount": "{{count}} قطاعاً",
+    "atlasThresholdNote": "تُعرض الإحصائيات عند بلوغ {{min}} بلاغات مستقلة",
+    "presetRoutesLabel": "مسارات متابعة",
+    "consentActive": "تحديد الموقع مفعل",
+    "consentOff": "الموقع معطل"
   },
   "report": {
     "title": "الإبلاغ عن حادث",

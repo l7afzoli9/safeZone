@@ -2,7 +2,9 @@
   "app": {
     "name": "Amin",
     "pageTitle": "Amin — Sécurité communautaire",
-    "skipToContent": "Aller au contenu principal"
+    "skipToContent": "Aller au contenu principal",
+    "themeSwitchAria": "Changer le thème visuel",
+    "editionLabel": "Carnet urbain · Maroc"
   },
   "nav": {
     "home": "Accueil",
@@ -140,7 +142,15 @@
     "reportsFilterPaths": "Mes derniers trajets",
     "emptyPathsTitle": "Aucun trajet récent",
     "emptyPathsDesc": "Planifiez un itinéraire sur la carte pour suivre les signalements sur vos derniers trajets.",
-    "planRouteCta": "Voir les itinéraires"
+    "planRouteCta": "Voir les itinéraires",
+    "mastheadTitle": "Parcourir la ville avec calme et repères partagés.",
+    "mastheadLead": "Accès immédiat aux secours, observations locales sans votre nom et repères d’itinéraires.",
+    "atlasEyebrow": "Atlas urbain",
+    "atlasZonesCount": "{{count}} quartiers",
+    "atlasThresholdNote": "Agrégé à partir de {{min}} signalements indépendants",
+    "presetRoutesLabel": "Corridors suivis",
+    "consentActive": "GPS local actif",
+    "consentOff": "GPS désactivé"
   },
   "report": {
     "title": "Signaler un incident",

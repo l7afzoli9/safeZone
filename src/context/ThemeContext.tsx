@@ -33,7 +33,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     document.documentElement.style.colorScheme = resolvedTheme;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#0D151A' : '#0E5A63');
+      metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#0F1316' : '#F4F1EA');
     }
   }, [resolvedTheme]);
 

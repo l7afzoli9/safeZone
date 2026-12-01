@@ -35,22 +35,24 @@ export const EmergencyCallButton: React.FC<EmergencyCallButtonProps> = ({
     <a
       href={`tel:${rawNumber}`}
       className={cn(
-        'group flex min-h-[52px] items-center justify-between gap-2.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-[var(--text-primary)] transition-all hover:brightness-95 active:scale-[0.985]',
-        compact && 'min-h-[44px] px-3 py-2',
+        'group flex min-h-[54px] items-center justify-between gap-2.5 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] active:translate-y-px',
+        compact && 'min-h-[46px] px-3 py-2',
         className
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)]">
-          <PhoneCall className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <span className="truncate text-[0.9375rem] font-semibold leading-tight">
+        <PhoneCall
+          className="h-4 w-4 shrink-0 text-[var(--alert)]"
+          strokeWidth={1.9}
+          aria-hidden="true"
+        />
+        <span className="truncate text-[0.9375rem] font-bold leading-tight">
           {label}
         </span>
       </div>
       <span
         dir="ltr"
-        className="tabular-nums shrink-0 rounded-full bg-[var(--alert)] px-2.5 py-0.5 text-[0.9375rem] font-bold text-[var(--alert-ink)]"
+        className="tabular-nums shrink-0 rounded-[var(--radius-xs)] bg-[var(--alert)] px-2.5 py-1 text-[0.9375rem] font-extrabold text-[var(--alert-ink)]"
       >
         {displayNumber}
       </span>
@@ -107,16 +109,23 @@ export const EmergencyCard: React.FC<{
   }, [session?.location_consent]);
 
   return (
-    <Card className={cn('border-[var(--border-subtle)] bg-[var(--bg-surface)]', className)}>
+    <Card
+      className={cn(
+        'border-[var(--border-subtle)] border-s-2 border-s-[var(--alert)] bg-[var(--bg-surface)]',
+        className
+      )}
+    >
       <div className="flex items-start gap-2.5">
-        <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
-          <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-        </span>
+        <ShieldAlert
+          className="mt-0.5 h-5 w-5 shrink-0 text-[var(--alert)]"
+          strokeWidth={1.85}
+          aria-hidden="true"
+        />
         <div className="min-w-0 flex-1">
           <h2 className="text-[1.0625rem] font-bold text-[var(--text-primary)]">
             {t('emergency.cardTitle')}
           </h2>
-          <p className="mt-0.5 text-[0.875rem] text-[var(--text-secondary)]">
+          <p className="mt-0.5 text-[0.875rem] leading-snug text-[var(--text-secondary)]">
             {t('emergency.cardSubtitle')}
           </p>
         </div>
@@ -130,10 +139,10 @@ export const EmergencyCard: React.FC<{
       {nearestPolice && (
         <div
           data-testid="nearest-police-distance"
-          className="mt-3 flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[0.8125rem] font-semibold text-[var(--text-primary)]"
+          className="mt-3 flex items-start gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 tabular-nums text-[0.8125rem] font-semibold leading-snug text-[var(--text-primary)]"
         >
-          <MapPin className="h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden="true" />
-          <span className="truncate">
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primary)]" strokeWidth={1.75} aria-hidden="true" />
+          <span>
             {t('emergency.nearestDistance', {
               distance: formatStationDistance(nearestPolice.distanceMeters, language, t),
               name: getStationDisplayName(nearestPolice.station, language),
@@ -145,11 +154,12 @@ export const EmergencyCard: React.FC<{
       {onFindNearestStation && (
         <Button
           type="button"
-          variant="secondary"
+          variant="outline"
+          size="md"
           className="mt-3 w-full"
           onClick={onFindNearestStation}
         >
-          <LocateFixed className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+          <LocateFixed className="h-4 w-4 text-[var(--primary)]" strokeWidth={1.75} aria-hidden="true" />
           <span>{t('stations.findNearestShortcut')}</span>
         </Button>
       )}
@@ -178,7 +188,7 @@ export const EmergencyBanner: React.FC<{ className?: string }> = ({ className })
         <a
           href="tel:19"
           aria-label={t('emergency.policeAria')}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--alert)] px-3 py-1.5 text-[0.875rem] font-bold text-[var(--alert-ink)]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-xs)] bg-[var(--alert)] px-3 py-1.5 text-[0.875rem] font-bold text-[var(--alert-ink)]"
         >
           <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="tabular-nums">{formatNumber(19, { useGrouping: false })}</span>
@@ -186,7 +196,7 @@ export const EmergencyBanner: React.FC<{ className?: string }> = ({ className })
         <a
           href="tel:177"
           aria-label={t('emergency.gendarmerieAria')}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--alert)] px-3 py-1.5 text-[0.875rem] font-bold text-[var(--alert-ink)]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-xs)] bg-[var(--alert)] px-3 py-1.5 text-[0.875rem] font-bold text-[var(--alert-ink)]"
         >
           <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="tabular-nums">{formatNumber(177, { useGrouping: false })}</span>

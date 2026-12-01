@@ -51,11 +51,11 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} {...snapProps}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px]" />
+        <Drawer.Overlay className="fixed inset-0 z-40 bg-black/50" />
         <Drawer.Content
           dir={dir}
           className={cn(
-            'fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-[430px] flex-col rounded-t-[var(--radius-sheet)] border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-elevated)] outline-none',
+            'fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-[540px] flex-col rounded-t-[var(--radius-sheet)] border-t border-x border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-elevated)] outline-none',
             snapSizingClass,
             className
           )}

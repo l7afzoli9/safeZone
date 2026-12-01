@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@source not "../../docs";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
@@ -8,7 +9,7 @@
   --color-canvas: var(--bg-canvas);
   --color-alert: var(--alert);
   --radius-card: var(--radius-lg);
-  --radius-control: var(--radius-md);
+  --radius-control: var(--radius-sm);
 }
 
 @layer base {
@@ -63,10 +64,22 @@
   }
 }
 
+.font-editorial {
+  font-family: var(--font-display-ltr);
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 25, "WONK" 0;
+}
+
+html[dir='rtl'] .font-editorial {
+  font-family: var(--font-rtl);
+  letter-spacing: 0 !important;
+  font-weight: 700;
+}
+
 .app-shell {
   min-height: 100dvh;
   width: 100%;
-  max-width: 430px;
+  max-width: 1160px;
   margin-inline: auto;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
@@ -75,10 +88,9 @@
   flex-direction: column;
 }
 
-@media (min-width: 480px) {
+@media (min-width: 768px) {
   .app-shell {
     border-inline: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-elevated);
   }
 }
 
@@ -87,7 +99,13 @@
 }
 
 .safe-pb {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.25rem);
+}
+
+@media (min-width: 768px) {
+  .safe-pb {
+    padding-bottom: 2.5rem;
+  }
 }
 
 .safe-pt {
@@ -123,9 +141,8 @@
 
 .leaflet-control-attribution {
   font-size: 11px !important;
-  background: var(--bg-glass) !important;
+  background: var(--bg-surface) !important;
   color: var(--text-secondary) !important;
-  backdrop-filter: blur(8px);
 }
 
 .leaflet-control-attribution a {
@@ -136,8 +153,8 @@
   background-color: var(--bg-elevated) !important;
   color: var(--text-primary) !important;
   border: 1px solid var(--border-subtle) !important;
-  border-radius: var(--radius-sm) !important;
-  box-shadow: var(--shadow-card) !important;
+  border-radius: var(--radius-xs) !important;
+  box-shadow: var(--shadow-elevated) !important;
   font-size: 0.8125rem !important;
   padding: 0.25rem 0.5rem !important;
 }

@@ -24,7 +24,7 @@ export const AppToaster: React.FC = () => {
           background: 'var(--bg-elevated)',
           color: 'var(--text-primary)',
           border: '1px solid var(--border-subtle)',
-          borderRadius: '14px',
+          borderRadius: '8px',
           fontSize: '0.9375rem',
         },
       }}

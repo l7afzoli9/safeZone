@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0E5A63" />
+    <meta name="theme-color" content="#F4F1EA" />
     <meta name="color-scheme" content="light dark" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -23,7 +23,7 @@
           document.documentElement.setAttribute('data-theme', resolvedTheme);
           document.documentElement.style.colorScheme = resolvedTheme;
           var metaTheme = document.querySelector('meta[name="theme-color"]');
-          if (metaTheme) metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#0D151A' : '#0E5A63');
+          if (metaTheme) metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#0F1316' : '#F4F1EA');
 
           var urlLang = new URLSearchParams(window.location.search).get('lang');
           var cookieMatch = document.cookie.match(/(?:^|;\s*)(?:amin_language|lang)=([^;]+)/);

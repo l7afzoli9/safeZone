@@ -10,25 +10,37 @@ const HOLD_DURATION_MS = 800;
 
 const LEVEL_STYLES: Record<
   SafetyLevel,
-  { dot: string; activePill: string; holdFill: string; border: string }
+  {
+    dot: string;
+    activePill: string;
+    holdFill: string;
+    cardAccent: string;
+    statusLink: string;
+  }
 > = {
   green: {
-    dot: 'bg-emerald-500',
-    activePill: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40',
-    holdFill: 'bg-emerald-500/20',
-    border: 'border-[var(--border-subtle)]',
+    dot: 'bg-[var(--status-clear)]',
+    activePill:
+      'bg-[var(--status-clear-soft)] text-[var(--status-clear-ink)] border-[var(--status-clear-border)]',
+    holdFill: 'bg-[var(--status-clear-soft)]',
+    cardAccent: 'border-[var(--border-subtle)] border-s-2 border-s-[var(--status-clear)]',
+    statusLink: 'text-[var(--status-clear-ink)]',
   },
   yellow: {
-    dot: 'bg-amber-400',
-    activePill: 'bg-amber-500/15 text-amber-300 border-amber-500/50',
-    holdFill: 'bg-amber-500/25',
-    border: 'border-amber-500/60',
+    dot: 'bg-[var(--status-vigilant)]',
+    activePill:
+      'bg-[var(--status-vigilant-soft)] text-[var(--status-vigilant-ink)] border-[var(--status-vigilant-border)]',
+    holdFill: 'bg-[var(--status-vigilant-soft)]',
+    cardAccent: 'border-[var(--status-vigilant-border)] border-s-2 border-s-[var(--status-vigilant)]',
+    statusLink: 'text-[var(--status-vigilant-ink)]',
   },
   red: {
-    dot: 'bg-red-500 motion-safe:animate-pulse',
-    activePill: 'bg-red-500/20 text-red-400 border-red-500/60',
-    holdFill: 'bg-red-500/25',
-    border: 'border-red-500/70',
+    dot: 'bg-[var(--alert)] motion-safe:animate-pulse',
+    activePill:
+      'bg-[var(--alert)] text-[var(--alert-ink)] border-[var(--alert)]',
+    holdFill: 'bg-[var(--alert-soft)]',
+    cardAccent: 'border-[var(--alert-border)] border-s-2 border-s-[var(--alert)]',
+    statusLink: 'text-[var(--alert-soft-ink)]',
   },
 };
 
@@ -83,23 +95,30 @@ export const SafetyStatusCard: React.FC = () => {
   const activeStyle = LEVEL_STYLES[safetyLevel];
 
   return (
-    <Card className={cn('p-3 transition-colors', activeStyle.border)}>
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
+    <Card className={cn('p-4 transition-colors', activeStyle.cardAccent)}>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', activeStyle.dot)} aria-hidden="true" />
-            <span className="text-[0.875rem] font-bold text-[var(--text-primary)]">
+            <span
+              className={cn('h-2.5 w-2.5 shrink-0 rounded-full', activeStyle.dot)}
+              aria-hidden="true"
+            />
+            <span className="text-[0.9375rem] font-bold text-[var(--text-primary)]">
               {t('safetyStatus.cardTitle')}
             </span>
           </div>
+
           {safetyLevel === 'green' ? (
-            <span className="text-[0.75rem] text-[var(--text-secondary)]">
+            <span className="text-[0.8125rem] font-semibold text-[var(--status-clear-ink)]">
               {t('safetyStatus.levels.green')}
             </span>
           ) : (
             <Link
               to={`/safety?level=${safetyLevel}`}
-              className="text-[0.75rem] font-bold text-[var(--primary)] underline"
+              className={cn(
+                'inline-flex min-h-[32px] items-center text-[0.8125rem] font-bold underline underline-offset-4',
+                activeStyle.statusLink
+              )}
             >
               {t(`safetyStatus.levels.${safetyLevel}`)}
             </Link>
@@ -109,7 +128,7 @@ export const SafetyStatusCard: React.FC = () => {
         <div
           role="group"
           aria-label={t('safetyStatus.selectAria')}
-          className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1"
+          className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1"
         >
           {(['green', 'yellow', 'red'] as SafetyLevel[]).map((opt) => {
             const active = opt === safetyLevel;
@@ -140,26 +159,32 @@ export const SafetyStatusCard: React.FC = () => {
                 }}
                 onBlur={cancelHold}
                 className={cn(
-                  'relative overflow-hidden inline-flex min-h-[36px] select-none items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border px-2 text-[0.75rem] font-bold transition-colors cursor-pointer touch-manipulation',
+                  'relative overflow-hidden inline-flex min-h-[44px] select-none items-center justify-center gap-1.5 rounded-[var(--radius-xs)] border px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer touch-manipulation',
                   active
                     ? optStyle.activePill
-                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
                 )}
               >
                 {holding && (
                   <span
                     aria-hidden="true"
-                    className={cn('absolute inset-0 animate-pulse', optStyle.holdFill)}
+                    className={cn('absolute inset-0 animate-pulse opacity-80', optStyle.holdFill)}
                   />
                 )}
-                <span className={cn('relative h-2 w-2 shrink-0 rounded-full', optStyle.dot)} aria-hidden="true" />
+                <span
+                  className={cn(
+                    'relative h-2 w-2 shrink-0 rounded-full',
+                    active && opt === 'red' ? 'bg-white' : optStyle.dot
+                  )}
+                  aria-hidden="true"
+                />
                 <span className="relative">{t(`safetyStatus.options.${opt}`)}</span>
               </button>
             );
           })}
         </div>
 
-        <p className="text-center text-[0.6875rem] text-[var(--text-muted)]">
+        <p className="text-[0.75rem] leading-snug text-[var(--text-muted)]">
           {t('safetyStatus.holdToActivateHint')}
         </p>
       </div>
