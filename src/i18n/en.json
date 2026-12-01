@@ -430,6 +430,34 @@
     "editContactAria": "Edit {{name}}",
     "savedContactsCount": "{{count}} emergency contact(s) saved",
     "manageContactsLink": "Manage contacts",
-    "holdToActivateHint": "Hold Yellow or Red (0.8s) to prevent accidental taps"
+    "holdToActivateHint": "Hold Yellow or Red (0.8s) to prevent accidental taps",
+    "contactNameRequired": "Please enter a name.",
+    "invalidPhoneError": "Invalid phone number (e.g. +2126… or 06…).",
+    "locationUnavailableShort": "Location unavailable",
+    "gpsConsentRequired": "Location is turned off. Allow location to attach coordinates or use manual actions below.",
+    "gpsErrors": {
+      "denied": "Location permission denied. Check your browser settings.",
+      "timeout": "GPS request timed out.",
+      "unavailable": "GPS unavailable on this device."
+    },
+    "gpsInaccurateWarning": "Low GPS accuracy (~{{meters}} m). Verify your position before sending.",
+    "callPoliceDesktopNote": "On mobile, opens the phone dialer for 19. On desktop or if blocked, dial 19 directly.",
+    "whatsappDraftNote": "Opens a WhatsApp draft only (not sent automatically): tap a contact and press Send inside WhatsApp.",
+    "noContactsAlert": "No emergency contacts configured. Add a contact below.",
+    "openWhatsAppForContact": "Open WhatsApp · {{name}}",
+    "whatsappOpenedConfirmHint": "Opened in WhatsApp — confirm you pressed Send",
+    "whatsappUnavailableNote": "WhatsApp unavailable or blocked?",
+    "copyMessageBtn": "Copy message",
+    "copiedBtn": "Copied",
+    "cameraNoAutoSendNote": "Photos stay in memory only and are never sent automatically. Tap Send photos to share them.",
+    "sharePhotosCountBtn": "Send photos ({{count}})",
+    "cameraDenied": "Camera permission denied in browser.",
+    "cameraUnsupported": "Camera is not supported in this browser.",
+    "cameraPartialWarning": "Camera unavailable: {{cameras}}.",
+    "cameraSide": {
+      "front": "front",
+      "back": "back"
+    },
+    "shareUnavailable": "File sharing is not supported in this browser."
   }
 }

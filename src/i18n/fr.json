@@ -430,6 +430,34 @@
     "editContactAria": "Modifier {{name}}",
     "savedContactsCount": "{{count}} contact(s) d’urgence enregistré(s)",
     "manageContactsLink": "Gérer les contacts",
-    "holdToActivateHint": "Maintenez Jaune ou Rouge (0,8 s) pour éviter les clics accidentels"
+    "holdToActivateHint": "Maintenez Jaune ou Rouge (0,8 s) pour éviter les clics accidentels",
+    "contactNameRequired": "Veuillez saisir un nom.",
+    "invalidPhoneError": "Numéro invalide (ex. +2126… ou 06…).",
+    "locationUnavailableShort": "Position non disponible",
+    "gpsConsentRequired": "Localisation désactivée. Autorisez-la pour joindre vos coordonnées ou utilisez les actions manuelles ci-dessous.",
+    "gpsErrors": {
+      "denied": "Permission de localisation refusée. Vérifiez les réglages du navigateur.",
+      "timeout": "Délai dépassé lors de la récupération GPS.",
+      "unavailable": "GPS indisponible sur cet appareil."
+    },
+    "gpsInaccurateWarning": "Précision GPS faible (~{{meters}} m). Vérifiez votre position avant d’envoyer.",
+    "callPoliceDesktopNote": "Sur mobile, ouvre le composeur pour le 19. Sur ordinateur ou si bloqué, composez le 19 directement.",
+    "whatsappDraftNote": "Prépare un brouillon WhatsApp (aucun envoi automatique) : touchez un contact puis appuyez sur Envoyer dans WhatsApp.",
+    "noContactsAlert": "Aucun contact d’urgence enregistré. Ajoutez un contact ci-dessous.",
+    "openWhatsAppForContact": "Ouvrir WhatsApp · {{name}}",
+    "whatsappOpenedConfirmHint": "Ouvert dans WhatsApp — confirmez l’envoi",
+    "whatsappUnavailableNote": "WhatsApp absent ou bloqué ?",
+    "copyMessageBtn": "Copier le message",
+    "copiedBtn": "Copié",
+    "cameraNoAutoSendNote": "Captures conservées en mémoire uniquement et jamais envoyées automatiquement. Touchez Envoyer les photos pour partager.",
+    "sharePhotosCountBtn": "Envoyer les photos ({{count}})",
+    "cameraDenied": "Permission caméra refusée dans le navigateur.",
+    "cameraUnsupported": "Caméra non prise en charge dans ce navigateur.",
+    "cameraPartialWarning": "Caméra indisponible : {{cameras}}.",
+    "cameraSide": {
+      "front": "avant",
+      "back": "arrière"
+    },
+    "shareUnavailable": "Le partage de fichiers n’est pas disponible dans ce navigateur."
   }
 }

@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 import { api } from '../services/api';
 import { storage } from '../services/storage';
-import type { UserSession, Zone } from '../types';
+import type { SafetyContact, SafetyLevel, UserSession, Zone } from '../types';
 
 interface AppContextValue {
   session: UserSession | null;
@@ -16,6 +16,10 @@ interface AppContextValue {
   minDisplayThreshold: number;
   loading: boolean;
   error: boolean;
+  safetyLevel: SafetyLevel;
+  setSafetyLevel: (level: SafetyLevel) => void;
+  safetyContacts: SafetyContact[];
+  setSafetyContacts: (contacts: SafetyContact[]) => void;
   refreshAll: () => Promise<void>;
   updateSession: (patch: Partial<UserSession>) => Promise<UserSession>;
   deleteAllData: () => Promise<void>;
@@ -45,6 +49,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [minDisplayThreshold, setMinDisplayThreshold] = useState<number>(5);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
+  const [safetyLevel, setSafetyLevel] = useState<SafetyLevel>('green');
+  const [safetyContacts, setSafetyContactsState] = useState<SafetyContact[]>(() =>
+    storage.getSafetyContacts()
+  );
+
+  const setSafetyContacts = useCallback((contacts: SafetyContact[]) => {
+    storage.setSafetyContacts(contacts);
+    setSafetyContactsState(contacts);
+  }, []);
 
   const refreshAll = useCallback(async () => {
     setLoading(true);
@@ -81,6 +94,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const zonesData = await api.getZones();
     setSession(cleanSession);
     setZones(zonesData.zones);
+    setSafetyContactsState([]);
+    setSafetyLevel('green');
   }, []);
 
   const value = useMemo<AppContextValue>(
@@ -90,6 +105,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       minDisplayThreshold,
       loading,
       error,
+      safetyLevel,
+      setSafetyLevel,
+      safetyContacts,
+      setSafetyContacts,
       refreshAll,
       updateSession,
       deleteAllData,
@@ -100,6 +119,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       minDisplayThreshold,
       loading,
       error,
+      safetyLevel,
+      safetyContacts,
+      setSafetyContacts,
       refreshAll,
       updateSession,
       deleteAllData,

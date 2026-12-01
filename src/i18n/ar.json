@@ -430,6 +430,34 @@
     "editContactAria": "تعديل {{name}}",
     "savedContactsCount": "{{count}} جهة اتصال طوارئ محفوظة",
     "manageContactsLink": "إدارة جهات الاتصال",
-    "holdToActivateHint": "اضغط مطولاً على الأصفر أو الأحمر (0.8 ثانية) لتجنب الضغط بالخطأ"
+    "holdToActivateHint": "اضغط مطولاً على الأصفر أو الأحمر (0.8 ثانية) لتجنب الضغط بالخطأ",
+    "contactNameRequired": "يرجى إدخال الاسم.",
+    "invalidPhoneError": "رقم غير صالح (مثال: ‎+2126… أو 06…).",
+    "locationUnavailableShort": "الموقع غير متاح",
+    "gpsConsentRequired": "تحديد الموقع معطّل. اسمح به لإرفاق إحداثياتك أو استخدم الإجراءات اليدوية أدناه.",
+    "gpsErrors": {
+      "denied": "تم رفض إذن الموقع. تحقق من إعدادات المتصفح.",
+      "timeout": "انتهت مهلة تحديد الموقع عبر GPS.",
+      "unavailable": "خدمة GPS غير متاحة على هذا الجهاز."
+    },
+    "gpsInaccurateWarning": "دقة GPS منخفضة (~{{meters}} م). تحقق من موقعك قبل الإرسال.",
+    "callPoliceDesktopNote": "على الهاتف يفتح تطبيق الاتصال على الرقم 19. على الحاسوب أو عند التعذر اتصل بالرقم 19 مباشرة.",
+    "whatsappDraftNote": "يفتح مسودة واتساب فقط (لا يتم الإرسال تلقائياً): اضغط على جهة اتصال ثم اضغط إرسال داخل واتساب.",
+    "noContactsAlert": "لا توجد جهات اتصال طوارئ محفوظة. أضف جهة اتصال أدناه.",
+    "openWhatsAppForContact": "فتح واتساب · {{name}}",
+    "whatsappOpenedConfirmHint": "تم فتح واتساب — تأكد من الضغط على إرسال",
+    "whatsappUnavailableNote": "واتساب غير متاح أو محجوب؟",
+    "copyMessageBtn": "نسخ الرسالة",
+    "copiedBtn": "تم النسخ",
+    "cameraNoAutoSendNote": "تُحفظ الصور في الذاكرة مؤقتاً فقط ولا تُرسل تلقائياً أبداً. اضغط إرسال الصور للمشاركة.",
+    "sharePhotosCountBtn": "إرسال الصور ({{count}})",
+    "cameraDenied": "تم رفض إذن الكاميرا في المتصفح.",
+    "cameraUnsupported": "الكاميرا غير مدعومة في هذا المتصفح.",
+    "cameraPartialWarning": "الكاميرا غير متاحة: {{cameras}}.",
+    "cameraSide": {
+      "front": "الأمامية",
+      "back": "الخلفية"
+    },
+    "shareUnavailable": "مشاركة الملفات غير مدعومة في هذا المتصفح."
   }
 }
