@@ -277,12 +277,6 @@
     "appVersion": "Amin PWA v1.2 · Community reports & map",
     "contactsSection": "Emergency contacts (WhatsApp)"
   },
-  "mockReports": {
-    "rep_901": "Phone theft reported near a transit stop in the early evening.",
-    "rep_902": "Verbal harassment reported on a poorly lit side street.",
-    "rep_903": "Unusual gathering observed near a crosswalk late at night.",
-    "rep_904": "Attempted snatch theft reported outside a station exit."
-  },
   "heatmap": {
     "title": "Incident map",
     "busyStreetsNote": "Busy streets receive more reports simply because more people pass through them.",

@@ -277,12 +277,6 @@
     "appVersion": "Amin PWA v1.2 · Signalements communautaires et carte",
     "contactsSection": "Contacts d’urgence (WhatsApp)"
   },
-  "mockReports": {
-    "rep_901": "Vol de téléphone signalé près d'un arrêt de transport en début de soirée.",
-    "rep_902": "Harcèlement verbal signalé dans une rue secondaire peu éclairée.",
-    "rep_903": "Regroupement inhabituel observé près d'un passage piéton tard le soir.",
-    "rep_904": "Tentative de vol à l'arraché signalée à la sortie d'une station."
-  },
   "heatmap": {
     "title": "Carte des signalements",
     "busyStreetsNote": "Les rues fréquentées reçoivent davantage de signalements car plus de personnes y passent.",

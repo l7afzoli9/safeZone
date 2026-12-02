@@ -49,7 +49,6 @@ export interface IncidentReport {
   exact_location_label?: string | null;
   incident_type: IncidentType;
   time_bucket: TimeBucket;
-  note_key?: string | null;
   is_anonymous: boolean;
   created_at: string;
   expires_at: string;

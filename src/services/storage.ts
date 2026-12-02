@@ -208,11 +208,22 @@ export const storage = {
   },
 
   getUserReports(): IncidentReport[] {
-    return readJson<IncidentReport[]>(KEYS.USER_REPORTS, []);
+    const raw = readJson<Array<IncidentReport & { note?: unknown; note_key?: unknown }>>(
+      KEYS.USER_REPORTS,
+      []
+    );
+    return raw.map(({ note: _note, note_key: _noteKey, ...clean }) => clean);
   },
 
   setUserReports(reports: IncidentReport[]): void {
-    writeJson(KEYS.USER_REPORTS, reports);
+    const sanitized = reports.map((r) => {
+      const { note: _note, note_key: _noteKey, ...clean } = r as IncidentReport & {
+        note?: unknown;
+        note_key?: unknown;
+      };
+      return clean;
+    });
+    writeJson(KEYS.USER_REPORTS, sanitized);
   },
 
   getReportVotes(): Record<string, VoteChoice> {

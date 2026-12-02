@@ -27,7 +27,6 @@ export const ReportCard: React.FC<ReportCardProps> = ({
 }) => {
   const { t, formatRelativeTime } = useI18n();
   const Icon = typeIcons[report.incident_type] ?? AlertCircle;
-  const localizedSummary = report.note_key ? t(report.note_key) : null;
 
   return (
     <Card
@@ -58,12 +57,6 @@ export const ReportCard: React.FC<ReportCardProps> = ({
       </div>
 
       {zone && <ZoneBadge zone={zone} />}
-
-      {localizedSummary && (
-        <p className="border-t border-[var(--border-subtle)] pt-2.5 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">
-          {localizedSummary}
-        </p>
-      )}
     </Card>
   );
 };
