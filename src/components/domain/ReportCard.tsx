@@ -30,8 +30,13 @@ export const ReportCard: React.FC<ReportCardProps> = ({
   const localizedSummary = report.note_key ? t(report.note_key) : null;
 
   return (
-    <Card className={cn('flex flex-col gap-2.5', className)}>
-      <div className="flex items-start justify-between gap-2">
+    <Card
+      className={cn(
+        'flex flex-col gap-2.5 transition-colors hover:border-[var(--border-strong)]/45',
+        className
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--warning-soft)] text-[var(--warning-ink)]">
             <Icon className="h-4 w-4" aria-hidden="true" />
@@ -55,7 +60,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({
       {zone && <ZoneBadge zone={zone} />}
 
       {localizedSummary && (
-        <p className="text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">
+        <p className="border-t border-[var(--border-subtle)] pt-2.5 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">
           {localizedSummary}
         </p>
       )}

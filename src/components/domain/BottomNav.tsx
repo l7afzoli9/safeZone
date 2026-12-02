@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Compass,
   Flag,
@@ -19,7 +19,10 @@ const BottomSheet = lazy(() =>
 export const BottomNav: React.FC = () => {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const isSecondaryRoute =
+    location.pathname === '/settings' || location.pathname === '/onboarding';
 
   const primaryTabs = [
     { to: '/', label: t('nav.home'), icon: Home, end: true },
@@ -86,18 +89,19 @@ export const BottomNav: React.FC = () => {
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
+            aria-current={isSecondaryRoute ? 'page' : undefined}
             className={cn(
               'flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)] cursor-pointer',
-              drawerOpen && 'text-[var(--primary)]'
+              (drawerOpen || isSecondaryRoute) && 'text-[var(--primary)]'
             )}
           >
             <span
               className={cn(
                 'inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200',
-                drawerOpen && 'bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]'
+                (drawerOpen || isSecondaryRoute) && 'bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]'
               )}
             >
-              <Menu className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <Menu className="h-5 w-5 shrink-0" strokeWidth={drawerOpen || isSecondaryRoute ? 2.25 : 1.75} aria-hidden="true" />
             </span>
             <span className="max-w-full truncate leading-tight">{t('nav.more')}</span>
           </button>

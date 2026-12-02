@@ -329,7 +329,7 @@ export const HeatMapScreen: React.FC = () => {
                 setSelectedArea(null);
                 setSheetOpen(false);
               }}
-              className="h-[34px] shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-bold text-[var(--primary)] cursor-pointer"
+              className="inline-flex h-[38px] shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-0 text-[0.8125rem] leading-none font-bold text-[var(--primary)] cursor-pointer"
             >
               {PREVIEW_CITIES.map((city) => (
                 <option key={city.id} value={city.id}>
@@ -497,7 +497,7 @@ export const HeatMapScreen: React.FC = () => {
               </div>
 
               {presets.length > 0 && (
-                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {presets.map((preset) => {
                     const orig = zones.find((z) => z.id === preset.origin_zone_id);
                     const dest = zones.find((z) => z.id === preset.destination_zone_id);
@@ -511,7 +511,7 @@ export const HeatMapScreen: React.FC = () => {
                           setDestinationId(dest.id);
                           applyRouteSelection(orig.id, dest.id, preset);
                         }}
-                        className="inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-3 py-1 text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:bg-[var(--primary-soft)] cursor-pointer"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-3 py-1.5 text-[0.8125rem] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--primary)]/40 hover:bg-[var(--primary-soft)] cursor-pointer"
                       >
                         <Navigation className="h-3 w-3 text-[var(--primary)]" aria-hidden="true" />
                         <span>

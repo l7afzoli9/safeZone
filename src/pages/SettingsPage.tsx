@@ -93,7 +93,7 @@ export const SettingsPage: React.FC = () => {
           <Globe className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
           <span>{t('settings.languageSection')}</span>
         </h2>
-        <Card className="grid grid-cols-1 gap-2 p-2.5">
+        <Card className="grid grid-cols-3 gap-2 p-2">
           {LANGUAGES.map((code) => {
             const active = language === code;
             return (
@@ -103,14 +103,14 @@ export const SettingsPage: React.FC = () => {
                 onClick={() => handleLanguageChange(code)}
                 aria-pressed={active}
                 className={cn(
-                  'flex min-h-[46px] items-center justify-between rounded-[var(--radius-md)] px-3.5 py-2 text-start font-semibold transition-colors cursor-pointer',
+                  'flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-2 py-2 text-[0.875rem] font-semibold transition-colors cursor-pointer',
                   active
-                    ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
-                    : 'bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                    ? 'bg-[var(--primary)] text-[var(--primary-ink)] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
                 )}
               >
-                <span>{t(`languages.${code}`)}</span>
-                <span className="text-[0.8125rem] opacity-85">
+                <span className="truncate">{t(`languages.${code}`)}</span>
+                <span className="text-[0.75rem] opacity-80">
                   {t(`languages.short.${code}`)}
                 </span>
               </button>

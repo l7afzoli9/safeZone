@@ -589,7 +589,7 @@ export const SafetyModePage: React.FC = () => {
               <div className="flex flex-col gap-1.5">
                 <a
                   href="tel:19"
-                  className="inline-flex min-h-[42px] w-fit items-center gap-2 rounded-full bg-red-600 px-4 text-[0.875rem] font-bold text-white"
+                  className="inline-flex min-h-[46px] w-fit items-center gap-2 rounded-full bg-red-600 px-4.5 text-[0.875rem] font-bold text-white shadow-xs transition-colors hover:bg-red-700"
                 >
                   <PhoneCall className="h-4 w-4" aria-hidden="true" />
                   <span>{t('safetyStatus.callPoliceBtn')}</span>
@@ -643,7 +643,7 @@ export const SafetyModePage: React.FC = () => {
                               prev.includes(c.id) ? prev : [...prev, c.id]
                             )
                           }
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 text-[0.75rem] font-bold text-white"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-emerald-600 px-4 text-[0.8125rem] font-bold text-white shadow-xs transition-colors hover:bg-emerald-700"
                         >
                           <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{t('safetyStatus.openWhatsAppForContact', { name: c.name })}</span>

@@ -375,10 +375,10 @@ export const ReportIncidentPage: React.FC = () => {
     <div className="flex flex-col gap-4 px-4 py-5">
       {step <= 3 && (
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-[1.375rem] font-extrabold text-[var(--text-primary)]">
+          <h1 className="text-[1.375rem] font-extrabold tracking-tight text-[var(--text-primary)]">
             {t('report.title')}
           </h1>
-          <span className="text-[0.875rem] font-semibold text-[var(--text-secondary)]">
+          <span className="inline-flex min-h-[28px] items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[0.8125rem] font-semibold text-[var(--text-secondary)]">
             {t('report.stepLabel', { current: step, total: 3 })}
           </span>
         </div>
@@ -390,7 +390,7 @@ export const ReportIncidentPage: React.FC = () => {
             <span
               key={idx}
               className={cn(
-                'h-2 rounded-full transition-colors',
+                'h-1.5 rounded-full transition-colors duration-200',
                 idx <= step ? 'bg-[var(--primary)]' : 'bg-[var(--border-subtle)]'
               )}
             />
