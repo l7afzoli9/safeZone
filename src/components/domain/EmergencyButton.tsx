@@ -35,13 +35,13 @@ export const EmergencyCallButton: React.FC<EmergencyCallButtonProps> = ({
     <a
       href={`tel:${rawNumber}`}
       className={cn(
-        'group flex min-h-[52px] items-center justify-between gap-2.5 rounded-[var(--radius-md)] border border-[var(--alert-border)] bg-[var(--alert-soft)]/55 px-3.5 py-2.5 text-[var(--alert-soft-ink)] transition-all hover:brightness-95 active:scale-[0.985]',
-        compact && 'min-h-[44px] px-3 py-2',
+        'group flex min-h-[52px] items-center justify-between gap-2.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-3.5 py-2.5 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]',
+        compact && 'min-h-[48px] px-3 py-2',
         className
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--alert)] text-[var(--alert-ink)]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--primary)]">
           <PhoneCall className="h-4 w-4" aria-hidden="true" />
         </span>
         <span className="truncate text-[0.9375rem] font-bold leading-tight">
@@ -107,9 +107,9 @@ export const EmergencyCard: React.FC<{
   }, [session?.location_consent]);
 
   return (
-    <Card className={cn('border-[var(--alert-border)] bg-[var(--bg-surface)]', className)}>
+    <Card className={className}>
       <div className="flex items-start gap-2.5">
-        <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--alert-soft)] text-[var(--alert)]">
+        <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[var(--primary)]">
           <ShieldAlert className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
