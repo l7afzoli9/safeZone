@@ -104,11 +104,11 @@
     "sections": [
       {
         "title": "1. Approximate area minimization",
-        "body": "Precise coordinates are converted into a neighborhood or grid cell directly on your device before any report is sent."
+        "body": "By default, location is converted to an approximate neighborhood directly on your device. An exact point on the report map is only saved if you explicitly pick or capture one."
       },
       {
-        "title": "2. No movement history",
-        "body": "Amin does not store an address book or a history of your movements on any server."
+        "title": "2. Local-only contacts & recent places",
+        "body": "Amin does not send your emergency contacts or recent places to any server. Contacts and the 5-day local place shortcuts stay exclusively in your device storage."
       },
       {
         "title": "3. Nameless reports & expiration",
@@ -116,7 +116,7 @@
       },
       {
         "title": "4. Your access & deletion rights",
-        "body": "You can export all your local data as JSON or delete everything in one tap from settings."
+        "body": "You can export all your local data (preferences, reports, contacts, votes, recent places, and station flags) as JSON or delete everything in one tap from settings."
       }
     ]
   },

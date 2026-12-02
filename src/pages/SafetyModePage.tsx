@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Camera,
@@ -16,6 +16,7 @@ import { useApp } from '../context/AppContext';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import { buildWhatsAppUrl } from '../lib/emergency';
+import { SAFETY_LEVEL_STYLES, useSafetyHold } from '../lib/safetyMode';
 import { getConsentedPositionDetailed, type GeoLookupStatus } from '../services/geo';
 import type { SafetyLevel } from '../types';
 import { Button } from '../components/ui/Button';
@@ -43,31 +44,6 @@ type SingleCaptureResult =
   | { ok: false; reason: 'denied' | 'unsupported' | 'failed' };
 
 const CAPTURE_INTERVAL_MS = 90_000; // 1 min 30 s
-const HOLD_DURATION_MS = 800;
-
-const LEVEL_STYLES: Record<
-  SafetyLevel,
-  { dot: string; activePill: string; holdFill: string; cardTone: string }
-> = {
-  green: {
-    dot: 'bg-emerald-500',
-    activePill: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50',
-    holdFill: 'bg-emerald-500/20',
-    cardTone: 'border-emerald-500/60 bg-emerald-500/15',
-  },
-  yellow: {
-    dot: 'bg-amber-400',
-    activePill: 'bg-amber-500/20 text-amber-800 dark:text-amber-200 border-amber-500/60',
-    holdFill: 'bg-amber-500/25',
-    cardTone: 'border-amber-500/70 bg-amber-500/15',
-  },
-  red: {
-    dot: 'bg-red-500 motion-safe:animate-pulse',
-    activePill: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/60',
-    holdFill: 'bg-red-500/25',
-    cardTone: 'border-red-500/70 bg-red-500/15',
-  },
-};
 
 export const SafetyModePage: React.FC = () => {
   const { t, formatNumber } = useI18n();
@@ -78,6 +54,7 @@ export const SafetyModePage: React.FC = () => {
     setSafetyLevel,
     safetyContacts: contacts,
   } = useApp();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const paramLevel = searchParams.get('level');
 
@@ -93,14 +70,13 @@ export const SafetyModePage: React.FC = () => {
   const [shareUnsupportedMsg, setShareUnsupportedMsg] = useState<string | null>(null);
   const [copiedMsg, setCopiedMsg] = useState(false);
   const [openedContactIds, setOpenedContactIds] = useState<string[]>([]);
-  const [holdingTarget, setHoldingTarget] = useState<SafetyLevel | null>(null);
 
   const timerRef = useRef<number | null>(null);
-  const holdTimeoutRef = useRef<number | null>(null);
+  const copyTimeoutRef = useRef<number | null>(null);
   const captureInFlightRef = useRef(false);
   const redSessionActiveRef = useRef(false);
   const activeStreamsRef = useRef<Set<MediaStream>>(new Set());
-  const lastParamLevelRef = useRef<string | null>(null);
+  const lastHandledNavigationKeyRef = useRef<string | null>(null);
 
   const stopAllStreams = useCallback(() => {
     for (const stream of activeStreamsRef.current) {
@@ -120,14 +96,6 @@ export const SafetyModePage: React.FC = () => {
     stopAllStreams();
     captureInFlightRef.current = false;
   }, [stopAllStreams]);
-
-  const cancelHold = useCallback(() => {
-    if (holdTimeoutRef.current !== null) {
-      window.clearTimeout(holdTimeoutRef.current);
-      holdTimeoutRef.current = null;
-    }
-    setHoldingTarget(null);
-  }, []);
 
   const captureSingleCamera = useCallback(
     async (facingMode: 'user' | 'environment'): Promise<SingleCaptureResult> => {
@@ -318,19 +286,38 @@ export const SafetyModePage: React.FC = () => {
     [lookupLocation, setSafetyLevel, setSearchParams, stopCaptureLoop]
   );
 
-  // Sync URL query param (?level=yellow|red) into shared SafetyLevel only when URL param changes
+  // Only allow URL ?level=yellow|red when navigated directly from an 800ms hold (location.state.fromHold).
+  // Direct deep links or page reloads reset stale URL params so the 800ms hold guard cannot be bypassed.
   useEffect(() => {
-    if (paramLevel !== lastParamLevelRef.current) {
-      lastParamLevelRef.current = paramLevel;
-      if ((paramLevel === 'yellow' || paramLevel === 'red') && paramLevel !== safetyLevel) {
-        activateLevel(paramLevel);
-        return;
+    const navState = location.state as { fromHold?: boolean } | null;
+    const navSig = `${location.key}:${paramLevel ?? ''}:${Boolean(navState?.fromHold)}`;
+    if (lastHandledNavigationKeyRef.current !== navSig) {
+      lastHandledNavigationKeyRef.current = navSig;
+      if (paramLevel === 'yellow' || paramLevel === 'red') {
+        if (navState?.fromHold) {
+          if (paramLevel !== safetyLevel) {
+            activateLevel(paramLevel);
+            return;
+          }
+        } else if (safetyLevel === 'green') {
+          setSearchParams({}, { replace: true });
+          return;
+        }
       }
     }
     if ((safetyLevel === 'yellow' || safetyLevel === 'red') && geoStatus === 'idle') {
       void lookupLocation();
     }
-  }, [paramLevel, safetyLevel, activateLevel, geoStatus, lookupLocation]);
+  }, [
+    location.key,
+    location.state,
+    paramLevel,
+    safetyLevel,
+    activateLevel,
+    geoStatus,
+    lookupLocation,
+    setSearchParams,
+  ]);
 
   // Red mode camera capture lifecycle (always cleaned up on reset or unmount)
   useEffect(() => {
@@ -350,25 +337,17 @@ export const SafetyModePage: React.FC = () => {
     };
   }, [safetyLevel, runDualCameraCapture, stopCaptureLoop]);
 
-  useEffect(() => () => cancelHold(), [cancelHold]);
+  useEffect(
+    () => () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+        copyTimeoutRef.current = null;
+      }
+    },
+    []
+  );
 
-  const beginHold = (opt: SafetyLevel) => {
-    if (opt === safetyLevel) return;
-    if (opt === 'green') {
-      activateLevel('green');
-      return;
-    }
-    if (holdTimeoutRef.current !== null && holdingTarget === opt) {
-      return;
-    }
-    cancelHold();
-    setHoldingTarget(opt);
-    holdTimeoutRef.current = window.setTimeout(() => {
-      setHoldingTarget(null);
-      holdTimeoutRef.current = null;
-      activateLevel(opt);
-    }, HOLD_DURATION_MS);
-  };
+  const { holdingTarget, getHoldHandlers } = useSafetyHold(safetyLevel, activateLevel);
 
   const handleAllowConsentAndRetryGps = async () => {
     await updateSession({
@@ -392,7 +371,13 @@ export const SafetyModePage: React.FC = () => {
     try {
       await navigator.clipboard.writeText(activeAlertMessage);
       setCopiedMsg(true);
-      window.setTimeout(() => setCopiedMsg(false), 2500);
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+      copyTimeoutRef.current = window.setTimeout(() => {
+        setCopiedMsg(false);
+        copyTimeoutRef.current = null;
+      }, 2500);
     } catch {
       // Clipboard write unavailable
     }
@@ -429,7 +414,7 @@ export const SafetyModePage: React.FC = () => {
     }
   };
 
-  const style = LEVEL_STYLES[safetyLevel];
+  const style = SAFETY_LEVEL_STYLES[safetyLevel];
 
   return (
     <div className="flex flex-col gap-5 px-4 py-5">
@@ -451,33 +436,15 @@ export const SafetyModePage: React.FC = () => {
           {(['green', 'yellow', 'red'] as SafetyLevel[]).map((opt) => {
             const active = safetyLevel === opt;
             const holding = holdingTarget === opt;
-            const optStyle = LEVEL_STYLES[opt];
+            const optStyle = SAFETY_LEVEL_STYLES[opt];
             return (
               <button
                 key={opt}
                 type="button"
                 aria-pressed={active}
-                onPointerDown={() => beginHold(opt)}
-                onPointerUp={cancelHold}
-                onPointerLeave={cancelHold}
-                onPointerCancel={cancelHold}
-                onContextMenu={(e) => e.preventDefault()}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    if (!e.repeat) {
-                      beginHold(opt);
-                    }
-                  }
-                }}
-                onKeyUp={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    cancelHold();
-                  }
-                }}
-                onBlur={cancelHold}
+                {...getHoldHandlers(opt)}
                 className={cn(
-                  'relative overflow-hidden inline-flex min-h-[40px] select-none items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer touch-manipulation',
+                  'relative overflow-hidden inline-flex min-h-[44px] select-none items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer touch-manipulation',
                   active
                     ? optStyle.activePill
                     : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -511,8 +478,8 @@ export const SafetyModePage: React.FC = () => {
             className={cn(
               'flex flex-col gap-3 rounded-[var(--radius-md)] border p-3',
               safetyLevel === 'red'
-                ? 'border-red-500/50 bg-red-500/10'
-                : 'border-amber-500/40 bg-amber-500/10'
+                ? 'border-[var(--alert-border)] bg-[var(--alert-soft)]/60'
+                : 'border-[var(--status-vigilant-border)] bg-[var(--status-vigilant-soft)]/60'
             )}
           >
             <div className="flex items-start justify-between gap-2">
@@ -520,7 +487,7 @@ export const SafetyModePage: React.FC = () => {
                 <ShieldAlert
                   className={cn(
                     'h-4 w-4 shrink-0',
-                    safetyLevel === 'red' ? 'text-red-400' : 'text-amber-400'
+                    safetyLevel === 'red' ? 'text-[var(--alert)]' : 'text-[var(--status-vigilant)]'
                   )}
                   aria-hidden="true"
                 />
@@ -558,7 +525,7 @@ export const SafetyModePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void lookupLocation()}
-                    className="inline-flex shrink-0 items-center gap-1 font-bold text-[var(--primary)] underline cursor-pointer"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1 px-2 font-bold text-[var(--primary)] underline cursor-pointer"
                   >
                     <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     <span>{t('common.retry')}</span>
@@ -589,7 +556,7 @@ export const SafetyModePage: React.FC = () => {
               <div className="flex flex-col gap-1.5">
                 <a
                   href="tel:19"
-                  className="inline-flex min-h-[46px] w-fit items-center gap-2 rounded-full bg-red-600 px-4.5 text-[0.875rem] font-bold text-white shadow-xs transition-colors hover:bg-red-700"
+                  className="inline-flex min-h-[46px] w-fit items-center gap-2 rounded-full bg-[var(--alert)] px-4.5 text-[0.875rem] font-bold text-[var(--alert-ink)] shadow-xs transition-colors hover:bg-[var(--alert-hover)]"
                 >
                   <PhoneCall className="h-4 w-4" aria-hidden="true" />
                   <span>{t('safetyStatus.callPoliceBtn')}</span>
@@ -643,7 +610,7 @@ export const SafetyModePage: React.FC = () => {
                               prev.includes(c.id) ? prev : [...prev, c.id]
                             )
                           }
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-emerald-600 px-4 text-[0.8125rem] font-bold text-white shadow-xs transition-colors hover:bg-emerald-700"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#047857] px-4 text-[0.8125rem] font-bold text-white shadow-xs transition-colors hover:bg-[#065F46]"
                         >
                           <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{t('safetyStatus.openWhatsAppForContact', { name: c.name })}</span>
@@ -664,7 +631,7 @@ export const SafetyModePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleCopyMessage()}
-                  className="inline-flex items-center gap-1 font-bold text-[var(--primary)] underline cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1 px-2 font-bold text-[var(--primary)] underline cursor-pointer"
                 >
                   {copiedMsg ? (
                     <>
@@ -697,7 +664,7 @@ export const SafetyModePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void handleShareFrames()}
-                      className="inline-flex items-center gap-1 font-bold text-[var(--primary)] underline cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center gap-1 px-2 font-bold text-[var(--primary)] underline cursor-pointer"
                     >
                       <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>

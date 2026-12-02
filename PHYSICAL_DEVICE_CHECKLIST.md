@@ -11,10 +11,10 @@ This checklist covers real-phone validation required **before merging `staging` 
 
 ## Pre-Test Setup (All Devices)
 
-1. Open the deployed **HTTPS** `staging` URL (`navigator.share` and `navigator.clipboard` require a Secure Context).
-2. Complete onboarding once and switch language cleanly (`FR` or `AR`) as needed.
-3. Navigate to `/trip/new`, choose a duration (`30 min`), optionally add a short note, and tap **Démarrer et obtenir le lien** (`بدء الرحلة وإنشاء الرابط`) to land on `/trip/active`.
-4. Confirm a second phone or secondary app (SMS, Notes, WhatsApp) is available to receive/paste shared output.
+1. Open the deployed **HTTPS** URL (`navigator.share`, `navigator.clipboard`, `getUserMedia`, and geolocation require a Secure Context).
+2. Complete onboarding once and verify language switching cleanly (`FR`, `EN`, and `AR` RTL) across reloads.
+3. Add at least one emergency contact on `/safety` (e.g. `0612345678` -> `+212612345678`).
+4. Confirm a second app (Phone dialer, WhatsApp) is available to test `tel:19`/`tel:177` and `wa.me` drafts.
 
 ---
 
@@ -24,8 +24,8 @@ This checklist covers real-phone validation required **before merging `staging` 
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **1. System Share Sheet** | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
 | **2. Copy-Link & Fallbacks** | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
-| **3. Alert During Active Trip (`1.2 s` Hold)** | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
-| **4. Sharing Inside WebView (End-to-End)** | — | — | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
+| **3. Safety Mode (`0.8 s` Hold, Dial `19`, Camera)** | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
+| **4. WhatsApp Draft & Clipboard Fallback** | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
 | **5. Location Denied & Consent Prompt** | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` | `NOT TESTED` |
 
 *(Update each cell above to `PASS` or `FAIL` with device model & OS version in Section 6 once tested on hardware.)*

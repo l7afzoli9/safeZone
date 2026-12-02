@@ -29,12 +29,12 @@ function seedSession(locationConsent: boolean) {
   );
 }
 
-function renderReportPage() {
+function renderReportPage(initialEntry = '/report') {
   return render(
     <ThemeProvider>
       <I18nProvider>
         <AppProvider>
-          <MemoryRouter initialEntries={['/report']}>
+          <MemoryRouter initialEntries={[initialEntry]}>
             <Routes>
               <Route path="/report" element={<ReportIncidentPage />} />
             </Routes>
@@ -63,9 +63,9 @@ describe('ReportIncidentPage zone detection consent & note removal', () => {
       zones: [
         {
           id: 'z_cas_maarif',
-          zone_code: 'CAS-MAA',
-          city_key: 'casablanca',
-          name_key: 'zones.z_cas_maarif',
+          zone_code: 'MA-CAS-008',
+          city_key: 'zones.cities.casablanca',
+          name_key: 'zones.names.maarif',
           center: [33.588, -7.632],
           polygon: [],
           report_count: 5,
@@ -73,16 +73,50 @@ describe('ReportIncidentPage zone detection consent & note removal', () => {
           dominant_time_bucket: null,
           category_counts: { theft: 2, harassment: 1, suspicious_activity: 1, other: 1 },
         },
+        {
+          id: 'z_cas_anfa',
+          zone_code: 'MA-CAS-002',
+          city_key: 'zones.cities.casablanca',
+          name_key: 'zones.names.anfa',
+          center: [33.5812, -7.6848],
+          polygon: [],
+          report_count: 6,
+          latest_report_at: null,
+          dominant_time_bucket: null,
+          category_counts: { theft: 3, harassment: 2, suspicious_activity: 1, other: 0 },
+        },
       ],
     });
     vi.spyOn(api, 'getReports').mockResolvedValue([]);
+    vi.spyOn(api, 'getStations').mockResolvedValue({
+      stations: [],
+      fromCache: false,
+      cachedAt: null,
+    });
     vi.spyOn(api, 'getNeighborhoodsGeoJson').mockResolvedValue({
       type: 'FeatureCollection',
       features: [],
     });
     vi.spyOn(api, 'getStreetsGeoJson').mockResolvedValue({
       type: 'FeatureCollection',
-      features: [],
+      features: [
+        {
+          type: 'Feature',
+          properties: {
+            id: 'st_cas_boulevard_abdelmoumen',
+            name_fr: 'Boulevard Abdelmoumen',
+            name_ar: 'شارع عبد المومن',
+            neighborhood_id: 'z_cas_maarif',
+          },
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [-7.625, 33.578],
+              [-7.626, 33.57],
+            ],
+          },
+        },
+      ],
     });
   });
 
@@ -165,6 +199,52 @@ describe('ReportIncidentPage zone detection consent & note removal', () => {
 
     await waitFor(() => {
       expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('updates area_type and area_id when user selects a different neighborhood after street query param', async () => {
+    seedSession(true);
+    const submitSpy = vi.spyOn(api, 'submitReport').mockResolvedValue({
+      id: 'rep_test_1',
+      zone_id: 'z_cas_anfa',
+      area_type: 'neighborhood',
+      area_id: 'z_cas_anfa',
+      incident_type: 'theft',
+      time_bucket: 'evening',
+      is_anonymous: true,
+      created_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+      status: 'active',
+      confirm_count: 1,
+      dispute_count: 0,
+      user_vote: null,
+    });
+
+    renderReportPage('/report?areaType=street&areaId=st_cas_boulevard_abdelmoumen&zoneId=z_cas_maarif');
+    await advanceToStep2();
+
+    const searchInput = screen.getByPlaceholderText(/search a street/i);
+    fireEvent.change(searchInput, { target: { value: 'Anfa' } });
+
+    const anfaSuggestion = await screen.findByRole('button', { name: /anfa/i });
+    fireEvent.click(anfaSuggestion);
+
+    fireEvent.click(screen.getByRole('button', { name: /next/i }));
+
+    const eveningBtn = await screen.findByRole('radio', { name: /evening/i });
+    fireEvent.click(eveningBtn);
+    fireEvent.click(screen.getByRole('button', { name: /submit report/i }));
+
+    await waitFor(() => {
+      expect(submitSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          zone_id: 'z_cas_anfa',
+          area_type: 'neighborhood',
+          area_id: 'z_cas_anfa',
+          incident_type: 'theft',
+          time_bucket: 'evening',
+        })
+      );
     });
   });
 });

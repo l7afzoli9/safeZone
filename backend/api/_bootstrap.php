@@ -40,6 +40,7 @@ function applyCors(string $allowedMethods): void
         header('Vary: Origin');
     } elseif ($allowedOrigin !== '') {
         header('Access-Control-Allow-Origin: ' . $allowedOrigin);
+        header('Vary: Origin');
     }
 
     header('Access-Control-Allow-Methods: ' . $allowedMethods . ', OPTIONS');
@@ -86,11 +87,29 @@ function enforceWriteRateLimit(): void
     $bucketKey = hash('sha256', $salt . '|' . $remoteAddr . '|' . date('YmdH'));
 
     $rateFile = sys_get_temp_dir() . '/amin_rl_' . $bucketKey . '.cnt';
-    $count = is_file($rateFile) ? (int)@file_get_contents($rateFile) : 0;
+    $fp = @fopen($rateFile, 'c+');
+    if ($fp === false) {
+        return;
+    }
+
+    if (!flock($fp, LOCK_EX)) {
+        fclose($fp);
+        return;
+    }
+
+    $raw = stream_get_contents($fp);
+    $count = $raw !== false ? (int)trim($raw) : 0;
 
     if ($count >= $maxPerHour) {
+        flock($fp, LOCK_UN);
+        fclose($fp);
         sendJson(['error' => 'Rate limit exceeded. Please try again later.'], 429);
     }
 
-    @file_put_contents($rateFile, (string)($count + 1), LOCK_EX);
+    rewind($fp);
+    ftruncate($fp, 0);
+    fwrite($fp, (string)($count + 1));
+    fflush($fp);
+    flock($fp, LOCK_UN);
+    fclose($fp);
 }

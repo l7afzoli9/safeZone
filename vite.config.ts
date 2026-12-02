@@ -15,15 +15,16 @@ export default defineConfig({
         'apple-touch-icon-180x180.png',
         'pwa-*.png',
         'maskable-icon-512x512.png',
+        'data/pois.json',
         'mock/*.json',
         'mock/*.geojson',
       ],
       manifest: {
         name: 'Amin',
         short_name: 'Amin',
-        description: 'Community safety, trip link sharing, and neighborhood insights PWA',
+        description: 'Community safety, anonymous incident reporting, route heat map, and emergency assistance PWA',
         theme_color: '#0E5A63',
-        background_color: '#F7F6F2',
+        background_color: '#F3F6F7',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
@@ -61,7 +62,7 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/mock\//, /^\/maps\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/mock\//, /^\/maps\//, /^\/data\//],
         runtimeCaching: [
           {
             urlPattern: /\.pmtiles$/i,

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 import { Flag, MapPin } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useI18n } from '../../../i18n';
@@ -8,6 +7,7 @@ import { cn } from '../../../lib/cn';
 import type { StationFlagType, StationRecord } from '../../../types';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Button } from '../../ui/Button';
+import { toast } from '../../ui/Toast';
 import { getStationDisplayName } from './stationUtils';
 
 interface StationFlagFormProps {

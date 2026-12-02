@@ -20,7 +20,7 @@ import { useApp } from '../context/AppContext';
 import { api, RateLimitError } from '../services/api';
 import { storage } from '../services/storage';
 import { detectApproximateZone, getConsentedCurrentPosition, quantizeCoordinatesToZone } from '../services/geo';
-import type { IncidentType, RecentPlaceEntry, StationRecord, StreetProperties, TimeBucket } from '../types';
+import type { AreaType, IncidentType, RecentPlaceEntry, StationRecord, StreetProperties, TimeBucket } from '../types';
 import type { FeatureCollection, LineString } from 'geojson';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -42,6 +42,8 @@ interface PlaceSuggestion {
   label: string;
   sublabel: string;
   zoneId: string;
+  areaType: AreaType;
+  areaId: string;
   lat: number;
   lng: number;
   isExact: boolean;
@@ -72,14 +74,26 @@ export const ReportIncidentPage: React.FC = () => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [incidentType, setIncidentType] = useState<IncidentType | null>(null);
   const [zoneId, setZoneId] = useState<string>(() => paramZoneId ?? '');
+  const [selectedAreaType, setSelectedAreaType] = useState<AreaType>(() =>
+    paramAreaType === 'street' ? 'street' : 'neighborhood'
+  );
+  const [selectedAreaId, setSelectedAreaId] = useState<string>(
+    () => paramAreaId ?? paramZoneId ?? ''
+  );
   const [preselectedStreetName, setPreselectedStreetName] = useState<string | null>(null);
   const [zoneQuery, setZoneQuery] = useState<string>('');
 
   useEffect(() => {
     if (paramZoneId && zones.some((z) => z.id === paramZoneId)) {
       setZoneId(paramZoneId);
+      if (paramAreaType !== 'street') {
+        setSelectedAreaType('neighborhood');
+        setSelectedAreaId(paramZoneId);
+      }
     } else if (paramAreaType === 'neighborhood' && paramAreaId && zones.some((z) => z.id === paramAreaId)) {
       setZoneId(paramAreaId);
+      setSelectedAreaType('neighborhood');
+      setSelectedAreaId(paramAreaId);
     }
   }, [paramZoneId, paramAreaType, paramAreaId, zones]);
 
@@ -93,6 +107,8 @@ export const ReportIncidentPage: React.FC = () => {
             setPreselectedStreetName(
               language === 'ar' ? match.properties.name_ar : match.properties.name_fr
             );
+            setSelectedAreaType('street');
+            setSelectedAreaId(match.properties.id);
             if (!zoneId && zones.some((z) => z.id === match.properties.neighborhood_id)) {
               setZoneId(match.properties.neighborhood_id);
             }
@@ -123,8 +139,8 @@ export const ReportIncidentPage: React.FC = () => {
     void api.getStations({ city: 'Casablanca' }).then((r) => setStationsList(r.stations)).catch(() => {});
   }, []);
 
-  const placeSuggestions = useMemo<PlaceSuggestion[]>(() => {
-    const q = zoneQuery.trim().toLowerCase();
+  const buildSuggestionsForQuery = (queryText: string): PlaceSuggestion[] => {
+    const q = queryText.trim().toLowerCase();
     if (!q) return [];
     const results: PlaceSuggestion[] = [];
 
@@ -141,6 +157,8 @@ export const ReportIncidentPage: React.FC = () => {
           label: name,
           sublabel: city,
           zoneId: z.id,
+          areaType: 'neighborhood',
+          areaId: z.id,
           lat: z.center[0],
           lng: z.center[1],
           isExact: false,
@@ -158,8 +176,10 @@ export const ReportIncidentPage: React.FC = () => {
           results.push({
             id: `st-${f.properties.id}`,
             label,
-            sublabel: parentZone ? t(parentZone.name_key) : 'Casablanca',
+            sublabel: parentZone ? t(parentZone.name_key) : t('zones.cities.casablanca'),
             zoneId: f.properties.neighborhood_id,
+            areaType: 'street',
+            areaId: f.properties.id,
             lat,
             lng,
             isExact: true,
@@ -178,6 +198,8 @@ export const ReportIncidentPage: React.FC = () => {
             label,
             sublabel: t(nearest.name_key),
             zoneId: nearest.id,
+            areaType: 'neighborhood',
+            areaId: nearest.id,
             lat: st.latitude,
             lng: st.longitude,
             isExact: true,
@@ -187,19 +209,13 @@ export const ReportIncidentPage: React.FC = () => {
     }
 
     return results.slice(0, 5);
-  }, [zoneQuery, zones, streetsGeo, stationsList, language, t]);
+  };
 
-  // Google-Maps-like live preview: snap map to top matching place as user types
-  useEffect(() => {
-    if (placeSuggestions.length === 0) return;
-    const top = placeSuggestions[0];
-    setMapPreviewCoords({ lat: top.lat, lng: top.lng });
-    setZoneId(top.zoneId);
-    if (top.isExact) {
-      setExactCoords({ lat: top.lat, lng: top.lng });
-      setExactLocationLabel(top.label);
-    }
-  }, [placeSuggestions]);
+  const placeSuggestions = useMemo<PlaceSuggestion[]>(
+    () => buildSuggestionsForQuery(zoneQuery),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [zoneQuery, zones, streetsGeo, stationsList, language, t]
+  );
 
   const runZoneDetection = async (hasLocationConsent: boolean) => {
     setDetecting(true);
@@ -207,6 +223,10 @@ export const ReportIncidentPage: React.FC = () => {
       const detected = await detectApproximateZone(zones, hasLocationConsent);
       if (detected) {
         setZoneId(detected.id);
+        setSelectedAreaType('neighborhood');
+        setSelectedAreaId(detected.id);
+        setExactCoords(null);
+        setExactLocationLabel('');
         setMapPreviewCoords({ lat: detected.center[0], lng: detected.center[1] });
         storage.addRecentPlace({
           zoneId: detected.id,
@@ -260,6 +280,9 @@ export const ReportIncidentPage: React.FC = () => {
         const detected = quantizeCoordinatesToZone(coords.latitude, coords.longitude, zones);
         if (detected) {
           setZoneId(detected.id);
+          setSelectedAreaType('neighborhood');
+          setSelectedAreaId(detected.id);
+          setExactLocationLabel(t(detected.name_key));
         }
         toast.success(t('report.exactLocationCaptured'));
       } else {
@@ -310,11 +333,8 @@ export const ReportIncidentPage: React.FC = () => {
     try {
       await api.submitReport({
         zone_id: zoneId,
-        area_type:
-          paramAreaType === 'street' || paramAreaType === 'neighborhood'
-            ? paramAreaType
-            : 'neighborhood',
-        area_id: paramAreaId ?? zoneId,
+        area_type: selectedAreaType,
+        area_id: selectedAreaId || zoneId,
         exact_lat: exactCoords?.lat ?? null,
         exact_lng: exactCoords?.lng ?? null,
         exact_location_label: exactLocationLabel.trim() || null,
@@ -346,6 +366,8 @@ export const ReportIncidentPage: React.FC = () => {
     setStep(1);
     setIncidentType(null);
     setZoneId('');
+    setSelectedAreaType('neighborhood');
+    setSelectedAreaId('');
     setZoneQuery('');
     setExactCoords(null);
     setMapPreviewCoords(null);
@@ -354,6 +376,8 @@ export const ReportIncidentPage: React.FC = () => {
     setConsentPromptOpen(false);
     setStepError(null);
   };
+
+  const activeZone = zones.find((z) => z.id === zoneId);
 
   if (loading) {
     return (
@@ -523,7 +547,22 @@ export const ReportIncidentPage: React.FC = () => {
               <Input
                 value={zoneQuery}
                 onChange={(e) => {
-                  setZoneQuery(e.target.value);
+                  const nextQuery = e.target.value;
+                  setZoneQuery(nextQuery);
+                  const top = buildSuggestionsForQuery(nextQuery)[0];
+                  if (top) {
+                    setMapPreviewCoords({ lat: top.lat, lng: top.lng });
+                    setZoneId(top.zoneId);
+                    setSelectedAreaType(top.areaType);
+                    setSelectedAreaId(top.areaId);
+                    if (top.isExact) {
+                      setExactCoords({ lat: top.lat, lng: top.lng });
+                      setExactLocationLabel(top.label);
+                    } else {
+                      setExactCoords(null);
+                      setExactLocationLabel('');
+                    }
+                  }
                   setStepError(null);
                 }}
                 placeholder={t('report.zoneSearchPlaceholder')}
@@ -541,16 +580,19 @@ export const ReportIncidentPage: React.FC = () => {
                     onClick={() => {
                       setZoneQuery(item.label);
                       setZoneId(item.zoneId);
+                      setSelectedAreaType(item.areaType);
+                      setSelectedAreaId(item.areaId);
                       setMapPreviewCoords({ lat: item.lat, lng: item.lng });
                       if (item.isExact) {
                         setExactCoords({ lat: item.lat, lng: item.lng });
                         setExactLocationLabel(item.label);
                       } else {
                         setExactCoords(null);
+                        setExactLocationLabel('');
                       }
                       setStepError(null);
                     }}
-                    className="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-2 text-start text-[0.8125rem] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                    className="flex min-h-[44px] items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-2 text-start text-[0.8125rem] hover:bg-[var(--bg-subtle)] cursor-pointer"
                   >
                     <span className="flex items-center gap-2 font-bold text-[var(--text-primary)]">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" aria-hidden="true" />
@@ -570,7 +612,7 @@ export const ReportIncidentPage: React.FC = () => {
                 selectedCoords={mapPreviewCoords}
                 placeLabel={
                   exactLocationLabel.trim() ||
-                  (zoneId ? t(zones.find((z) => z.id === zoneId)?.name_key ?? '') : null)
+                  (activeZone ? t(activeZone.name_key) : null)
                 }
                 onPickCoords={(lat, lng) => {
                   setExactCoords({ lat, lng });
@@ -578,6 +620,8 @@ export const ReportIncidentPage: React.FC = () => {
                   const nearest = quantizeCoordinatesToZone(lat, lng, zones);
                   if (nearest) {
                     setZoneId(nearest.id);
+                    setSelectedAreaType('neighborhood');
+                    setSelectedAreaId(nearest.id);
                     setExactLocationLabel(t(nearest.name_key));
                   }
                   setStepError(null);
@@ -608,8 +652,15 @@ export const ReportIncidentPage: React.FC = () => {
                   onClick={() => {
                     setExactCoords(null);
                     setExactLocationLabel('');
+                    setSelectedAreaType('neighborhood');
+                    setSelectedAreaId(zoneId);
+                    setMapPreviewCoords(
+                      activeZone
+                        ? { lat: activeZone.center[0], lng: activeZone.center[1] }
+                        : null
+                    );
                   }}
-                  className="text-[0.75rem] font-semibold text-[var(--text-secondary)] underline cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center px-2 text-[0.75rem] font-semibold text-[var(--text-secondary)] underline cursor-pointer"
                 >
                   {t('common.cancel')}
                 </button>
@@ -630,8 +681,12 @@ export const ReportIncidentPage: React.FC = () => {
                   {recentPlaces.map((place) => {
                     const zone = zones.find((z) => z.id === place.zoneId);
                     if (!zone) return null;
-                    const selected = zoneId === zone.id;
                     const label = place.label || t(zone.name_key);
+                    const selected =
+                      zoneId === zone.id &&
+                      (place.label
+                        ? exactLocationLabel === place.label
+                        : !exactLocationLabel);
                     return (
                       <button
                         key={`${place.zoneId}-${place.visitedAt}`}
@@ -640,11 +695,17 @@ export const ReportIncidentPage: React.FC = () => {
                         aria-checked={selected}
                         onClick={() => {
                           setZoneId(zone.id);
+                          setSelectedAreaType('neighborhood');
+                          setSelectedAreaId(zone.id);
                           const lat = place.lat ?? zone.center[0];
                           const lng = place.lng ?? zone.center[1];
                           setMapPreviewCoords({ lat, lng });
-                          if (place.lat != null && place.lng != null) {
+                          if (place.label && place.lat != null && place.lng != null) {
                             setExactCoords({ lat: place.lat, lng: place.lng });
+                            setExactLocationLabel(place.label);
+                          } else {
+                            setExactCoords(null);
+                            setExactLocationLabel('');
                           }
                           setStepError(null);
                         }}

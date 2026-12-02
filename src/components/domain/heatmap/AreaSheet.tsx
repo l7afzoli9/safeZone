@@ -63,7 +63,7 @@ export const AreaSheet: React.FC<AreaSheetProps> = ({
   const maxTimeCount = Math.max(1, ...timeValues);
   const localAreaReports = storage
     .getUserReports()
-    .filter((r) => r.zone_id === area.areaId || r.area_id === area.areaId);
+    .filter((r) => r.status !== 'hidden' && (r.zone_id === area.areaId || r.area_id === area.areaId));
 
   return (
     <BottomSheet

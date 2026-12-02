@@ -67,7 +67,7 @@
     "slide1": {
       "title": "Une entraide locale sans exposition",
       "body": "Signalez un incident par quartier ou rue approximative et tranche horaire afin d'aider les habitants à rester attentifs.",
-      "highlight": "Aucune coordonnée GPS exacte n'est envoyée pour un signalement."
+      "highlight": "Aucune coordonnée GPS exacte n'est envoyée sauf si vous choisissez d'en préciser une."
     },
     "slide2": {
       "title": "Explorez les zones et itinéraires avec recul",
@@ -104,11 +104,11 @@
     "sections": [
       {
         "title": "1. Minimisation par zones approximatives",
-        "body": "Les coordonnées précises sont converties en quartier ou cellule de grille directement sur votre appareil avant tout envoi de signalement."
+        "body": "Par défaut, la position est convertie en quartier approximatif directement sur votre appareil. Un point exact sur la carte de signalement n'est enregistré que si vous le choisissez explicitement."
       },
       {
-        "title": "2. Aucun historique ni liste personnelle",
-        "body": "Amin ne conserve ni carnet d'adresses ni historique de vos déplacements."
+        "title": "2. Contacts et lieux récents en local uniquement",
+        "body": "Amin n'envoie jamais vos contacts d'urgence ni vos lieux récents vers un serveur. Les contacts et les raccourcis des 5 derniers jours restent uniquement dans la mémoire de votre appareil."
       },
       {
         "title": "3. Signalements sans votre nom et expiration",
@@ -116,7 +116,7 @@
       },
       {
         "title": "4. Vos droits d'accès et de suppression",
-        "body": "Vous pouvez exporter l'ensemble de vos données locales au format JSON ou tout effacer en un geste depuis les réglages."
+        "body": "Vous pouvez exporter l'ensemble de vos données locales (préférences, signalements, contacts, votes, lieux récents et signalements de postes) au format JSON ou tout effacer en un geste depuis les réglages."
       }
     ]
   },
@@ -148,7 +148,7 @@
     "step1Title": "Type d'incident",
     "step1Subtitle": "Choisissez la catégorie la plus proche de la situation observée.",
     "step2Title": "Quartier approximatif",
-    "step2Subtitle": "Sélectionnez une zone générale. Aucun point GPS précis n'est enregistré.",
+    "step2Subtitle": "Sélectionnez une zone générale. Aucun point GPS précis n'est enregistré sauf choix explicite de votre part.",
     "step3Title": "Créneau horaire",
     "step3Subtitle": "Indiquez simplement la tranche horaire approximative.",
     "types": {
@@ -167,7 +167,7 @@
     "detectingZone": "Détection de la zone…",
     "zoneDetectedToast": "Zone approximative sélectionnée : {{zone}}",
     "zoneDetectUnavailable": "Position indisponible. Sélectionnez votre quartier dans la liste.",
-    "zoneSearchPlaceholder": "Rechercher un quartier ou une ville…",
+    "zoneSearchPlaceholder": "Rechercher une rue, un quartier ou un repère…",
     "noZonesMatch": "Aucun quartier ne correspond à votre recherche.",
     "timeLabel": "Tranche horaire",
     "times": {

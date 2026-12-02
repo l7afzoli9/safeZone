@@ -10,18 +10,10 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const DISMISS_KEY = 'amin_install_dismissed';
-
 export const InstallHintCard: React.FC = () => {
   const { t } = useI18n();
   const [eligible] = useState(() => storage.isInstallHintEligible());
-  const [dismissed, setDismissed] = useState(() => {
-    try {
-      return localStorage.getItem(DISMISS_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [dismissed, setDismissed] = useState(() => storage.isInstallHintDismissed());
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
@@ -46,11 +38,7 @@ export const InstallHintCard: React.FC = () => {
 
   const handleDismiss = () => {
     setDismissed(true);
-    try {
-      localStorage.setItem(DISMISS_KEY, '1');
-    } catch {
-      // Ignore quota errors
-    }
+    storage.dismissInstallHint();
   };
 
   return (
@@ -76,7 +64,7 @@ export const InstallHintCard: React.FC = () => {
         type="button"
         onClick={handleDismiss}
         aria-label={t('common.close')}
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] cursor-pointer"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] cursor-pointer"
       >
         <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
       </button>

@@ -1,12 +1,14 @@
 import type {
   IncidentReport,
   Language,
+  PoiLayerPreferences,
   RecentPlaceEntry,
   SafetyContact,
   ThemePreference,
   UserSession,
   VoteChoice,
 } from '../types';
+import { clearStationsCacheAndFlags } from './stationsCache';
 
 const KEYS = {
   LANGUAGE: 'amin_language',
@@ -15,9 +17,11 @@ const KEYS = {
   USER_REPORTS: 'amin_user_reports',
   REPORT_VOTES: 'amin_report_votes',
   INSTALL_ELIGIBLE: 'amin_install_eligible',
+  INSTALL_DISMISSED: 'amin_install_dismissed',
   RECENT_PATHS: 'amin_recent_paths',
   RECENT_PLACES_5D: 'amin_recent_places_5d',
   SAFETY_CONTACTS: 'amin_safety_contacts',
+  POI_LAYERS: 'amin_poi_layers',
 } as const;
 
 const LEGACY_KEYS = [
@@ -184,17 +188,29 @@ export const storage = {
   },
 
   setLanguage(lang: Language): void {
-    localStorage.setItem(KEYS.LANGUAGE, lang);
+    try {
+      localStorage.setItem(KEYS.LANGUAGE, lang);
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
   },
 
   getTheme(): ThemePreference {
-    const val = localStorage.getItem(KEYS.THEME);
-    if (val === 'system' || val === 'light' || val === 'dark') return val;
+    try {
+      const val = localStorage.getItem(KEYS.THEME);
+      if (val === 'system' || val === 'light' || val === 'dark') return val;
+    } catch {
+      // Ignore storage access errors
+    }
     return 'system';
   },
 
   setTheme(theme: ThemePreference): void {
-    localStorage.setItem(KEYS.THEME, theme);
+    try {
+      localStorage.setItem(KEYS.THEME, theme);
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
   },
 
   getSession(): UserSession | null {
@@ -250,6 +266,35 @@ export const storage = {
     }
   },
 
+  isInstallHintDismissed(): boolean {
+    try {
+      return localStorage.getItem(KEYS.INSTALL_DISMISSED) === '1';
+    } catch {
+      return false;
+    }
+  },
+
+  dismissInstallHint(): void {
+    try {
+      localStorage.setItem(KEYS.INSTALL_DISMISSED, '1');
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  },
+
+  getPoiLayers(): PoiLayerPreferences {
+    const raw = readJson<Partial<PoiLayerPreferences>>(KEYS.POI_LAYERS, {});
+    return {
+      hospital: Boolean(raw.hospital),
+      mosque: Boolean(raw.mosque),
+      church: Boolean(raw.church),
+    };
+  },
+
+  setPoiLayers(layers: PoiLayerPreferences): void {
+    writeJson(KEYS.POI_LAYERS, layers);
+  },
+
   getRecentPathZoneIds(): string[] {
     return readJson<string[]>(KEYS.RECENT_PATHS, []);
   },
@@ -271,7 +316,14 @@ export const storage = {
   getRecentPlaces5Days(): RecentPlaceEntry[] {
     const fiveDaysAgo = Date.now() - 5 * 24 * 60 * 60 * 1000;
     const raw = readJson<RecentPlaceEntry[]>(KEYS.RECENT_PLACES_5D, []);
-    return raw.filter((p) => new Date(p.visitedAt).getTime() >= fiveDaysAgo);
+    const fresh = raw.filter((p) => {
+      const ts = new Date(p.visitedAt).getTime();
+      return Number.isFinite(ts) && ts >= fiveDaysAgo;
+    });
+    if (fresh.length !== raw.length) {
+      writeJson(KEYS.RECENT_PLACES_5D, fresh);
+    }
+    return fresh;
   },
 
   addRecentPlace(entry: Omit<RecentPlaceEntry, 'visitedAt'>): void {
@@ -286,13 +338,20 @@ export const storage = {
   },
 
   clearAllUserData(): void {
-    localStorage.removeItem(KEYS.SESSION);
-    localStorage.removeItem(KEYS.USER_REPORTS);
-    localStorage.removeItem(KEYS.REPORT_VOTES);
-    localStorage.removeItem(KEYS.INSTALL_ELIGIBLE);
-    localStorage.removeItem(KEYS.RECENT_PATHS);
-    localStorage.removeItem(KEYS.RECENT_PLACES_5D);
-    localStorage.removeItem(KEYS.SAFETY_CONTACTS);
+    try {
+      localStorage.removeItem(KEYS.SESSION);
+      localStorage.removeItem(KEYS.USER_REPORTS);
+      localStorage.removeItem(KEYS.REPORT_VOTES);
+      localStorage.removeItem(KEYS.INSTALL_ELIGIBLE);
+      localStorage.removeItem(KEYS.INSTALL_DISMISSED);
+      localStorage.removeItem(KEYS.RECENT_PATHS);
+      localStorage.removeItem(KEYS.RECENT_PLACES_5D);
+      localStorage.removeItem(KEYS.SAFETY_CONTACTS);
+      localStorage.removeItem(KEYS.POI_LAYERS);
+    } catch {
+      // Ignore storage access errors
+    }
+    clearStationsCacheAndFlags();
     this.cleanupLegacyData();
   },
 };

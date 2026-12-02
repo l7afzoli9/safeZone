@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Compass,
@@ -23,6 +23,10 @@ export const BottomNav: React.FC = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isSecondaryRoute =
     location.pathname === '/settings' || location.pathname === '/onboarding';
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
 
   const primaryTabs = [
     { to: '/', label: t('nav.home'), icon: Home, end: true },
@@ -91,8 +95,10 @@ export const BottomNav: React.FC = () => {
             aria-expanded={drawerOpen}
             aria-current={isSecondaryRoute ? 'page' : undefined}
             className={cn(
-              'flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)] cursor-pointer',
-              (drawerOpen || isSecondaryRoute) && 'text-[var(--primary)]'
+              'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] transition-all cursor-pointer',
+              drawerOpen || isSecondaryRoute
+                ? 'bg-[var(--primary-soft)]/70 font-bold text-[var(--primary)]'
+                : 'font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)]'
             )}
           >
             <span

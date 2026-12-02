@@ -1,11 +1,25 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FeatureCollection, LineString, Polygon } from 'geojson';
-import { AlertTriangle, Compass, Info, Layers, LocateFixed, MapPin, Navigation, Shield, WifiOff, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  Compass,
+  Info,
+  Layers,
+  List,
+  LocateFixed,
+  Map as MapIcon,
+  MapPin,
+  Navigation,
+  Shield,
+  WifiOff,
+  X,
+} from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
 import { storage } from '../services/storage';
+import { cn } from '../lib/cn';
 import type {
   AreaAggregate,
   AreaType,
@@ -28,11 +42,14 @@ import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState, ErrorState } from '../components/domain/EmptyState';
 import { EmergencyNumbers } from '../components/domain/EmergencyNumbers';
 import { AreaLayer } from '../components/domain/heatmap/AreaLayer';
+import { AreaListView } from '../components/domain/heatmap/AreaListView';
 import { AreaSheet, type SelectedAreaInfo } from '../components/domain/heatmap/AreaSheet';
 import { HeatLegend } from '../components/domain/heatmap/HeatLegend';
 import { MapFilters } from '../components/domain/heatmap/MapFilters';
 import type { PoiLayerToggles } from '../components/domain/heatmap/PoiMarkersLayer';
 import { NearestStationsSheet } from '../components/domain/stations/NearestStationsSheet';
+import { StationFlagForm } from '../components/domain/stations/StationFlagForm';
+import { StationSheet } from '../components/domain/stations/StationSheet';
 
 const LazyPoiMarkersLayer = React.lazy(
   () => import('../components/domain/heatmap/PoiMarkersLayer')
@@ -43,25 +60,6 @@ const LazyPoiDrawer = React.lazy(
 const LazyPoiSheet = React.lazy(
   () => import('../components/domain/heatmap/PoiSheet')
 );
-
-const POI_LAYERS_STORAGE_KEY = 'amin_poi_layers';
-
-function readStoredPoiLayers(): PoiLayerToggles {
-  try {
-    const raw = localStorage.getItem(POI_LAYERS_STORAGE_KEY);
-    if (!raw) return { hospital: false, mosque: false, church: false };
-    const parsed = JSON.parse(raw) as Partial<PoiLayerToggles>;
-    return {
-      hospital: Boolean(parsed.hospital),
-      mosque: Boolean(parsed.mosque),
-      church: Boolean(parsed.church),
-    };
-  } catch {
-    return { hospital: false, mosque: false, church: false };
-  }
-}
-import { StationFlagForm } from '../components/domain/stations/StationFlagForm';
-import { StationSheet } from '../components/domain/stations/StationSheet';
 
 const PREVIEW_CITIES = [
   { id: 'Casablanca', fr: 'Casablanca', ar: 'الدار البيضاء' },
@@ -78,6 +76,7 @@ export const HeatMapScreen: React.FC = () => {
 
   const [selectedCity, setSelectedCity] = useState<PreviewCityId>('Casablanca');
   const [areaType] = useState<AreaType>('neighborhood');
+  const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [showNeighborhoods, setShowNeighborhoods] = useState(true);
   const [timeBucket, setTimeBucket] = useState<TimeBucketFilter>('all');
   const [windowRange, setWindowRange] = useState<RecencyWindow>('30d');
@@ -102,7 +101,7 @@ export const HeatMapScreen: React.FC = () => {
   const [stationSheetOpen, setStationSheetOpen] = useState(false);
 
   // Nearby places (Casablanca static POI overlay)
-  const [poiLayers, setPoiLayers] = useState<PoiLayerToggles>(() => readStoredPoiLayers());
+  const [poiLayers, setPoiLayers] = useState<PoiLayerToggles>(() => storage.getPoiLayers());
   const [pois, setPois] = useState<PoiRecord[]>([]);
   const [poisSample, setPoisSample] = useState(false);
   const [poiDrawerOpen, setPoiDrawerOpen] = useState(false);
@@ -112,11 +111,7 @@ export const HeatMapScreen: React.FC = () => {
   const anyPoiEnabled = poiLayers.hospital || poiLayers.mosque || poiLayers.church;
 
   useEffect(() => {
-    try {
-      localStorage.setItem(POI_LAYERS_STORAGE_KEY, JSON.stringify(poiLayers));
-    } catch {
-      // Ignore storage quota errors
-    }
+    storage.setPoiLayers(poiLayers);
   }, [poiLayers]);
 
   useEffect(() => {
@@ -286,6 +281,16 @@ export const HeatMapScreen: React.FC = () => {
     return new Set(plannedRoute.zones.map((z) => z.id));
   }, [plannedRoute]);
 
+  const listItems = useMemo<SelectedAreaInfo[]>(() => {
+    if (!neighborhoods) return [];
+    return neighborhoods.features.map((f) => ({
+      areaType: 'neighborhood',
+      areaId: f.properties.id,
+      name: language === 'ar' ? f.properties.name_ar : f.properties.name_fr,
+      stats: statsById.get(f.properties.id) ?? null,
+    }));
+  }, [neighborhoods, language, statsById]);
+
   const handleSelectArea = (area: SelectedAreaInfo) => {
     setSelectedArea(area);
     setSheetOpen(true);
@@ -385,10 +390,10 @@ export const HeatMapScreen: React.FC = () => {
   return (
     <div className="flex flex-col">
       {/* Single Compact 2-Row Frosted Header (~98 px) */}
-      <div className="sticky top-[58px] z-20 flex flex-col gap-1 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 py-1.5 backdrop-blur-md">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <h1 className="truncate text-[1.125rem] font-extrabold leading-tight text-[var(--text-primary)]">
+      <div className="sticky top-[calc(env(safe-area-inset-top,0px)+58px)] z-20 flex flex-col gap-1 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 py-1.5 backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+          <div className="flex items-center gap-1.5">
+            <h1 className="whitespace-nowrap text-[1.0625rem] font-extrabold leading-tight text-[var(--text-primary)]">
               {t('routes.title')}
             </h1>
             <select
@@ -401,7 +406,7 @@ export const HeatMapScreen: React.FC = () => {
                 setSelectedArea(null);
                 setSheetOpen(false);
               }}
-              className="inline-flex h-[38px] shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-0 text-[0.8125rem] leading-none font-bold text-[var(--primary)] cursor-pointer"
+              className="inline-flex h-[36px] shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0 text-[0.75rem] leading-none font-bold text-[var(--primary)] cursor-pointer"
             >
               {PREVIEW_CITIES.map((city) => (
                 <option key={city.id} value={city.id}>
@@ -410,6 +415,43 @@ export const HeatMapScreen: React.FC = () => {
               ))}
             </select>
           </div>
+
+          {isCasablanca && (
+            <div
+              role="group"
+              aria-label={t('heatmap.viewModes.label')}
+              className="inline-flex shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
+            >
+              <button
+                type="button"
+                aria-pressed={viewMode === 'map'}
+                onClick={() => setViewMode('map')}
+                className={cn(
+                  'inline-flex h-[32px] items-center gap-1 rounded-full px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
+                  viewMode === 'map'
+                    ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t('heatmap.viewModes.map')}</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === 'list'}
+                onClick={() => setViewMode('list')}
+                className={cn(
+                  'inline-flex h-[32px] items-center gap-1 rounded-full px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
+                  viewMode === 'list'
+                    ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t('heatmap.viewModes.list')}</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {!isLoading && !loadError && isCasablanca && (
@@ -481,6 +523,20 @@ export const HeatMapScreen: React.FC = () => {
             <div className="px-4">
               <Skeleton className="h-[370px] w-full rounded-[var(--radius-lg)]" />
             </div>
+          ) : viewMode === 'list' ? (
+            <div className="flex flex-col gap-2.5 px-4 pt-3">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setNearestSheetOpen(true)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-[0.8125rem] font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                >
+                  <LocateFixed className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                  <span>{t('stations.nearestBtn')}</span>
+                </button>
+              </div>
+              <AreaListView areas={listItems} onSelectArea={handleSelectArea} />
+            </div>
           ) : neighborhoods && streets ? (
             <AreaLayer
               areaType={areaType}
@@ -511,8 +567,8 @@ export const HeatMapScreen: React.FC = () => {
                     onClick={() => setPoiDrawerOpen(true)}
                     className={
                       anyPoiEnabled
-                        ? 'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-2.5 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
-                        : 'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
+                        ? 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-3 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
                     }
                   >
                     <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -524,8 +580,8 @@ export const HeatMapScreen: React.FC = () => {
                     onClick={handleToggleStations}
                     className={
                       showStations
-                        ? 'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-2.5 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
-                        : 'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
+                        ? 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-3 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
                     }
                   >
                     <Shield className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
@@ -537,8 +593,8 @@ export const HeatMapScreen: React.FC = () => {
                     onClick={handleToggleIncidents}
                     className={
                       showIncidents
-                        ? 'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-2.5 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
-                        : 'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
+                        ? 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-3 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
                     }
                   >
                     <AlertTriangle className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
@@ -547,7 +603,7 @@ export const HeatMapScreen: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setNearestSheetOpen(true)}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[0.75rem] font-bold text-[var(--text-primary)] shadow-sm hover:bg-[var(--bg-subtle)] cursor-pointer"
+                    className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.75rem] font-bold text-[var(--text-primary)] shadow-sm hover:bg-[var(--bg-subtle)] cursor-pointer"
                   >
                     <LocateFixed className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
                     <span>{t('stations.nearestBtn')}</span>
@@ -645,7 +701,7 @@ export const HeatMapScreen: React.FC = () => {
                     setFlagTargetStation(null);
                     setFlagSheetOpen(true);
                   }}
-                  className="text-[0.8125rem] font-semibold text-[var(--primary)] underline cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center px-3 text-[0.8125rem] font-semibold text-[var(--primary)] underline cursor-pointer"
                 >
                   {t('stations.reportMissingBtn')}
                 </button>

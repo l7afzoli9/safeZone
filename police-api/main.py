@@ -173,6 +173,15 @@ EXPLORER_HTML = """<!doctype html>
       const list = document.getElementById('list');
       list.innerHTML = '';
 
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       items.forEach(st => {
         const isGend = st.type === 'Gendarmerie Royale';
         const marker = L.circleMarker([st.latitude, st.longitude], {
@@ -182,15 +191,26 @@ EXPLORER_HTML = """<!doctype html>
           fillColor: isGend ? '#b45309' : '#0369a1',
           fillOpacity: 0.95,
         }).addTo(layerGroup);
-        marker.bindPopup(`<b>${st.name}</b><br/>${st.type} · ${st.distance_km} km<br/>${st.address}${st.phone ? '<br/>📞 ' + st.phone : ''}`);
+        marker.bindPopup(
+          `<b>${escapeHtml(st.name)}</b><br/>${escapeHtml(st.type)} · ${escapeHtml(st.distance_km)} km<br/>${escapeHtml(st.address)}${st.phone ? '<br/>📞 ' + escapeHtml(st.phone) : ''}`
+        );
 
         const card = document.createElement('div');
         card.className = 'card';
-        card.innerHTML = `
-          <span class="badge ${isGend ? 'gend' : ''}">${st.type}</span>
-          <strong style="display:block;margin-top:4px;font-size:13px">${st.name}</strong>
-          <div class="meta">${st.distance_km} km · ${st.address}</div>
-        `;
+
+        const badge = document.createElement('span');
+        badge.className = `badge ${isGend ? 'gend' : ''}`;
+        badge.textContent = st.type;
+
+        const title = document.createElement('strong');
+        title.style.cssText = 'display:block;margin-top:4px;font-size:13px';
+        title.textContent = st.name;
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = `${st.distance_km} km · ${st.address}`;
+
+        card.append(badge, title, meta);
         card.onclick = () => { map.setView([st.latitude, st.longitude], 15); marker.openPopup(); };
         list.appendChild(card);
       });

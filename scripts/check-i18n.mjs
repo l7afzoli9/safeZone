@@ -40,6 +40,21 @@ const referenceLocale = 'fr';
 const referenceKeys = keySets[referenceLocale];
 let hasError = false;
 
+function getValue(obj, pathStr) {
+  return pathStr.split('.').reduce(
+    (acc, key) => (acc && typeof acc === 'object' && key in acc ? acc[key] : undefined),
+    obj
+  );
+}
+
+function extractPlaceholders(value) {
+  if (typeof value !== 'string') return '';
+  return [...value.matchAll(/\{\{(\w+)\}\}/g)]
+    .map((m) => m[1])
+    .sort()
+    .join(',');
+}
+
 for (const locale of locales) {
   if (locale === referenceLocale) continue;
   const currentKeys = keySets[locale];
@@ -57,10 +72,37 @@ for (const locale of locales) {
     console.error(`[check:i18n] Unexpected extra keys in ${locale}.json (not in ${referenceLocale}.json):`);
     for (const k of extra) console.error(`  + ${k}`);
   }
+
+  for (const key of referenceKeys) {
+    if (!currentKeys.has(key)) continue;
+    const refVal = getValue(dicts[referenceLocale], key);
+    const curVal = getValue(dicts[locale], key);
+
+    if (Array.isArray(refVal) || Array.isArray(curVal)) {
+      if (!Array.isArray(refVal) || !Array.isArray(curVal) || refVal.length !== curVal.length) {
+        hasError = true;
+        console.error(
+          `[check:i18n] Array shape/length mismatch at "${key}" between ${referenceLocale} and ${locale}.`
+        );
+      }
+      continue;
+    }
+
+    const refPlaceholders = extractPlaceholders(refVal);
+    const curPlaceholders = extractPlaceholders(curVal);
+    if (refPlaceholders !== curPlaceholders) {
+      hasError = true;
+      console.error(
+        `[check:i18n] Placeholder mismatch at "${key}" in ${locale}.json: expected [${refPlaceholders}], got [${curPlaceholders}].`
+      );
+    }
+  }
 }
 
 if (hasError) {
   process.exit(1);
 }
 
-console.log(`[check:i18n] OK: ${locales.join(', ')} all have ${referenceKeys.size} matching keys.`);
+console.log(
+  `[check:i18n] OK: ${locales.join(', ')} all have ${referenceKeys.size} matching keys, array lengths, and placeholders.`
+);

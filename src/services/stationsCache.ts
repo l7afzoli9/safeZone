@@ -104,12 +104,39 @@ export function deriveCitiesFromCache(): CityStationCount[] {
     .sort((a, b) => b.station_count - a.station_count || a.city.localeCompare(b.city));
 }
 
-export function saveMockStationFlag(entry: Record<string, unknown>): void {
+export function readMockStationFlags(): Array<Record<string, unknown>> {
   try {
     const raw = localStorage.getItem(FLAGS_KEY);
-    const list = raw ? (JSON.parse(raw) as Record<string, unknown>[]) : [];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as Array<Record<string, unknown>>) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveMockStationFlag(entry: Record<string, unknown>): void {
+  try {
+    const list = readMockStationFlags();
     localStorage.setItem(FLAGS_KEY, JSON.stringify([entry, ...list].slice(0, 50)));
   } catch {
     // Ignore storage quota errors cleanly
+  }
+}
+
+export function clearStationsCacheAndFlags(): void {
+  try {
+    const keysToRemove: string[] = [FLAGS_KEY];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(CACHE_PREFIX)) {
+        keysToRemove.push(key);
+      }
+    }
+    for (const key of keysToRemove) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage access errors cleanly
   }
 }

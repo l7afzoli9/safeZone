@@ -297,4 +297,18 @@ describe('SafetyModePage, SafetyStatusCard & EmergencyContactsManager', () => {
     const stopSpy = vi.fn();
     resolveCam({ getTracks: () => [{ stop: stopSpy }] } as unknown as MediaStream);
   });
+
+  it('does not bypass the 800ms hold guard when /safety?level=red is opened directly without fromHold', () => {
+    const getUserMedia = vi.fn();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia },
+    });
+
+    renderSafetyApp('/safety?level=red');
+
+    expect(screen.getByRole('button', { name: /green/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /red/i })).toHaveAttribute('aria-pressed', 'false');
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
 });

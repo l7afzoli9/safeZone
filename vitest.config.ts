@@ -13,9 +13,10 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       include: [
-        'src/lib/emergency.ts',
-        'src/services/geo.ts',
-        'src/pages/SafetyModePage.tsx',
+        'src/lib/*.ts',
+        'src/services/*.ts',
+        'src/i18n/index.ts',
+        'src/pages/*.tsx',
         'src/components/domain/SafetyStatusCard.tsx',
         'src/components/domain/EmergencyContactsManager.tsx',
       ],

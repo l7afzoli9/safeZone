@@ -14,7 +14,6 @@ import { api } from '../../../services/api';
 import { getConsentedCurrentPosition } from '../../../services/geo';
 import type {
   CityStationCount,
-  NearestStationItem,
   StationRecord,
 } from '../../../types';
 import { Badge } from '../../ui/Badge';
@@ -30,6 +29,11 @@ import {
   getStationDisplayName,
   haversineMeters,
 } from './stationUtils';
+
+interface NearestStationItem {
+  station: StationRecord;
+  distanceMeters: number | null;
+}
 
 interface NearestStationsSheetProps {
   open: boolean;
@@ -65,14 +69,11 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
       .getCities()
       .then((list) => {
         setCities(list);
-        if (list.length > 0 && !selectedCity) {
-          setSelectedCity(list[0].city);
-        }
       })
       .catch(() => {
         // Offline city list still supports Casablanca default
       });
-  }, [open, selectedCity]);
+  }, [open]);
 
   const computeNearestFromPoint = useCallback(
     async (lat: number, lon: number, cityHint?: string) => {
@@ -154,19 +155,13 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
     try {
       const res = await api.getStations({ city });
       setFromCache(res.fromCache);
-      const top = res.stations.slice(0, 3);
-      if (top.length > 0) {
-        const refLat = top[0].latitude;
-        const refLng = top[0].longitude;
-        setItems(
-          top.map((station) => ({
-            station,
-            distanceMeters: haversineMeters(refLat, refLng, station.latitude, station.longitude),
-          }))
-        );
-      } else {
-        setItems([]);
-      }
+      const top = res.stations.slice(0, 5);
+      setItems(
+        top.map((station) => ({
+          station,
+          distanceMeters: null,
+        }))
+      );
     } catch {
       setError(true);
     } finally {
@@ -332,9 +327,11 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
                             )}
                             <span>{typeLabel}</span>
                           </Badge>
-                          <span className="tabular-nums text-[0.75rem] font-bold text-[var(--primary)]">
-                            {formatStationDistance(distanceMeters, language, t)}
-                          </span>
+                          {distanceMeters !== null && (
+                            <span className="tabular-nums text-[0.75rem] font-bold text-[var(--primary)]">
+                              {formatStationDistance(distanceMeters, language, t)}
+                            </span>
+                          )}
                         </div>
                         <p className="mt-1 truncate text-[0.9375rem] font-bold text-[var(--text-primary)]">
                           {name}
@@ -346,7 +343,7 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
                           <a
                             href={`tel:${station.phone.replace(/\s+/g, '')}`}
                             aria-label={station.phone}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--primary)]"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--primary)]"
                           >
                             <PhoneCall className="h-4 w-4" aria-hidden="true" />
                           </a>
@@ -356,7 +353,7 @@ export const NearestStationsSheet: React.FC<NearestStationsSheetProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={t('stations.navigateBtn')}
-                          className="inline-flex h-10 items-center gap-1 rounded-[var(--radius-md)] bg-[var(--primary)] px-3 text-[0.8125rem] font-bold text-[var(--primary-ink)] no-underline"
+                          className="inline-flex h-11 items-center gap-1 rounded-[var(--radius-md)] bg-[var(--primary)] px-3 text-[0.8125rem] font-bold text-[var(--primary-ink)] no-underline"
                         >
                           <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{t('stations.navigateBtn')}</span>

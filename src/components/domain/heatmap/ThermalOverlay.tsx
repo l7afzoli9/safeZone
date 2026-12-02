@@ -65,6 +65,8 @@ export const ThermalOverlay: React.FC<ThermalOverlayProps> = ({ points }) => {
 
     const lut = getThermalLut();
 
+    const THERMAL_SCALE = 0.5;
+
     const draw = () => {
       const size = map.getSize();
       if (size.x <= 0 || size.y <= 0) return;
@@ -72,42 +74,49 @@ export const ThermalOverlay: React.FC<ThermalOverlayProps> = ({ points }) => {
       const topLeft = map.containerPointToLayerPoint([0, 0]);
       L.DomUtil.setPosition(canvas, topLeft);
 
-      if (canvas.width !== size.x || canvas.height !== size.y) {
-        canvas.width = size.x;
-        canvas.height = size.y;
+      const scaledW = Math.max(1, Math.ceil(size.x * THERMAL_SCALE));
+      const scaledH = Math.max(1, Math.ceil(size.y * THERMAL_SCALE));
+
+      if (canvas.width !== scaledW || canvas.height !== scaledH) {
+        canvas.width = scaledW;
+        canvas.height = scaledH;
       }
+      canvas.style.width = `${size.x}px`;
+      canvas.style.height = `${size.y}px`;
 
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      ctx.clearRect(0, 0, size.x, size.y);
+      ctx.clearRect(0, 0, scaledW, scaledH);
       if (points.length === 0) return;
 
       const zoom = map.getZoom();
-      const radius = Math.max(24, Math.min(72, 42 * Math.pow(1.22, zoom - 13)));
+      const radius = Math.max(24, Math.min(72, 42 * Math.pow(1.22, zoom - 13))) * THERMAL_SCALE;
 
       for (const pt of points) {
-        const p = map.latLngToContainerPoint([pt.lat, pt.lng]);
+        const raw = map.latLngToContainerPoint([pt.lat, pt.lng]);
+        const px = raw.x * THERMAL_SCALE;
+        const py = raw.y * THERMAL_SCALE;
         if (
-          p.x < -radius ||
-          p.y < -radius ||
-          p.x > size.x + radius ||
-          p.y > size.y + radius
+          px < -radius ||
+          py < -radius ||
+          px > scaledW + radius ||
+          py > scaledH + radius
         ) {
           continue;
         }
-        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+        const grad = ctx.createRadialGradient(px, py, 0, px, py, radius);
         const alpha = Math.max(0.15, Math.min(0.95, pt.weight));
         grad.addColorStop(0, `rgba(0, 0, 0, ${alpha})`);
         grad.addColorStop(0.55, `rgba(0, 0, 0, ${alpha * 0.45})`);
         grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      const img = ctx.getImageData(0, 0, size.x, size.y);
+      const img = ctx.getImageData(0, 0, scaledW, scaledH);
       const data = img.data;
       for (let i = 0; i < data.length; i += 4) {
         const a = data[i + 3];

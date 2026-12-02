@@ -153,11 +153,23 @@ export interface CreateReportInput {
   time_bucket: TimeBucket;
 }
 
+export interface PoiLayerPreferences {
+  hospital: boolean;
+  mosque: boolean;
+  church: boolean;
+}
+
 export interface ExportedUserData {
   exported_at: string;
   schema_version: string;
   session: UserSession;
   submitted_reports: IncidentReport[];
+  safety_contacts: SafetyContact[];
+  report_votes: Record<string, VoteChoice>;
+  recent_paths: string[];
+  recent_places_5d: RecentPlaceEntry[];
+  station_flags: Array<Record<string, unknown>>;
+  poi_layers: PoiLayerPreferences;
 }
 
 export type OsmType = 'node' | 'way' | 'relation';

@@ -177,7 +177,7 @@ export const EmergencyContactsManager: React.FC<EmergencyContactsManagerProps> =
                     type="button"
                     onClick={() => startEdit(c)}
                     aria-label={t('safetyStatus.editContactAria', { name: c.name })}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--primary)] cursor-pointer"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--primary)] cursor-pointer"
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -185,7 +185,7 @@ export const EmergencyContactsManager: React.FC<EmergencyContactsManagerProps> =
                     type="button"
                     onClick={() => handleDelete(c.id)}
                     aria-label={t('common.delete')}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-red-500 cursor-pointer"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--alert)] cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>

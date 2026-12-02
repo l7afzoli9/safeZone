@@ -40,7 +40,7 @@
   --bg-surface: #FFFFFF;
   --bg-elevated: #FFFFFF;
   --bg-subtle: #EAE7DF;
-  --bg-glass: rgba(247, 246, 242, 0.86);
+  --bg-glass: rgba(243, 246, 247, 0.88);
 
   --text-primary: #132229;
   --text-secondary: #445760;
@@ -54,7 +54,18 @@
 
   --warning-soft: #F1F5F9;
   --warning-ink: #734400;
-  --warning-border: #E8CF99;
+  --warning-border: #CBD5E1;
+
+  /* Semantic Safety Statuses */
+  --status-clear: #047857;
+  --status-clear-soft: #E6F4EE;
+  --status-clear-ink: #065F46;
+  --status-clear-border: #A7D7C0;
+
+  --status-vigilant: #B45309;
+  --status-vigilant-soft: #FEF3C7;
+  --status-vigilant-ink: #78350F;
+  --status-vigilant-border: #E8C77B;
 
   /* Restrained Coral strictly for emergency / alert actions */
   --alert: #BD3B33;
@@ -73,7 +84,7 @@
   --focus-ring: var(--teal-700);
 
   --hero-gradient: linear-gradient(155deg, #0E5A63 0%, #0A434A 100%);
-  --onboarding-gradient: linear-gradient(180deg, #E8F4F5 0%, #F7F6F2 100%);
+  --onboarding-gradient: linear-gradient(180deg, #E8F4F5 0%, #F3F6F7 100%);
   --shadow-card: 0 1px 2px rgba(19, 34, 41, 0.04), 0 6px 16px rgba(19, 34, 41, 0.04);
   --shadow-elevated: 0 10px 28px rgba(19, 34, 41, 0.12);
 }
@@ -100,6 +111,16 @@
   --warning-soft: #2B2010;
   --warning-ink: #F3B85A;
   --warning-border: #59431F;
+
+  --status-clear: #34D399;
+  --status-clear-soft: #112A22;
+  --status-clear-ink: #6EE7B7;
+  --status-clear-border: #235340;
+
+  --status-vigilant: #FBBF24;
+  --status-vigilant-soft: #2B2010;
+  --status-vigilant-ink: #FDE68A;
+  --status-vigilant-border: #59431F;
 
   --alert: #C7433A;
   --alert-hover: #D65249;

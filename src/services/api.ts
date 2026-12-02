@@ -30,6 +30,7 @@ import {
   deriveCitiesFromCache,
   readAllCachedStations,
   readCachedCityStations,
+  readMockStationFlags,
   saveMockStationFlag,
   writeCachedCityStations,
   writeStationsGroupedByCity,
@@ -504,9 +505,15 @@ export const api = {
     const session = await this.getSession();
     return {
       exported_at: new Date().toISOString(),
-      schema_version: '1.3.0',
+      schema_version: '1.4.0',
       session,
       submitted_reports: storage.getUserReports(),
+      safety_contacts: storage.getSafetyContacts(),
+      report_votes: storage.getReportVotes(),
+      recent_paths: storage.getRecentPathZoneIds(),
+      recent_places_5d: storage.getRecentPlaces5Days(),
+      station_flags: readMockStationFlags(),
+      poi_layers: storage.getPoiLayers(),
     };
   },
 
