@@ -123,14 +123,14 @@ export const HomePage: React.FC = () => {
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <h1 className="text-[1.25rem] font-extrabold leading-snug text-white">
+              <h1 className="text-[1.25rem] font-extrabold leading-snug tracking-tight text-white">
                 {t('home.quickReportTitle')}
               </h1>
               <p className="mt-1 text-[0.875rem] leading-relaxed text-white/90">
                 {t('home.quickReportDesc')}
               </p>
             </div>
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/20 text-white">
               <Flag className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
@@ -140,7 +140,7 @@ export const HomePage: React.FC = () => {
             size="md"
             fullWidth
             onClick={() => navigate('/report')}
-            className="mt-4 bg-white text-[var(--teal-700)] hover:bg-white/95 hover:text-[var(--teal-800)]"
+            className="mt-4 bg-white text-[var(--teal-700)] shadow-xs hover:bg-white/95 hover:text-[var(--teal-800)]"
           >
             <Flag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <span>{t('home.quickReportCta')}</span>
