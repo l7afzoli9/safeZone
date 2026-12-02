@@ -459,5 +459,18 @@
       "back": "arrière"
     },
     "shareUnavailable": "Le partage de fichiers n’est pas disponible dans ce navigateur."
+  },
+  "pois": {
+    "layerTitle": "Lieux à proximité",
+    "hospitals": "Hôpitaux",
+    "mosques": "Mosquées",
+    "churches": "Églises",
+    "hospitalSingular": "Hôpital",
+    "mosqueSingular": "Mosquée",
+    "churchSingular": "Église",
+    "publicSubtype": "Public",
+    "listTitle": "Lieux affichés ({{count}})",
+    "emptyList": "Aucun lieu sélectionné.",
+    "sampleBadge": "Aperçu"
   }
 }

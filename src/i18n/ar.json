@@ -459,5 +459,18 @@
       "back": "الخلفية"
     },
     "shareUnavailable": "مشاركة الملفات غير مدعومة في هذا المتصفح."
+  },
+  "pois": {
+    "layerTitle": "أماكن قريبة",
+    "hospitals": "مستشفيات",
+    "mosques": "مساجد",
+    "churches": "كنائس",
+    "hospitalSingular": "مستشفى",
+    "mosqueSingular": "مسجد",
+    "churchSingular": "كنيسة",
+    "publicSubtype": "عمومي",
+    "listTitle": "الأماكن المعروضة ({{count}})",
+    "emptyList": "لم يتم اختيار أي مكان.",
+    "sampleBadge": "معاينة"
   }
 }

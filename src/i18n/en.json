@@ -459,5 +459,18 @@
       "back": "back"
     },
     "shareUnavailable": "File sharing is not supported in this browser."
+  },
+  "pois": {
+    "layerTitle": "Nearby places",
+    "hospitals": "Hospitals",
+    "mosques": "Mosques",
+    "churches": "Churches",
+    "hospitalSingular": "Hospital",
+    "mosqueSingular": "Mosque",
+    "churchSingular": "Church",
+    "publicSubtype": "Public",
+    "listTitle": "Displayed places ({{count}})",
+    "emptyList": "No places selected.",
+    "sampleBadge": "Preview"
   }
 }

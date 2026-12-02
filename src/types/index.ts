@@ -228,3 +228,16 @@ export interface RecentPlaceEntry {
   lng?: number;
   visitedAt: string;
 }
+
+export type PoiCategory = 'hospital' | 'mosque' | 'church';
+
+export interface PoiRecord {
+  id: string;
+  category: PoiCategory;
+  subtype?: string;
+  name: string;
+  name_ar?: string;
+  lat: number;
+  lng: number;
+  address?: string;
+}

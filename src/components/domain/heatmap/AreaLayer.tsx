@@ -48,6 +48,7 @@ interface AreaLayerProps {
   onTileFailure?: () => void;
   onBasemapCachedOfflineChange?: (cached: boolean) => void;
   topStartOverlay?: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 const FitBoundsHelper: React.FC<{
@@ -107,6 +108,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   onTileFailure,
   onBasemapCachedOfflineChange,
   topStartOverlay,
+  children,
 }) => {
   const { language, dir, t, formatNumber } = useI18n();
   const { resolvedTheme } = useTheme();
@@ -597,6 +599,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
           streets={streets}
           zones={zones}
         />
+        {children}
       </MapContainer>
 
       <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-[500] flex flex-wrap items-center justify-end gap-1.5">
