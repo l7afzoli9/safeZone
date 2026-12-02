@@ -48,9 +48,9 @@ export const BottomNav: React.FC = () => {
     <>
       <nav
         aria-label={t('app.name')}
-        className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] border-t border-[var(--border-subtle)] bg-[var(--bg-glass)] pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md"
+        className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] rounded-t-[20px] border-t border-[var(--border-subtle)] bg-[var(--bg-glass)] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-6px_24px_-8px_rgba(14,90,99,0.12)] backdrop-blur-md"
       >
-        <div className="grid grid-cols-5 items-stretch px-1.5 py-1">
+        <div className="grid grid-cols-5 items-stretch px-2 py-1.5">
           {primaryTabs.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -58,10 +58,10 @@ export const BottomNav: React.FC = () => {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] font-semibold transition-colors',
+                  'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-[0.75rem] transition-all',
                   isActive
-                    ? 'text-[var(--primary)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--primary-soft)]/70 font-bold text-[var(--primary)]'
+                    : 'font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)]'
                 )
               }
             >
