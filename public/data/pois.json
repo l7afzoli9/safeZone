@@ -1,145 +1,1668 @@
 {
-  "_sample": true,
-  "generated_at": "2026-12-02T01:38:27.202Z",
+  "_sample": false,
+  "generated_at": "2026-12-02T02:12:47.457Z",
   "pois": [
     {
-      "id": "osm-w100001",
-      "category": "hospital",
-      "subtype": "public",
-      "name": "CHU Ibn Rochd",
-      "name_ar": "المركز الاستشفائي الجامعي ابن رشد",
-      "lat": 33.58361,
-      "lng": -7.62139,
-      "address": "1 Rue des Hôpitaux, Casablanca"
+      "id": "osm-n1080309895",
+      "category": "mosque",
+      "name": "Mosquée",
+      "lat": 33.52788,
+      "lng": -7.79434
     },
     {
-      "id": "osm-w100002",
-      "category": "hospital",
-      "subtype": "public",
-      "name": "Hôpital Mohammed V",
-      "name_ar": "مستشفى محمد الخامس",
-      "lat": 33.59194,
-      "lng": -7.57583,
-      "address": "Hay Mohammadi, Casablanca"
+      "id": "osm-n2052341017",
+      "category": "church",
+      "name": "Église orthodoxe russe de la Dormition",
+      "name_ar": "الكنيسة الروسية الأرثوذكسية",
+      "lat": 33.58202,
+      "lng": -7.62263,
+      "address": "Rue Blida"
     },
     {
-      "id": "osm-w100003",
-      "category": "hospital",
-      "subtype": "public",
-      "name": "Hôpital Al Hassani",
-      "name_ar": "مستشفى الحسني",
-      "lat": 33.55389,
-      "lng": -7.66944,
-      "address": "Hay Hassani, Casablanca"
+      "id": "osm-n2052347007",
+      "category": "church",
+      "name": "Eglise orthodoxe grecque",
+      "lat": 33.582,
+      "lng": -7.61349,
+      "address": "Rue Hatim El Assam"
     },
     {
-      "id": "osm-w100004",
-      "category": "hospital",
-      "name": "Hôpital Cheikh Khalifa",
-      "name_ar": "مستشفى الشيخ خليفة",
-      "lat": 33.54194,
-      "lng": -7.66806,
-      "address": "Boul. Mohammed Taïeb Naciri, Casablanca"
+      "id": "osm-n2186551374",
+      "category": "mosque",
+      "name": "Jamaa Lakdim",
+      "name_ar": "الجامع القديم",
+      "lat": 33.55312,
+      "lng": -7.5998
     },
     {
-      "id": "osm-w100005",
+      "id": "osm-n2378015034",
+      "category": "mosque",
+      "name": "mosquée al ahali",
+      "lat": 33.51568,
+      "lng": -7.65398
+    },
+    {
+      "id": "osm-n2378015035",
+      "category": "mosque",
+      "name": "Mosquée attawba",
+      "lat": 33.51037,
+      "lng": -7.64834
+    },
+    {
+      "id": "osm-n2507761145",
+      "category": "church",
+      "name": "Église du Christ-Roi",
+      "lat": 33.58135,
+      "lng": -7.62478
+    },
+    {
+      "id": "osm-n2711741029",
+      "category": "mosque",
+      "name": "Mosquée Al Hassanin",
+      "lat": 33.57895,
+      "lng": -7.63764,
+      "address": "Rue de Nabouls"
+    },
+    {
+      "id": "osm-n2902579703",
+      "category": "hospital",
+      "name": "Centre consultation et traitement dentaires",
+      "lat": 33.57308,
+      "lng": -7.6206
+    },
+    {
+      "id": "osm-n2916737111",
+      "category": "mosque",
+      "name": "Mosquée Bir Anzarane",
+      "lat": 33.58104,
+      "lng": -7.63784
+    },
+    {
+      "id": "osm-n3935692940",
+      "category": "mosque",
+      "name": "Mosquée",
+      "name_ar": "مسجد",
+      "lat": 33.68842,
+      "lng": -7.40183
+    },
+    {
+      "id": "osm-n3954507772",
+      "category": "mosque",
+      "name": "مسجد سيدي مسعود",
+      "lat": 33.51574,
+      "lng": -7.62817
+    },
+    {
+      "id": "osm-n4057991325",
+      "category": "hospital",
+      "name": "Hôpital Sidi Othmane",
+      "lat": 33.55854,
+      "lng": -7.5733
+    },
+    {
+      "id": "osm-n4193615513",
+      "category": "mosque",
+      "name": "Mosquée d'Afghanistan",
+      "name_ar": "مسجد أفغانستان",
+      "lat": 33.5731,
+      "lng": -7.67348
+    },
+    {
+      "id": "osm-n4424973392",
+      "category": "mosque",
+      "name": "Mosquée Omar ibn Al-Khattab",
+      "name_ar": "مسجد عمر بن الخطاب",
+      "lat": 33.56856,
+      "lng": -7.55323,
+      "address": "حي السدري مجموعة 2"
+    },
+    {
+      "id": "osm-n4532801295",
+      "category": "mosque",
+      "name": "مسجد النور",
+      "name_ar": "مسجد النور",
+      "lat": 33.56916,
+      "lng": -7.64738
+    },
+    {
+      "id": "osm-n4547898091",
+      "category": "mosque",
+      "name": "مسجد الشهداء",
+      "name_ar": "مسجد الشهداء",
+      "lat": 33.5741,
+      "lng": -7.5727
+    },
+    {
+      "id": "osm-n4579570989",
+      "category": "mosque",
+      "name": "Mosquée d'Algérie",
+      "name_ar": "مسجد",
+      "lat": 33.6106,
+      "lng": -7.49703
+    },
+    {
+      "id": "osm-n4588766610",
+      "category": "mosque",
+      "name": "Mosquée Abu Bakr",
+      "name_ar": "مسجد أبو بكر",
+      "lat": 33.5394,
+      "lng": -7.58321,
+      "address": "Bd d'Amgala"
+    },
+    {
+      "id": "osm-n4661852247",
+      "category": "mosque",
+      "name": "Mosquée Derb El Houria",
+      "name_ar": "مسجد درب الحرية",
+      "lat": 33.57652,
+      "lng": -7.67367
+    },
+    {
+      "id": "osm-n4702443154",
+      "category": "mosque",
+      "name": "Masjid al-Forkan",
+      "lat": 33.59493,
+      "lng": -7.55866
+    },
+    {
+      "id": "osm-n5079520278",
+      "category": "mosque",
+      "name": "Mosquée de Lissasfa",
+      "lat": 33.53464,
+      "lng": -7.66977
+    },
+    {
+      "id": "osm-n5467140343",
+      "category": "mosque",
+      "name": "Mosqué IDRIS",
+      "lat": 33.55681,
+      "lng": -7.69007
+    },
+    {
+      "id": "osm-n5636207705",
+      "category": "hospital",
+      "name": "Clinique les princes",
+      "name_ar": "مصحة الأمراء",
+      "lat": 33.58786,
+      "lng": -7.61957,
+      "address": "Rue Allal Al Fassi"
+    },
+    {
+      "id": "osm-n5676756464",
+      "category": "mosque",
+      "name": "مسجد ديار السلام",
+      "lat": 33.56961,
+      "lng": -7.56362
+    },
+    {
+      "id": "osm-n6411403481",
+      "category": "hospital",
+      "name": "Laboratory",
+      "lat": 33.5355,
+      "lng": -7.72562
+    },
+    {
+      "id": "osm-n6782582288",
+      "category": "mosque",
+      "name": "مسجد الكرم",
+      "name_ar": "مسجد الكرم",
+      "lat": 33.5978,
+      "lng": -7.51053
+    },
+    {
+      "id": "osm-n6791443385",
+      "category": "mosque",
+      "name": "مسجد الفردوس",
+      "name_ar": "مسجد الفردوس",
+      "lat": 33.60236,
+      "lng": -7.51051
+    },
+    {
+      "id": "osm-n7168679411",
+      "category": "hospital",
+      "name": "Hospital CNSS",
+      "lat": 33.61075,
+      "lng": -7.5008
+    },
+    {
+      "id": "osm-n7728916299",
+      "category": "hospital",
+      "name": "Urgences",
+      "lat": 33.54918,
+      "lng": -7.4853,
+      "address": "Bd Attawhid"
+    },
+    {
+      "id": "osm-n8296472046",
+      "category": "mosque",
+      "name": "Mosquée Muhammad Al Mustapha",
+      "lat": 33.51936,
+      "lng": -7.82476
+    },
+    {
+      "id": "osm-n8756483701",
+      "category": "mosque",
+      "name": "Mosquée Universitaire",
+      "lat": 33.54386,
+      "lng": -7.65968,
+      "address": "Route Ancienne"
+    },
+    {
+      "id": "osm-n9613551606",
+      "category": "hospital",
+      "name": "Clinical Les Fleurs",
+      "lat": 33.58159,
+      "lng": -7.62202
+    },
+    {
+      "id": "osm-n9613551609",
+      "category": "mosque",
+      "name": "Marabout Sidi Mohamed Mers Sultan",
+      "lat": 33.58145,
+      "lng": -7.62249
+    },
+    {
+      "id": "osm-n9621212190",
+      "category": "mosque",
+      "name": "Mosquée Lahlou",
+      "lat": 33.57983,
+      "lng": -7.62357
+    },
+    {
+      "id": "osm-n11045850259",
+      "category": "hospital",
+      "name": "Kiné oum & co",
+      "lat": 33.54031,
+      "lng": -7.55099,
+      "address": "Rue 18 زنقة"
+    },
+    {
+      "id": "osm-n11214370265",
+      "category": "hospital",
+      "name": "مستشفى مولاي الحسن",
+      "lat": 33.6046,
+      "lng": -7.63403
+    },
+    {
+      "id": "osm-n11228764508",
+      "category": "mosque",
+      "name": "مسجد درب السبليون",
+      "lat": 33.57518,
+      "lng": -7.59954
+    },
+    {
+      "id": "osm-n11228778836",
+      "category": "mosque",
+      "name": "الزاوية الكركرية",
+      "lat": 33.5826,
+      "lng": -7.58062
+    },
+    {
+      "id": "osm-n11228792063",
+      "category": "mosque",
+      "name": "مسجد عبد الرحمن",
+      "lat": 33.56816,
+      "lng": -7.57893
+    },
+    {
+      "id": "osm-n11228805184",
+      "category": "mosque",
+      "name": "مسجد باب الرحمان",
+      "lat": 33.56465,
+      "lng": -7.62475
+    },
+    {
+      "id": "osm-n11228805549",
+      "category": "mosque",
+      "name": "مسجد المدينة",
+      "lat": 33.58703,
+      "lng": -7.61656
+    },
+    {
+      "id": "osm-n11432838519",
+      "category": "mosque",
+      "name": "مسجد بدر",
+      "lat": 33.57067,
+      "lng": -7.47055
+    },
+    {
+      "id": "osm-n11526079937",
+      "category": "mosque",
+      "name": "مسجد حديقة العنترية",
+      "lat": 33.58654,
+      "lng": -7.54481
+    },
+    {
+      "id": "osm-n12915652612",
+      "category": "hospital",
+      "name": "Hôpital Privé International de Casablanca",
+      "name_ar": "المستشفى الخاص الدولي للدار البيضاء",
+      "lat": 33.58198,
+      "lng": -7.64031
+    },
+    {
+      "id": "osm-n13006074098",
+      "category": "hospital",
+      "name": "Groupe Akdital",
+      "lat": 33.56068,
+      "lng": -7.62933
+    },
+    {
+      "id": "osm-n13179386469",
+      "category": "hospital",
+      "name": "Clinique Attal",
+      "lat": 33.55864,
+      "lng": -7.63768,
+      "address": "Boulevard Abderrahim Bouabid"
+    },
+    {
+      "id": "osm-n13205221671",
+      "category": "hospital",
+      "name": "Clinique Socrate",
+      "lat": 33.57881,
+      "lng": -7.6472,
+      "address": "Rue Ibnou Majat"
+    },
+    {
+      "id": "osm-n13365630026",
+      "category": "church",
+      "name": "Église Notre Dame de Lourdes",
+      "name_ar": "كاتدرائية سيدة لورد",
+      "lat": 33.5827,
+      "lng": -7.61574,
+      "address": "Boulevard Mohamed Zerktouni"
+    },
+    {
+      "id": "osm-n13920299775",
+      "category": "hospital",
+      "name": "Clinique Taha",
+      "name_ar": "مصحة طه",
+      "lat": 33.55593,
+      "lng": -7.62577
+    },
+    {
+      "id": "osm-w105623040",
+      "category": "mosque",
+      "name": "مسجد المنار",
+      "lat": 33.60477,
+      "lng": -7.65197
+    },
+    {
+      "id": "osm-w150779200",
       "category": "hospital",
       "subtype": "public",
+      "name": "Centre Hospitalier Universitaire Ibn Rochd",
+      "name_ar": "المركز الإستشفائي الجامعي إبن رشد",
+      "lat": 33.57891,
+      "lng": -7.62155
+    },
+    {
+      "id": "osm-w222803836",
+      "category": "mosque",
+      "name": "Mosquée essouna",
+      "name_ar": "مسجد السنة",
+      "lat": 33.56161,
+      "lng": -7.60957,
+      "address": "Avenue 2 Mars شارع 2 مارس"
+    },
+    {
+      "id": "osm-w229704511",
+      "category": "hospital",
+      "subtype": "public",
+      "name": "Polyclinique CNSS Ziraoui",
+      "lat": 33.59435,
+      "lng": -7.63563
+    },
+    {
+      "id": "osm-w231271840",
+      "category": "mosque",
+      "name": "Mosquée Tunis",
+      "lat": 33.51466,
+      "lng": -7.65396
+    },
+    {
+      "id": "osm-w243430553",
+      "category": "hospital",
+      "name": "Clinique Le Littoral",
+      "lat": 33.58124,
+      "lng": -7.67518
+    },
+    {
+      "id": "osm-w243785430",
+      "category": "mosque",
+      "name": "Mosquée Ali Ibn Abi Talib",
+      "lat": 33.56179,
+      "lng": -7.56124
+    },
+    {
+      "id": "osm-w243914291",
+      "category": "mosque",
+      "name": "Masjid Arrahmane",
+      "lat": 33.5615,
+      "lng": -7.55634
+    },
+    {
+      "id": "osm-w250426643",
+      "category": "hospital",
+      "name": "Hopital 20 Aout",
+      "lat": 33.57514,
+      "lng": -7.62102
+    },
+    {
+      "id": "osm-w264643479",
+      "category": "hospital",
+      "name": "Hopital 20 Aout",
+      "lat": 33.57463,
+      "lng": -7.61968
+    },
+    {
+      "id": "osm-w286685403",
+      "category": "hospital",
+      "name": "Polyclinique de la Sécurité sociale",
+      "lat": 33.57085,
+      "lng": -7.62296
+    },
+    {
+      "id": "osm-w299269975",
+      "category": "hospital",
+      "name": "Clinique El Amine",
+      "lat": 33.57041,
+      "lng": -7.62049
+    },
+    {
+      "id": "osm-w307922875",
+      "category": "mosque",
+      "name": "Mosquée Al Fath",
+      "lat": 33.57458,
+      "lng": -7.51692
+    },
+    {
+      "id": "osm-w335377962",
+      "category": "mosque",
+      "name": "مسجد عكاشة",
+      "lat": 33.56,
+      "lng": -7.58036
+    },
+    {
+      "id": "osm-w338746118",
+      "category": "mosque",
+      "name": "Mosquee Ad Doha",
+      "lat": 33.57034,
+      "lng": -7.6365,
+      "address": "Boulevard Stendhal"
+    },
+    {
+      "id": "osm-w391660180",
+      "category": "mosque",
+      "name": "Mosqué al saoud 1",
+      "lat": 33.45353,
+      "lng": -7.65063
+    },
+    {
+      "id": "osm-w397657657",
+      "category": "hospital",
+      "name": "Hôpital du Cheikh Khalifa Ben Zayd Al-Nahyan",
+      "lat": 33.55238,
+      "lng": -7.66793,
+      "address": "Avenue Mohamed Taib Naciri"
+    },
+    {
+      "id": "osm-w403382636",
+      "category": "mosque",
+      "name": "mosquée Pakistan",
+      "name_ar": "مسجد الباكستان",
+      "lat": 33.5598,
+      "lng": -7.57097
+    },
+    {
+      "id": "osm-w414882737",
+      "category": "mosque",
+      "name": "Mosquée Ashokr",
+      "name_ar": "مسجد الشكر",
+      "lat": 33.57687,
+      "lng": -7.65082,
+      "address": "Rue Abou Hassan Assaghir"
+    },
+    {
+      "id": "osm-w417421804",
+      "category": "mosque",
+      "name": "Mosquée Al Hoda",
+      "lat": 33.56971,
+      "lng": -7.61115,
+      "address": "Boulevard Lamartine"
+    },
+    {
+      "id": "osm-w417863861",
+      "category": "mosque",
+      "name": "Masjid Dar al-Aman",
+      "name_ar": "مسجد دار الامان",
+      "lat": 33.5914,
+      "lng": -7.55542
+    },
+    {
+      "id": "osm-w417980046",
+      "category": "mosque",
+      "name": "مسجد حي الرجاء",
+      "lat": 33.56606,
+      "lng": -7.61707,
+      "address": "Rue Raghab"
+    },
+    {
+      "id": "osm-w419332589",
+      "category": "church",
+      "name": "Eglise Evangélique Au Maroc (CIPC)",
+      "lat": 33.59543,
+      "lng": -7.60558
+    },
+    {
+      "id": "osm-w419332738",
+      "category": "mosque",
+      "name": "Mosquée Mohamed VI",
+      "name_ar": "مسجد محمد السادس",
+      "lat": 33.58583,
+      "lng": -7.60916,
+      "address": "Rue Jordanie"
+    },
+    {
+      "id": "osm-w419591800",
+      "category": "mosque",
+      "name": "Mosquée Al Bathae",
+      "lat": 33.56665,
+      "lng": -7.6437,
+      "address": "Route Al Jamiaa"
+    },
+    {
+      "id": "osm-w419755499",
+      "category": "church",
+      "name": "Eglise Carmel saint Joseph",
+      "lat": 33.55789,
+      "lng": -7.63715
+    },
+    {
+      "id": "osm-w419806431",
+      "category": "church",
+      "name": "Notre Dame de Guadalupe",
+      "name_ar": "سيدة غوادالوبي",
+      "lat": 33.57687,
+      "lng": -7.65784
+    },
+    {
+      "id": "osm-w420122924",
+      "category": "hospital",
+      "name": "Clinique Californie",
+      "lat": 33.54666,
+      "lng": -7.63085,
+      "address": "Boulevard Panoramique"
+    },
+    {
+      "id": "osm-w420358042",
+      "category": "mosque",
+      "name": "مسجد بسم الله",
+      "lat": 33.5736,
+      "lng": -7.5809
+    },
+    {
+      "id": "osm-w420406847",
+      "category": "mosque",
+      "name": "مسجد التوفيق",
+      "lat": 33.56445,
+      "lng": -7.53473
+    },
+    {
+      "id": "osm-w420411962",
+      "category": "mosque",
+      "name": "مسجد مولاي رشيد",
+      "lat": 33.57003,
+      "lng": -7.52816
+    },
+    {
+      "id": "osm-w420628041",
+      "category": "mosque",
+      "name": "مسجد الأربعين",
+      "lat": 33.571,
+      "lng": -7.58852,
+      "address": "Rue 55"
+    },
+    {
+      "id": "osm-w420651760",
+      "category": "mosque",
+      "name": "مسجد مقداد الحريزي",
+      "lat": 33.53644,
+      "lng": -7.57218
+    },
+    {
+      "id": "osm-w421340724",
+      "category": "mosque",
+      "name": "مسجد الخير",
+      "lat": 33.55215,
+      "lng": -7.59341
+    },
+    {
+      "id": "osm-w421340732",
+      "category": "mosque",
+      "name": "مسجد الفتح",
+      "lat": 33.5505,
+      "lng": -7.58977
+    },
+    {
+      "id": "osm-w421345994",
+      "category": "mosque",
+      "name": "مسجد السلام",
+      "lat": 33.56605,
+      "lng": -7.55985
+    },
+    {
+      "id": "osm-w421346004",
+      "category": "mosque",
+      "name": "مسجد القدس",
+      "lat": 33.54022,
+      "lng": -7.57639
+    },
+    {
+      "id": "osm-w424324240",
+      "category": "hospital",
+      "name": "Hôpital Sekkat",
+      "lat": 33.54605,
+      "lng": -7.5886
+    },
+    {
+      "id": "osm-w425094826",
+      "category": "hospital",
+      "name": "Centre de Santé Derb el Kheir",
+      "lat": 33.54983,
+      "lng": -7.59137
+    },
+    {
+      "id": "osm-w425095787",
+      "category": "mosque",
+      "name": "Mosquée Tarik",
+      "name_ar": "مسجد طارق",
+      "lat": 33.60791,
+      "lng": -7.51416
+    },
+    {
+      "id": "osm-w430965117",
+      "category": "hospital",
+      "name": "Polyclinique ِCNSS Sidi Bernoussi",
+      "name_ar": "Polyclinique ِCNSS Sidi Bernoussi",
+      "lat": 33.61075,
+      "lng": -7.5008,
+      "address": "Boulevard Bensaid Salah Mohamed"
+    },
+    {
+      "id": "osm-w444127959",
+      "category": "mosque",
+      "name": "مسجد سلسبيل",
+      "lat": 33.59914,
+      "lng": -7.56706
+    },
+    {
+      "id": "osm-w455542419",
+      "category": "mosque",
+      "name": "Masjid Al Doha",
+      "lat": 33.59887,
+      "lng": -7.5222
+    },
+    {
+      "id": "osm-w456649932",
+      "category": "mosque",
+      "name": "Masjid ar- Rahma",
+      "name_ar": "مسجد الرحمة",
+      "lat": 33.59277,
+      "lng": -7.51476
+    },
+    {
+      "id": "osm-w456650251",
+      "category": "mosque",
+      "name": "Masjid Al Ikhlas",
+      "lat": 33.58312,
+      "lng": -7.52274
+    },
+    {
+      "id": "osm-w456650440",
+      "category": "mosque",
+      "name": "Masjid Asaada",
+      "lat": 33.58511,
+      "lng": -7.52058
+    },
+    {
+      "id": "osm-w456651700",
+      "category": "mosque",
+      "name": "Mosquée Badr",
+      "lat": 33.59716,
+      "lng": -7.53278
+    },
+    {
+      "id": "osm-w456652816",
+      "category": "mosque",
+      "name": "Masjid as-Salam",
+      "lat": 33.59995,
+      "lng": -7.53693
+    },
+    {
+      "id": "osm-w456653725",
+      "category": "mosque",
+      "name": "Masjid Marché Tariq",
+      "lat": 33.61001,
+      "lng": -7.51522
+    },
+    {
+      "id": "osm-w456666304",
+      "category": "mosque",
+      "name": "Mosquée El Khalil",
+      "lat": 33.61776,
+      "lng": -7.48596
+    },
+    {
+      "id": "osm-w456666726",
+      "category": "mosque",
+      "name": "Mosquée Lalla Fatima Zahra",
+      "name_ar": "مسجد لالة فاطمة الزهراء",
+      "lat": 33.6159,
+      "lng": -7.49215
+    },
+    {
+      "id": "osm-w456666791",
+      "category": "mosque",
+      "name": "Masjid Abu Bakr Siddiq",
+      "name_ar": "مسجد أبي بكر الصديق",
+      "lat": 33.6175,
+      "lng": -7.49723
+    },
+    {
+      "id": "osm-w456666920",
+      "category": "mosque",
+      "name": "Mosquée Al Imane",
+      "lat": 33.62152,
+      "lng": -7.47884
+    },
+    {
+      "id": "osm-w467008596",
+      "category": "mosque",
+      "name": "مسجد عثمان بن عفان",
+      "lat": 33.55662,
+      "lng": -7.57059
+    },
+    {
+      "id": "osm-w476377717",
+      "category": "mosque",
+      "name": "Masjid as-Safa",
+      "name_ar": "مسجد الصفا",
+      "lat": 33.61718,
+      "lng": -7.53219
+    },
+    {
+      "id": "osm-w476379606",
+      "category": "mosque",
+      "name": "Masjid Douar Hssibou",
+      "lat": 33.61531,
+      "lng": -7.54461
+    },
+    {
+      "id": "osm-w476381338",
+      "category": "mosque",
+      "name": "Masjid al-Wahda",
+      "name_ar": "مسجد الوحدة",
+      "lat": 33.60947,
+      "lng": -7.54603
+    },
+    {
+      "id": "osm-w476384729",
+      "category": "mosque",
+      "name": "Masjid al-Fasi",
+      "lat": 33.60483,
+      "lng": -7.54127
+    },
+    {
+      "id": "osm-w476389821",
+      "category": "mosque",
+      "name": "مسجد دوار الرحامنة",
+      "lat": 33.58608,
+      "lng": -7.52077
+    },
+    {
+      "id": "osm-w476390432",
+      "category": "mosque",
+      "name": "مسجد كريان الرحامنة",
+      "lat": 33.58789,
+      "lng": -7.5183
+    },
+    {
+      "id": "osm-w476391052",
+      "category": "mosque",
+      "name": "مسجد جوهرة",
+      "lat": 33.59252,
+      "lng": -7.51875
+    },
+    {
+      "id": "osm-w476391569",
+      "category": "mosque",
+      "name": "مسجد الياسين",
+      "lat": 33.5978,
+      "lng": -7.51178
+    },
+    {
+      "id": "osm-w476398641",
+      "category": "mosque",
+      "name": "مسجد النهضة أناسي",
+      "lat": 33.59096,
+      "lng": -7.50254
+    },
+    {
+      "id": "osm-w476398852",
+      "category": "mosque",
+      "name": "Masjid Alliance Darna",
+      "lat": 33.58226,
+      "lng": -7.50134
+    },
+    {
+      "id": "osm-w476399223",
+      "category": "mosque",
+      "name": "Masjid al-Andalous",
+      "lat": 33.58786,
+      "lng": -7.49803
+    },
+    {
+      "id": "osm-w476399423",
+      "category": "mosque",
+      "name": "Masjid Allal al- Fassi",
+      "lat": 33.59248,
+      "lng": -7.49561
+    },
+    {
+      "id": "osm-w476401218",
+      "category": "mosque",
+      "name": "مسجد أنس بن مالك",
+      "lat": 33.60392,
+      "lng": -7.52327
+    },
+    {
+      "id": "osm-w476401377",
+      "category": "mosque",
+      "name": "Masjid Dari's",
+      "lat": 33.60786,
+      "lng": -7.52182
+    },
+    {
+      "id": "osm-w476401929",
+      "category": "mosque",
+      "name": "Masjid Jazair",
+      "lat": 33.60646,
+      "lng": -7.5073
+    },
+    {
+      "id": "osm-w476402824",
+      "category": "mosque",
+      "name": "Masjid ar-Rahmane",
+      "lat": 33.60702,
+      "lng": -7.49987
+    },
+    {
+      "id": "osm-w476403439",
+      "category": "mosque",
+      "name": "Masjid Jamaat al-Mohsinine",
+      "name_ar": "مسجد جماعة المحسنين",
+      "lat": 33.61273,
+      "lng": -7.50566
+    },
+    {
+      "id": "osm-w476403513",
+      "category": "mosque",
+      "name": "Masjid Morabitine",
+      "lat": 33.6101,
+      "lng": -7.5054
+    },
+    {
+      "id": "osm-w476406586",
+      "category": "mosque",
+      "name": "مسجد الحسين السوسي",
+      "lat": 33.58319,
+      "lng": -7.53056
+    },
+    {
+      "id": "osm-w476407385",
+      "category": "mosque",
+      "name": "Masjid al-Mouahidine",
+      "lat": 33.58839,
+      "lng": -7.54934
+    },
+    {
+      "id": "osm-w476758190",
+      "category": "mosque",
+      "name": "مسجد باب السلام",
+      "lat": 33.59591,
+      "lng": -7.60743
+    },
+    {
+      "id": "osm-w476758884",
+      "category": "mosque",
+      "name": "Masjid al-Haramain",
+      "lat": 33.59353,
+      "lng": -7.56356
+    },
+    {
+      "id": "osm-w476763861",
+      "category": "mosque",
+      "name": "Masjid al-'Arabiyya as-S'audi مسجد العربية السعودية",
+      "name_ar": "مسجد العربية السعودية",
+      "lat": 33.58657,
+      "lng": -7.56578
+    },
+    {
+      "id": "osm-w477137812",
+      "category": "mosque",
+      "name": "Mosquée Al Mohammadi",
+      "lat": 33.57632,
+      "lng": -7.60599
+    },
+    {
+      "id": "osm-w477138355",
+      "category": "mosque",
+      "name": "Mosquée Moulay Youssef",
+      "lat": 33.57816,
+      "lng": -7.60445
+    },
+    {
+      "id": "osm-w483125041",
+      "category": "mosque",
+      "name": "مسجد الفلاح",
+      "name_ar": "مسجد الفلاح",
+      "lat": 33.57156,
+      "lng": -7.55748
+    },
+    {
+      "id": "osm-w483129759",
+      "category": "mosque",
+      "name": "مسجد الإمام سحنون",
+      "lat": 33.5469,
+      "lng": -7.56535
+    },
+    {
+      "id": "osm-w483249437",
+      "category": "mosque",
+      "name": "مسجد الحسن",
+      "lat": 33.54367,
+      "lng": -7.57936
+    },
+    {
+      "id": "osm-w483249456",
+      "category": "mosque",
+      "name": "Mosquée Hosna",
+      "lat": 33.54359,
+      "lng": -7.58276,
+      "address": "Boulevard Mohammed VI"
+    },
+    {
+      "id": "osm-w483556442",
+      "category": "mosque",
+      "name": "Mosquée Arafat",
+      "name_ar": "مسجد عرفات",
+      "lat": 33.54723,
+      "lng": -7.61184
+    },
+    {
+      "id": "osm-w483562437",
+      "category": "hospital",
+      "name": "Ajial Hôpital Pédiatrique",
+      "lat": 33.5521,
+      "lng": -7.60826,
+      "address": "Boulevard Panoramique"
+    },
+    {
+      "id": "osm-w483724608",
+      "category": "mosque",
+      "name": "مسجد الرضوان أناسي",
+      "lat": 33.58718,
+      "lng": -7.48989
+    },
+    {
+      "id": "osm-w509477275",
+      "category": "mosque",
+      "name": "Mosquée Abir",
+      "lat": 33.58206,
+      "lng": -7.53756
+    },
+    {
+      "id": "osm-w515205985",
+      "category": "mosque",
+      "name": "Mosquée Ferrara",
+      "lat": 33.55477,
+      "lng": -7.68574,
+      "address": "Boulevard Oued Oum Rbia"
+    },
+    {
+      "id": "osm-w515587630",
+      "category": "mosque",
+      "name": "Mosquée Tissir Salam",
+      "lat": 33.5863,
+      "lng": -7.4813
+    },
+    {
+      "id": "osm-w515871425",
+      "category": "mosque",
+      "name": "مسجد عقبة بن نافع 2",
+      "lat": 33.5751,
+      "lng": -7.53949
+    },
+    {
+      "id": "osm-w516179732",
+      "category": "mosque",
+      "name": "مسجد سيدي حجاج",
+      "lat": 33.53776,
+      "lng": -7.41953
+    },
+    {
+      "id": "osm-w519061847",
+      "category": "hospital",
+      "name": "Centre Hospitalier Préfectoral de Ben M'Sick",
+      "lat": 33.55234,
+      "lng": -7.57799
+    },
+    {
+      "id": "osm-w521476354",
+      "category": "hospital",
+      "subtype": "public",
+      "name": "Polyclinique CNSS Hay Hassani",
+      "name_ar": "مصحة الضمان الإجتماعي الحي الحسني",
+      "lat": 33.56699,
+      "lng": -7.66859,
+      "address": "Boulevard d'Oued Oum Rabia"
+    },
+    {
+      "id": "osm-w521554037",
+      "category": "mosque",
+      "name": "مسجد أبو العباس السبتي",
+      "lat": 33.55649,
+      "lng": -7.5354
+    },
+    {
+      "id": "osm-w539187765",
+      "category": "mosque",
+      "name": "Al-Andaloussia",
+      "lat": 33.56915,
+      "lng": -7.63382
+    },
+    {
+      "id": "osm-w547646394",
+      "category": "mosque",
+      "name": "Mosquée Al Qods",
+      "lat": 33.5747,
+      "lng": -7.52835
+    },
+    {
+      "id": "osm-w555868054",
+      "category": "mosque",
+      "name": "Mosquée Omar El Qzabri",
+      "lat": 33.52498,
+      "lng": -7.65877
+    },
+    {
+      "id": "osm-w559098079",
+      "category": "mosque",
+      "name": "مسجد الإمام مالك",
+      "lat": 33.59879,
+      "lng": -7.48712
+    },
+    {
+      "id": "osm-w560050978",
+      "category": "mosque",
+      "name": "Mosqué ALQODS",
+      "lat": 33.59912,
+      "lng": -7.58381
+    },
+    {
+      "id": "osm-w562450549",
+      "category": "mosque",
+      "name": "Mosquée Lalla Aicha",
+      "name_ar": "مسجد لالة عائشة",
+      "lat": 33.5574,
+      "lng": -7.58932
+    },
+    {
+      "id": "osm-w575232475",
+      "category": "mosque",
+      "name": "Mosquée de Saquia el-Hamra",
+      "lat": 33.5449,
+      "lng": -7.57115
+    },
+    {
+      "id": "osm-w579701080",
+      "category": "mosque",
+      "name": "Mosquée Al Ansar",
+      "lat": 33.52867,
+      "lng": -7.52662
+    },
+    {
+      "id": "osm-w586686714",
+      "category": "mosque",
+      "name": "Mosquée Darb Adouam",
+      "name_ar": "مسجد درب الدوام",
+      "lat": 33.54632,
+      "lng": -7.57407,
+      "address": "جميلة 5"
+    },
+    {
+      "id": "osm-w586734357",
+      "category": "mosque",
+      "name": "مسجد فلسطين",
+      "lat": 33.54887,
+      "lng": -7.5738
+    },
+    {
+      "id": "osm-w587000939",
+      "category": "mosque",
+      "name": "مسجد الفتح",
+      "lat": 33.5505,
+      "lng": -7.58975,
+      "address": "Boulevard Mohammed VI"
+    },
+    {
+      "id": "osm-w587066362",
+      "category": "mosque",
+      "name": "مسجد الإخلاص",
+      "lat": 33.55426,
+      "lng": -7.58104,
+      "address": "Rue 52"
+    },
+    {
+      "id": "osm-w587321864",
+      "category": "mosque",
+      "name": "Masjid al-Amane",
+      "lat": 33.59321,
+      "lng": -7.53749,
+      "address": "Route des Chaux et Ciments"
+    },
+    {
+      "id": "osm-w588233174",
+      "category": "mosque",
+      "name": "مسجد الرضوان",
+      "lat": 33.56238,
+      "lng": -7.64686
+    },
+    {
+      "id": "osm-w588460902",
+      "category": "mosque",
+      "name": "مسجد عقبة بن نافع",
+      "lat": 33.57197,
+      "lng": -7.52718
+    },
+    {
+      "id": "osm-w588786895",
+      "category": "mosque",
+      "name": "مسجد التوحيد",
+      "lat": 33.54858,
+      "lng": -7.48788
+    },
+    {
+      "id": "osm-w588802053",
+      "category": "mosque",
+      "name": "mosque AIT MZAL",
+      "lat": 33.5542,
+      "lng": -7.48182,
+      "address": "Rue Abderrahmane Ibn Khaldoune"
+    },
+    {
+      "id": "osm-w589046979",
+      "category": "mosque",
+      "name": "مسجد الفضل",
+      "lat": 33.55535,
+      "lng": -7.51506
+    },
+    {
+      "id": "osm-w589080597",
+      "category": "mosque",
+      "name": "Mosquée Salmia 2",
+      "name_ar": "مسجد السالمية 2",
+      "lat": 33.53815,
+      "lng": -7.55485,
+      "address": "Boulevard du Golan"
+    },
+    {
+      "id": "osm-w589321812",
+      "category": "mosque",
+      "name": "مسجد الإمام مالك",
+      "lat": 33.56996,
+      "lng": -7.53951
+    },
+    {
+      "id": "osm-w589906164",
+      "category": "hospital",
+      "name": "Clinique Al Amal",
+      "name_ar": "مصحة الأمل",
+      "lat": 33.57255,
+      "lng": -7.55316,
+      "address": "Boulevard des Forces Auxiliaires"
+    },
+    {
+      "id": "osm-w589978385",
+      "category": "mosque",
+      "name": "مسجد السعود",
+      "lat": 33.56421,
+      "lng": -7.57337,
+      "address": "Rue 46"
+    },
+    {
+      "id": "osm-w590273145",
+      "category": "mosque",
+      "name": "مسجد أولاد زيان",
+      "lat": 33.57848,
+      "lng": -7.58454,
+      "address": "Rue 1"
+    },
+    {
+      "id": "osm-w591682205",
+      "category": "mosque",
+      "name": "PAM",
+      "lat": 33.50885,
+      "lng": -7.65837
+    },
+    {
+      "id": "osm-w592116442",
+      "category": "hospital",
+      "name": "Clinique Les Crêtes",
+      "lat": 33.54951,
+      "lng": -7.62409,
+      "address": "Boulevard Panoramique"
+    },
+    {
+      "id": "osm-w596671548",
+      "category": "mosque",
+      "name": "Mosquée el haj fateh",
+      "name_ar": "مسجد الحاج فاتح",
+      "lat": 33.54397,
+      "lng": -7.67912,
+      "address": "Boulevard Oued Daoura"
+    },
+    {
+      "id": "osm-w597015715",
+      "category": "mosque",
+      "name": "مسجد الزوبير",
+      "lat": 33.54047,
+      "lng": -7.68347,
+      "address": "Route Haj Fateh"
+    },
+    {
+      "id": "osm-w597081822",
+      "category": "mosque",
+      "name": "مسجد اليسر",
+      "lat": 33.54641,
+      "lng": -7.67352,
+      "address": "Boulevard HH 48"
+    },
+    {
+      "id": "osm-w597477529",
+      "category": "mosque",
+      "name": "Mosquée Alkadi Ayad",
+      "lat": 33.53482,
+      "lng": -7.65071,
+      "address": "Zanqat 60"
+    },
+    {
+      "id": "osm-w629427979",
+      "category": "mosque",
+      "name": "Masjid Al Adarissa",
+      "lat": 33.51573,
+      "lng": -7.64402
+    },
+    {
+      "id": "osm-w639753049",
+      "category": "mosque",
+      "name": "مسجد أبو بكر",
+      "name_ar": "مسجد أبو بكر",
+      "lat": 33.54887,
+      "lng": -7.70335
+    },
+    {
+      "id": "osm-w663295171",
+      "category": "hospital",
+      "name": "Clinique Green Town",
+      "lat": 33.49434,
+      "lng": -7.59606
+    },
+    {
+      "id": "osm-w684037531",
+      "category": "mosque",
+      "name": "Mosqée Ennassim",
+      "lat": 33.51949,
+      "lng": -7.66205
+    },
+    {
+      "id": "osm-w684386202",
+      "category": "hospital",
+      "name": "hopital d'errahma",
+      "lat": 33.53162,
+      "lng": -7.73268
+    },
+    {
+      "id": "osm-w699294662",
+      "category": "mosque",
+      "name": "Mosquée Attakwa",
+      "lat": 33.51685,
+      "lng": -7.64755
+    },
+    {
+      "id": "osm-w738353230",
+      "category": "mosque",
+      "name": "Mosquée Al Yassir",
+      "lat": 33.59267,
+      "lng": -7.59789
+    },
+    {
+      "id": "osm-w789173050",
+      "category": "hospital",
+      "name": "Clinique Mersultan",
+      "lat": 33.58069,
+      "lng": -7.61381
+    },
+    {
+      "id": "osm-w789173399",
+      "category": "hospital",
+      "name": "hopital hassani",
+      "lat": 33.55846,
+      "lng": -7.68735
+    },
+    {
+      "id": "osm-w789230597",
+      "category": "hospital",
+      "name": "ATLANTIC CLINIC CASABLANCA",
+      "lat": 33.59129,
+      "lng": -7.59035,
+      "address": "Boulevard Bahmad"
+    },
+    {
+      "id": "osm-w789265751",
+      "category": "hospital",
+      "name": "Clinique Al Mouahhidine",
+      "lat": 33.58024,
+      "lng": -7.56665
+    },
+    {
+      "id": "osm-w789296014",
+      "category": "hospital",
+      "name": "مستشفى اهل الغلام الأزهر",
+      "name_ar": "مستشفى اهل الغلام الأزهر",
+      "lat": 33.59841,
+      "lng": -7.48896
+    },
+    {
+      "id": "osm-w789799038",
+      "category": "hospital",
+      "name": "Hôpital AL mansour",
+      "lat": 33.60752,
+      "lng": -7.50316
+    },
+    {
+      "id": "osm-w908016103",
+      "category": "mosque",
+      "name": "Mosquée Ould el-Hamra",
+      "lat": 33.60142,
+      "lng": -7.61825
+    },
+    {
+      "id": "osm-w962177698",
+      "category": "mosque",
+      "name": "Mosquée Taouzer",
+      "lat": 33.51996,
+      "lng": -7.60936
+    },
+    {
+      "id": "osm-w1106827594",
+      "category": "mosque",
+      "name": "مسجد المسيرة 2",
+      "lat": 33.57241,
+      "lng": -7.54748
+    },
+    {
+      "id": "osm-w1112300053",
+      "category": "hospital",
+      "name": "Hôpital Bouafi",
+      "lat": 33.55922,
+      "lng": -7.60984
+    },
+    {
+      "id": "osm-w1116929362",
+      "category": "mosque",
+      "name": "Mosquée Iraqui",
+      "lat": 33.51866,
+      "lng": -7.69448
+    },
+    {
+      "id": "osm-w1116929416",
+      "category": "mosque",
+      "name": "NOUR SALAM",
+      "lat": 33.51291,
+      "lng": -7.70155
+    },
+    {
+      "id": "osm-w1117614436",
+      "category": "mosque",
+      "name": "مسجد الإحسان",
+      "lat": 33.57784,
+      "lng": -7.54348
+    },
+    {
+      "id": "osm-w1131047317",
+      "category": "mosque",
+      "name": "Qaba'a",
+      "lat": 33.60912,
+      "lng": -7.53674
+    },
+    {
+      "id": "osm-w1182667393",
+      "category": "mosque",
+      "name": "Mosquee Zubair Bno Awan hlam Sakan",
+      "lat": 33.57849,
+      "lng": -7.50135
+    },
+    {
+      "id": "osm-w1214218064",
+      "category": "mosque",
+      "name": "Masjed Takadoum",
+      "lat": 33.58228,
+      "lng": -7.56416
+    },
+    {
+      "id": "osm-w1214218065",
+      "category": "mosque",
+      "name": "مسجد عقبة بن نافع",
+      "lat": 33.58001,
+      "lng": -7.56209
+    },
+    {
+      "id": "osm-w1217642411",
+      "category": "mosque",
+      "name": "Mosque Koudia",
+      "lat": 33.5835,
+      "lng": -7.56126
+    },
+    {
+      "id": "osm-w1218117402",
+      "category": "mosque",
+      "name": "Mosque Al Israa & Miraj",
+      "lat": 33.58868,
+      "lng": -7.55346
+    },
+    {
+      "id": "osm-w1218117454",
+      "category": "mosque",
+      "name": "مسجد الإخلاص",
+      "lat": 33.58575,
+      "lng": -7.56058
+    },
+    {
+      "id": "osm-w1308918545",
+      "category": "mosque",
+      "name": "Mosquée Al Adarissa",
+      "name_ar": "مسجد الأدارسة",
+      "lat": 33.59332,
+      "lng": -7.64634
+    },
+    {
+      "id": "osm-w1314133742",
+      "category": "mosque",
+      "name": "Mosquée Ali ibn abi talib",
+      "name_ar": "مسجد علي بن أبي طالب",
+      "lat": 33.53615,
+      "lng": -7.69363,
+      "address": "acharfa"
+    },
+    {
+      "id": "osm-w1318890516",
+      "category": "hospital",
+      "name": "Centre de Sante Ain Harrouda",
+      "lat": 33.64009,
+      "lng": -7.4487
+    },
+    {
+      "id": "osm-w1319106980",
+      "category": "mosque",
+      "name": "Mosquée Annour",
+      "lat": 33.52611,
+      "lng": -7.5222
+    },
+    {
+      "id": "osm-w1332060365",
+      "category": "church",
+      "name": "Église Anfa",
+      "name_ar": "كنيسة أنفا",
+      "lat": 33.5908,
+      "lng": -7.64128,
+      "address": "Rue Aïn Harrouda زنقة عين حرودة"
+    },
+    {
+      "id": "osm-w1342832556",
+      "category": "mosque",
+      "name": "Mosquée kasbat amine 1",
+      "lat": 33.53335,
+      "lng": -7.68538
+    },
+    {
+      "id": "osm-w1347719246",
+      "category": "mosque",
+      "name": "مسجد الهجرة",
+      "lat": 33.53775,
+      "lng": -7.76731
+    },
+    {
+      "id": "osm-w1359775532",
+      "category": "hospital",
       "name": "Hôpital Moulay Youssef",
       "name_ar": "مستشفى مولاي يوسف",
-      "lat": 33.59722,
-      "lng": -7.63889,
-      "address": "Boulevard Moulay Youssef, Casablanca"
+      "lat": 33.60269,
+      "lng": -7.63233,
+      "address": "Boulevard Moulay Youssef شارع مولاي يوسف"
     },
     {
-      "id": "osm-w200001",
+      "id": "osm-w1365494534",
+      "category": "hospital",
+      "name": "Hôpital Mohammed V مستشفى محمد الخامس",
+      "lat": 33.58934,
+      "lng": -7.55154,
+      "address": "Boulevard Abdelkhalek Torres"
+    },
+    {
+      "id": "osm-w1372758049",
+      "category": "mosque",
+      "name": "Mosquée Al Kaoutar",
+      "name_ar": "مسجد الكوثر",
+      "lat": 33.57395,
+      "lng": -7.68154,
+      "address": "Boulevard Abdelhadi Boutaleb شارع عبد الهادي بوطالب"
+    },
+    {
+      "id": "osm-w1382618676",
+      "category": "mosque",
+      "name": "Mosquée Al-Saoud",
+      "name_ar": "مسجد آل سعود",
+      "lat": 33.59654,
+      "lng": -7.66554
+    },
+    {
+      "id": "osm-w1389315700",
+      "category": "hospital",
+      "name": "Institut Pasteur",
+      "name_ar": "معهد باستور",
+      "lat": 33.57396,
+      "lng": -7.62351
+    },
+    {
+      "id": "osm-w1390260603",
+      "category": "mosque",
+      "name": "Mosquée",
+      "lat": 33.54791,
+      "lng": -7.64982
+    },
+    {
+      "id": "osm-w1391400193",
+      "category": "mosque",
+      "name": "مسجد فاطمة الزهراء",
+      "lat": 33.54812,
+      "lng": -7.53124
+    },
+    {
+      "id": "osm-w1419744924",
+      "category": "mosque",
+      "name": "Mosquée M'salla",
+      "name_ar": "مسجد امصلى",
+      "lat": 33.54563,
+      "lng": -7.60174
+    },
+    {
+      "id": "osm-w1419744930",
+      "category": "mosque",
+      "name": "Mosquée Taha",
+      "name_ar": "مسجد طه",
+      "lat": 33.55114,
+      "lng": -7.61457
+    },
+    {
+      "id": "osm-w1585052016",
+      "category": "mosque",
+      "name": "AL Hamidin Mosque",
+      "name_ar": "مسجد الحامدين",
+      "lat": 33.58833,
+      "lng": -7.51314
+    },
+    {
+      "id": "osm-w1585053005",
+      "category": "mosque",
+      "name": "AL Rhamna Mosque",
+      "lat": 33.58839,
+      "lng": -7.51554
+    },
+    {
+      "id": "osm-r6002963",
       "category": "mosque",
       "name": "Mosquée Hassan II",
       "name_ar": "مسجد الحسن الثاني",
-      "lat": 33.60861,
-      "lng": -7.63278,
-      "address": "Boulevard de la Corniche, Casablanca"
+      "lat": 33.60823,
+      "lng": -7.6324
     },
     {
-      "id": "osm-w200002",
+      "id": "osm-r12679400",
       "category": "mosque",
-      "name": "Mosquée Al Mohammadi",
-      "name_ar": "المسجد المحمدي",
-      "lat": 33.57583,
-      "lng": -7.60333,
-      "address": "Quartier Habous, Casablanca"
+      "name": "Mosquée Hassan II",
+      "name_ar": "مسجد الحسن الثاني",
+      "lat": 33.60823,
+      "lng": -7.6324,
+      "address": "Boulevard Sidi Mohammed Ben Abdellah"
     },
     {
-      "id": "osm-w200003",
+      "id": "osm-r19223829",
       "category": "mosque",
-      "name": "Mosquée Chleuh",
-      "name_ar": "مسجد الشلوح",
-      "lat": 33.60083,
-      "lng": -7.61972,
-      "address": "Ancienne Médina, Casablanca"
+      "name": "Mosquée Badr",
+      "name_ar": "مسجد بدر",
+      "lat": 33.59407,
+      "lng": -7.63934
     },
     {
-      "id": "osm-w200004",
+      "id": "osm-r20996601",
       "category": "mosque",
-      "name": "Mosquée Ould El Hamra",
-      "name_ar": "مسجد ولد الحمراء",
-      "lat": 33.59889,
-      "lng": -7.61694,
-      "address": "Rue de la Mosquée, Ancienne Médina"
-    },
-    {
-      "id": "osm-w200005",
-      "category": "mosque",
-      "name": "Mosquée Al Qods",
-      "name_ar": "مسجد القدس",
-      "lat": 33.58806,
-      "lng": -7.58917,
-      "address": "Roches Noires, Casablanca"
-    },
-    {
-      "id": "osm-w300001",
-      "category": "church",
-      "name": "Église Notre-Dame de Lourdes",
-      "name_ar": "كنيسة سيدة لورد",
-      "lat": 33.58556,
-      "lng": -7.61528,
-      "address": "Rond-Point d’Europe, Casablanca"
-    },
-    {
-      "id": "osm-w300002",
-      "category": "church",
-      "name": "Cathédrale du Sacré-Cœur",
-      "name_ar": "كاتدرائية القلب المقدس",
-      "lat": 33.59083,
-      "lng": -7.62444,
-      "address": "Boulevard Rachidi, Casablanca"
-    },
-    {
-      "id": "osm-w300003",
-      "category": "church",
-      "name": "Église Saint-Jean l’Évangéliste",
-      "name_ar": "كنيسة القديس يوحنا",
-      "lat": 33.58861,
-      "lng": -7.62639,
-      "address": "Rue de l’Église, Casablanca"
-    },
-    {
-      "id": "osm-w300004",
-      "category": "church",
-      "name": "Église Saint-François d’Assise",
-      "name_ar": "كنيسة القديس فرنسيس",
-      "lat": 33.59361,
-      "lng": -7.60417,
-      "address": "Belvédère, Casablanca"
-    },
-    {
-      "id": "osm-w300005",
-      "category": "church",
-      "name": "Église orthodoxe russe de Casablanca",
-      "name_ar": "الكنيسة الأرثوذكسية الروسية",
-      "lat": 33.58389,
-      "lng": -7.62917,
-      "address": "Quartier Gauthier, Casablanca"
+      "name": "Mosquée Al Andalous",
+      "name_ar": "مسجد الأندلس",
+      "lat": 33.58536,
+      "lng": -7.63488,
+      "address": "Rue Ahmed El Joumari زنقة أحمد الجوماري"
     }
   ]
 }
