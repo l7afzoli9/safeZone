@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FeatureCollection, LineString, Polygon } from 'geojson';
-import { AlertTriangle, Church, Compass, Cross, Info, Layers, LocateFixed, MapPin, MoonStar, Navigation, Shield, WifiOff, X } from 'lucide-react';
+import { AlertTriangle, Compass, Info, Layers, LocateFixed, MapPin, Navigation, Shield, WifiOff, X } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
-import { loadPois } from '../services/poisLoader';
 import { storage } from '../services/storage';
 import type {
   AreaAggregate,
@@ -33,11 +32,16 @@ import { AreaSheet, type SelectedAreaInfo } from '../components/domain/heatmap/A
 import { HeatLegend } from '../components/domain/heatmap/HeatLegend';
 import { MapFilters } from '../components/domain/heatmap/MapFilters';
 import type { PoiLayerToggles } from '../components/domain/heatmap/PoiMarkersLayer';
-import { PoiSheet } from '../components/domain/heatmap/PoiSheet';
 import { NearestStationsSheet } from '../components/domain/stations/NearestStationsSheet';
 
 const LazyPoiMarkersLayer = React.lazy(
   () => import('../components/domain/heatmap/PoiMarkersLayer')
+);
+const LazyPoiDrawer = React.lazy(
+  () => import('../components/domain/heatmap/PoiDrawer')
+);
+const LazyPoiSheet = React.lazy(
+  () => import('../components/domain/heatmap/PoiSheet')
 );
 
 const POI_LAYERS_STORAGE_KEY = 'amin_poi_layers';
@@ -118,11 +122,13 @@ export const HeatMapScreen: React.FC = () => {
   useEffect(() => {
     if (selectedCity !== 'Casablanca' || (!anyPoiEnabled && !poiDrawerOpen)) return;
     let active = true;
-    loadPois().then((res) => {
-      if (!active) return;
-      setPois(res.pois);
-      setPoisSample(res.isSample);
-    });
+    import('../services/poisLoader')
+      .then(({ loadPois }) => loadPois())
+      .then((res) => {
+        if (!active) return;
+        setPois(res.pois);
+        setPoisSample(res.isSample);
+      });
     return () => {
       active = false;
     };
@@ -658,108 +664,34 @@ export const HeatMapScreen: React.FC = () => {
       />
 
       {/* Station Details, Nearest Stations, and Station Flag Sheets */}
-      <PoiSheet
-        poi={selectedPoi}
-        open={poiSheetOpen}
-        onOpenChange={setPoiSheetOpen}
-      />
+      {poiSheetOpen && selectedPoi && (
+        <React.Suspense fallback={null}>
+          <LazyPoiSheet
+            poi={selectedPoi}
+            open={poiSheetOpen}
+            onOpenChange={setPoiSheetOpen}
+          />
+        </React.Suspense>
+      )}
 
-      <BottomSheet
-        open={poiDrawerOpen}
-        onOpenChange={setPoiDrawerOpen}
-        title={t('pois.layerTitle')}
-      >
-        <div className="flex flex-col gap-4 pb-2">
-          {poisSample && (
-            <div className="flex items-center">
-              <Badge tone="neutral">{t('pois.sampleBadge')}</Badge>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-2">
-            {(
-              [
-                { key: 'hospital' as const, label: t('pois.hospitals'), icon: Cross, dotClass: 'bg-blue-600' },
-                { key: 'mosque' as const, label: t('pois.mosques'), icon: MoonStar, dotClass: 'bg-violet-600' },
-                { key: 'church' as const, label: t('pois.churches'), icon: Church, dotClass: 'bg-amber-700' },
-              ] as const
-            ).map(({ key, label, icon: Icon, dotClass }) => {
-              const checked = poiLayers[key];
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="switch"
-                  aria-checked={checked}
-                  onClick={() => togglePoiCategory(key)}
-                  className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-start transition-colors hover:bg-[var(--bg-subtle)]/50 cursor-pointer"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-white ${dotClass}`}
-                    >
-                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                    <span className="text-[0.9375rem] font-semibold text-[var(--text-primary)]">
-                      {label}
-                    </span>
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${
-                      checked ? 'bg-[var(--primary)] justify-end' : 'bg-[var(--border-strong)]/40 justify-start'
-                    }`}
-                  >
-                    <span className="h-5 w-5 rounded-full bg-white shadow-xs" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {anyPoiEnabled && (
-            <div className="flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-3">
-              <h3 className="text-[0.875rem] font-bold text-[var(--text-secondary)]">
-                {t('pois.listTitle', { count: visiblePois.length })}
-              </h3>
-              {visiblePois.length === 0 ? (
-                <p className="text-[0.875rem] text-[var(--text-muted)]">{t('pois.emptyList')}</p>
-              ) : (
-                <ul className="flex max-h-[240px] flex-col gap-1.5 overflow-y-auto">
-                  {visiblePois.map((poi) => {
-                    const displayName = language === 'ar' && poi.name_ar ? poi.name_ar : poi.name;
-                    return (
-                      <li key={poi.id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPoiDrawerOpen(false);
-                            setSelectedPoi(poi);
-                            setPoiSheetOpen(true);
-                          }}
-                          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 px-3 py-2 text-start hover:bg-[var(--bg-subtle)] cursor-pointer"
-                        >
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[0.875rem] font-semibold text-[var(--text-primary)]">
-                              {displayName}
-                            </span>
-                            {poi.address && (
-                              <span className="block truncate text-[0.75rem] text-[var(--text-muted)]">
-                                {poi.address}
-                              </span>
-                            )}
-                          </span>
-                          <Navigation className="h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden="true" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-          )}
-        </div>
-      </BottomSheet>
+      {poiDrawerOpen && (
+        <React.Suspense fallback={null}>
+          <LazyPoiDrawer
+            open={poiDrawerOpen}
+            onOpenChange={setPoiDrawerOpen}
+            poiLayers={poiLayers}
+            onToggleCategory={togglePoiCategory}
+            poisSample={poisSample}
+            anyPoiEnabled={anyPoiEnabled}
+            visiblePois={visiblePois}
+            onSelectPoi={(poi) => {
+              setPoiDrawerOpen(false);
+              setSelectedPoi(poi);
+              setPoiSheetOpen(true);
+            }}
+          />
+        </React.Suspense>
+      )}
 
       <StationSheet
         station={selectedStation}

@@ -82,3 +82,5 @@ export const PoiSheet: React.FC<PoiSheetProps> = ({ poi, open, onOpenChange }) =
     </BottomSheet>
   );
 };
+
+export default PoiSheet;
