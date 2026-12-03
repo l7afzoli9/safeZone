@@ -9,8 +9,8 @@ import {
   List,
   LocateFixed,
   Map as MapIcon,
-  MapPin,
   Navigation,
+  Search,
   Shield,
   WifiOff,
   X,
@@ -18,6 +18,7 @@ import {
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
+import { searchWorldPlaces, type WorldPlaceResult } from '../services/geocoding';
 import { storage } from '../services/storage';
 import { cn } from '../lib/cn';
 import type {
@@ -39,7 +40,7 @@ import { BottomSheet } from '../components/ui/BottomSheet';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Skeleton } from '../components/ui/Skeleton';
-import { EmptyState, ErrorState } from '../components/domain/EmptyState';
+import { ErrorState } from '../components/domain/EmptyState';
 import { EmergencyNumbers } from '../components/domain/EmergencyNumbers';
 import { AreaLayer } from '../components/domain/heatmap/AreaLayer';
 import { AreaListView } from '../components/domain/heatmap/AreaListView';
@@ -62,9 +63,10 @@ const LazyPoiSheet = React.lazy(
 );
 
 const PREVIEW_CITIES = [
-  { id: 'Casablanca', fr: 'Casablanca', ar: 'الدار البيضاء' },
-  { id: 'Rabat', fr: 'Rabat', ar: 'الرباط' },
-  { id: 'Marrakech', fr: 'Marrakech', ar: 'مراكش' },
+  { id: 'Casablanca', fr: 'Casablanca', ar: 'الدار البيضاء', en: 'Casablanca', lat: 33.586, lng: -7.632, zoom: 13 },
+  { id: 'Rabat', fr: 'Rabat', ar: 'الرباط', en: 'Rabat', lat: 34.0209, lng: -6.8416, zoom: 12 },
+  { id: 'Marrakech', fr: 'Marrakech', ar: 'مراكش', en: 'Marrakech', lat: 31.6295, lng: -7.9811, zoom: 12 },
+  { id: 'World', fr: 'Monde', ar: 'العالم', en: 'World', lat: 24.0, lng: 0.0, zoom: 2 },
 ] as const;
 
 type PreviewCityId = (typeof PREVIEW_CITIES)[number]['id'];
@@ -75,6 +77,14 @@ export const HeatMapScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const [selectedCity, setSelectedCity] = useState<PreviewCityId>('Casablanca');
+  const [flyToTarget, setFlyToTarget] = useState<{
+    lat: number;
+    lng: number;
+    zoom?: number;
+    seq: number;
+  } | null>(null);
+  const [worldQuery, setWorldQuery] = useState('');
+  const [worldResults, setWorldResults] = useState<WorldPlaceResult[]>([]);
   const [areaType] = useState<AreaType>('neighborhood');
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [showNeighborhoods, setShowNeighborhoods] = useState(true);
@@ -381,10 +391,27 @@ export const HeatMapScreen: React.FC = () => {
     setRouteError(null);
   };
 
+  useEffect(() => {
+    const q = worldQuery.trim();
+    if (q.length < 2) {
+      setWorldResults([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void searchWorldPlaces(q, language, controller.signal).then((rows) => {
+        if (!controller.signal.aborted) {
+          setWorldResults(rows);
+        }
+      });
+    }, 320);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [worldQuery, language]);
+
   const isLoading = geoLoading || statsLoading;
-  const activeCityObj =
-    PREVIEW_CITIES.find((c) => c.id === selectedCity) ?? PREVIEW_CITIES[0];
-  const activeCityLabel = language === 'ar' ? activeCityObj.ar : activeCityObj.fr;
   const isCasablanca = selectedCity === 'Casablanca';
 
   return (
@@ -408,56 +435,104 @@ export const HeatMapScreen: React.FC = () => {
                 setSelectedCity(next);
                 setSelectedArea(null);
                 setSheetOpen(false);
+                const cityObj = PREVIEW_CITIES.find((c) => c.id === next);
+                if (cityObj) {
+                  setFlyToTarget((prev) => ({
+                    lat: cityObj.lat,
+                    lng: cityObj.lng,
+                    zoom: cityObj.zoom,
+                    seq: (prev?.seq ?? 0) + 1,
+                  }));
+                }
               }}
               className="inline-flex h-[36px] shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0 text-[0.75rem] leading-none font-bold text-[var(--brand-accent-ink)] cursor-pointer"
             >
               {PREVIEW_CITIES.map((city) => (
                 <option key={city.id} value={city.id}>
-                  {language === 'ar' ? city.ar : city.fr}
+                  {language === 'ar' ? city.ar : language === 'en' ? city.en : city.fr}
                 </option>
               ))}
             </select>
           </div>
 
-          {isCasablanca && (
-            <div
-              role="group"
-              aria-label={t('heatmap.viewModes.label')}
-              className="inline-flex shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
+          <div
+            role="group"
+            aria-label={t('heatmap.viewModes.label')}
+            className="inline-flex shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={viewMode === 'map'}
+              onClick={() => setViewMode('map')}
+              className={cn(
+                'inline-flex h-[32px] items-center gap-1 rounded-full px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
+                viewMode === 'map'
+                  ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
             >
-              <button
-                type="button"
-                aria-pressed={viewMode === 'map'}
-                onClick={() => setViewMode('map')}
-                className={cn(
-                  'inline-flex h-[32px] items-center gap-1 rounded-full px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
-                  viewMode === 'map'
-                    ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t('heatmap.viewModes.map')}</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={viewMode === 'list'}
-                onClick={() => setViewMode('list')}
-                className={cn(
-                  'inline-flex h-[32px] items-center gap-1 rounded-full px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
-                  viewMode === 'list'
-                    ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                <List className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t('heatmap.viewModes.list')}</span>
-              </button>
+              <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('heatmap.viewModes.map')}</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+              className={cn(
+                'inline-flex h-[32px] items-center gap-1 rounded-full px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
+                viewMode === 'list'
+                  ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              <List className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('heatmap.viewModes.list')}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Global place search input */}
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute start-2.5 top-2.5 h-3.5 w-3.5 text-[var(--text-muted)]"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={worldQuery}
+            onChange={(e) => setWorldQuery(e.target.value)}
+            placeholder={t('heatmap.worldSearchPlaceholder')}
+            aria-label={t('heatmap.worldSearchPlaceholder')}
+            className="h-8 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] ps-8 pe-3 text-[0.75rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+          />
+          {worldResults.length > 0 && (
+            <div className="absolute inset-x-0 top-9 z-30 flex flex-col gap-0.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 shadow-[var(--shadow-elevated)]">
+              {worldResults.map((place) => (
+                <button
+                  key={place.id}
+                  type="button"
+                  onClick={() => {
+                    setWorldQuery(place.label);
+                    setWorldResults([]);
+                    setViewMode('map');
+                    setFlyToTarget((prev) => ({
+                      lat: place.lat,
+                      lng: place.lng,
+                      zoom: 13,
+                      seq: (prev?.seq ?? 0) + 1,
+                    }));
+                  }}
+                  className="flex min-h-[38px] items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1 text-start text-[0.75rem] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                >
+                  <span className="truncate font-bold text-[var(--text-primary)]">{place.label}</span>
+                  <span className="truncate text-[0.6875rem] text-[var(--text-secondary)]">{place.sublabel}</span>
+                </button>
+              ))}
             </div>
           )}
         </div>
 
-        {!isLoading && !loadError && isCasablanca && (
+        {!isLoading && !loadError && (
           <MapFilters
             showNeighborhoods={showNeighborhoods}
             onToggleNeighborhoods={() => {
@@ -482,17 +557,30 @@ export const HeatMapScreen: React.FC = () => {
       </div>
 
       {/* Main Map / List Canvas */}
-      {!isCasablanca ? (
-        <div className="flex flex-col gap-3 px-4 py-5" data-testid="casablanca-only-empty">
-          <EmptyState
-            icon={<MapPin className="h-6 w-6" aria-hidden="true" />}
-            title={t('heatmap.casablancaOnlyTitle')}
-            description={t('heatmap.casablancaOnlyDesc', { city: activeCityLabel })}
-            actionLabel={t('heatmap.backToCasablancaBtn')}
-            onAction={() => setSelectedCity('Casablanca')}
-          />
+      {!isCasablanca && (
+        <div className="px-3.5 pt-2">
+          <div className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-[0.75rem] text-[var(--text-secondary)]">
+            <span>{t('heatmap.worldCityDesc')}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCity('Casablanca');
+                setFlyToTarget((prev) => ({
+                  lat: 33.586,
+                  lng: -7.632,
+                  zoom: 13,
+                  seq: (prev?.seq ?? 0) + 1,
+                }));
+              }}
+              className="shrink-0 font-bold text-[var(--primary)] underline cursor-pointer"
+            >
+              {t('heatmap.backToCasablancaBtn')}
+            </button>
+          </div>
         </div>
-      ) : isLoading && !neighborhoods ? (
+      )}
+
+      {isLoading && !neighborhoods ? (
         <div className="flex flex-col gap-3 px-4" aria-busy="true" aria-label={t('common.loading')}>
           <div className="grid grid-cols-2 gap-2">
             <Skeleton className="h-11" />
@@ -562,6 +650,7 @@ export const HeatMapScreen: React.FC = () => {
               offline={isOffline}
               onTileFailure={() => setTileFailed(true)}
               onBasemapCachedOfflineChange={setBasemapCachedOffline}
+              flyToTarget={flyToTarget}
               topStartOverlay={
                 <>
                   <button

@@ -51,7 +51,7 @@ function applyCors(string $allowedMethods): void
     }
 
     header('Access-Control-Allow-Methods: ' . $allowedMethods . ', OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type');
+    header('Access-Control-Allow-Headers: Content-Type, X-Amin-Client');
     header('Content-Type: application/json; charset=utf-8');
 
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
@@ -84,11 +84,25 @@ function sendJson(array $payload, int $status = 200): never
 }
 
 /**
+ * Derives an anonymous SHA-256 actor token from the client pseudonym header or remote IP
+ * without storing raw identifiers in MySQL.
+ */
+function getAnonymousActorHash(): string
+{
+    $salt = getenv('FLAG_RATE_LIMIT_SALT') ?: 'amin-default-salt';
+    $clientHeader = trim((string)($_SERVER['HTTP_X_AMIN_CLIENT'] ?? ''));
+    $source = $clientHeader !== '' ? $clientHeader : ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    return hash('sha256', $salt . '|' . $source);
+}
+
+/**
  * Ephemeral one-hour rate limiter stored outside MySQL without retaining IP history.
  */
-function enforceWriteRateLimit(): void
+function enforceWriteRateLimit(?int $overrideMaxPerHour = null): void
 {
-    $maxPerHour = max(1, (int)(getenv('FLAG_RATE_LIMIT_PER_HOUR') ?: 10));
+    $maxPerHour = $overrideMaxPerHour !== null
+        ? max(1, $overrideMaxPerHour)
+        : max(1, (int)(getenv('FLAG_RATE_LIMIT_PER_HOUR') ?: 10));
     $salt = getenv('FLAG_RATE_LIMIT_SALT') ?: 'amin-default-salt';
     $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
     $bucketKey = hash('sha256', $salt . '|' . $remoteAddr . '|' . date('YmdH'));

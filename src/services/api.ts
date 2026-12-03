@@ -55,8 +55,37 @@ import { storage } from './storage';
  * - deleteMyData()            -> DELETE /api/me.php
  */
 
+const API_BASE_URL = (
+  (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL ?? ''
+)
+  .trim()
+  .replace(/\/+$/, '');
+
 async function fetchMockJson<T>(path: string): Promise<T> {
   const response = await fetch(path, { cache: 'no-cache' });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return (await response.json()) as T;
+}
+
+async function fetchBackendJson<T>(endpoint: string, init?: RequestInit): Promise<T> {
+  const session = storage.getSession();
+  const headers = new Headers(init?.headers);
+  if (!headers.has('Content-Type') && init?.body) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (session?.pseudonym && !headers.has('X-Amin-Client')) {
+    headers.set('X-Amin-Client', session.pseudonym);
+  }
+  const response = await fetch(`${API_BASE_URL}/${endpoint}`, {
+    ...init,
+    headers,
+    cache: 'no-cache',
+  });
+  if (response.status === 429) {
+    throw new RateLimitError(session?.rate_limit.max_reports_per_hour ?? 5);
+  }
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}`);
   }
@@ -172,8 +201,21 @@ export const api = {
     timeBucket: TimeBucketFilter;
     window: RecencyWindow;
   }): Promise<AreaAggregate[]> {
-    const payload = await fetchMockJson<AreaStatsPayload>('/mock/area-stats.json');
-    const localReports = storage.getUserReports().filter((r) => r.status !== 'hidden');
+    let payload: AreaStatsPayload;
+    if (API_BASE_URL) {
+      try {
+        payload = await fetchBackendJson<AreaStatsPayload>(
+          `areas.php?type=${encodeURIComponent(params.type)}&window=${encodeURIComponent(params.window)}`
+        );
+      } catch {
+        payload = await fetchMockJson<AreaStatsPayload>('/mock/area-stats.json');
+      }
+    } else {
+      payload = await fetchMockJson<AreaStatsPayload>('/mock/area-stats.json');
+    }
+    const localReports = API_BASE_URL
+      ? []
+      : storage.getUserReports().filter((r) => r.status !== 'hidden');
 
     const matching = payload.areas.filter(
       (entry) => entry.area_type === params.type && entry.window === params.window
@@ -290,6 +332,16 @@ export const api = {
   },
 
   async getReports(zoneId?: string): Promise<IncidentReport[]> {
+    if (API_BASE_URL) {
+      try {
+        const query = zoneId ? `?zone_id=${encodeURIComponent(zoneId)}` : '';
+        const live = await fetchBackendJson<ReportsPayload>(`reports.php${query}`);
+        return live.reports ?? [];
+      } catch {
+        // Fall through to local/mock cache if offline
+      }
+    }
+
     const mock = await fetchMockJson<ReportsPayload>('/mock/reports.json');
     const localReports = storage.getUserReports();
     const votes = storage.getReportVotes();
@@ -323,33 +375,42 @@ export const api = {
       throw new RateLimitError(session.rate_limit.max_reports_per_hour);
     }
 
-    const now = new Date();
-    const expires = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
-    const created: IncidentReport = {
-      id: createId('rep'),
-      zone_id: input.zone_id,
-      area_type: input.area_type,
-      area_id: input.area_id,
-      exact_lat: input.exact_lat ?? null,
-      exact_lng: input.exact_lng ?? null,
-      exact_location_label: input.exact_location_label ?? null,
-      incident_type: input.incident_type,
-      time_bucket: input.time_bucket,
-      is_anonymous: true,
-      created_at: now.toISOString(),
-      expires_at: expires.toISOString(),
-      status: 'active',
-      confirm_count: 1,
-      dispute_count: 0,
-      user_vote: null,
-    };
+    let created: IncidentReport;
+    if (API_BASE_URL) {
+      created = await fetchBackendJson<IncidentReport>('reports.php', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+    } else {
+      const now = new Date();
+      const expires = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+      created = {
+        id: createId('rep'),
+        zone_id: input.zone_id,
+        area_type: input.area_type,
+        area_id: input.area_id,
+        exact_lat: input.exact_lat ?? null,
+        exact_lng: input.exact_lng ?? null,
+        exact_location_label: input.exact_location_label ?? null,
+        incident_type: input.incident_type,
+        time_bucket: input.time_bucket,
+        is_anonymous: true,
+        created_at: now.toISOString(),
+        expires_at: expires.toISOString(),
+        status: 'active',
+        confirm_count: 1,
+        dispute_count: 0,
+        user_vote: null,
+      };
+    }
 
+    const nowIso = created.created_at || new Date().toISOString();
     const existing = storage.getUserReports();
     storage.setUserReports([created, ...existing]);
     await this.updateSession({
       rate_limit: {
         ...session.rate_limit,
-        recent_report_timestamps: [...recent, now.toISOString()],
+        recent_report_timestamps: [...recent, nowIso],
       },
     });
 
@@ -357,6 +418,16 @@ export const api = {
   },
 
   async voteReport(reportId: string, choice: VoteChoice): Promise<void> {
+    if (API_BASE_URL) {
+      try {
+        await fetchBackendJson<{ ok: boolean }>('reports.php?action=vote', {
+          method: 'POST',
+          body: JSON.stringify({ report_id: reportId, choice }),
+        });
+      } catch {
+        // Keep local optimistic vote fallback
+      }
+    }
     const votes = storage.getReportVotes();
     if (votes[reportId] === choice) {
       delete votes[reportId];
@@ -395,10 +466,19 @@ export const api = {
     }
 
     try {
-      const payload = await fetchMockJson<{ stations: StationRecord[]; count?: number }>(
-        '/mock/stations.json'
-      );
-      let list = payload.stations ?? [];
+      let list: StationRecord[];
+      if (API_BASE_URL && (city || bbox)) {
+        const qs = bbox
+          ? `bbox=${encodeURIComponent(bbox.join(','))}`
+          : `city=${encodeURIComponent(city ?? '')}`;
+        const live = await fetchBackendJson<{ stations: StationRecord[] }>(`stations.php?${qs}`);
+        list = live.stations ?? [];
+      } else {
+        const payload = await fetchMockJson<{ stations: StationRecord[]; count?: number }>(
+          '/mock/stations.json'
+        );
+        list = payload.stations ?? [];
+      }
       writeStationsGroupedByCity(list);
 
       if (city) {
@@ -462,6 +542,10 @@ export const api = {
    */
   async getCities(): Promise<CityStationCount[]> {
     try {
+      if (API_BASE_URL) {
+        const live = await fetchBackendJson<{ cities: CityStationCount[] }>('cities.php');
+        return live.cities ?? [];
+      }
       const payload = await fetchMockJson<{ cities: CityStationCount[] }>('/mock/cities.json');
       return payload.cities ?? [];
     } catch {
@@ -476,6 +560,12 @@ export const api = {
    * Swap target for production PHP backend: POST /api/station-flags
    */
   async submitStationFlag(input: StationFlagInput): Promise<StationFlagResponse> {
+    if (API_BASE_URL) {
+      return fetchBackendJson<StationFlagResponse>('station-flags.php', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
+    }
     await new Promise((resolve) => setTimeout(resolve, 150));
     const cleanedNote = input.note ? input.note.trim().slice(0, 280) : null;
     const isMissing = input.flag_type === 'missing';

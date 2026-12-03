@@ -339,7 +339,10 @@
     "filtersBtnAria": "Filtrer par durée et moment de la journée",
     "attributionAria": "Attribution et sources cartographiques",
     "incidentsLayerToggle": "Signalements",
-    "yourReportsInAreaTitle": "Vos signalements ici ({{count}})"
+    "yourReportsInAreaTitle": "Vos signalements ici ({{count}})",
+    "worldCity": "Monde",
+    "worldSearchPlaceholder": "Rechercher une ville ou un lieu dans le monde...",
+    "worldCityDesc": "Carte mondiale active — l'aperçu thermique reste centré sur Casablanca."
   },
   "stations": {
     "layerToggle": "Postes de police",

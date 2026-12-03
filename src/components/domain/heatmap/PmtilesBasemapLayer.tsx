@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
-import type * as L from 'leaflet';
+import * as L from 'leaflet';
 import { PMTiles, type RangeResponse, type Source } from 'pmtiles';
 import { leafletLayer, type LeafletLayerOptions } from 'protomaps-leaflet';
 import { useI18n } from '../../../i18n';
@@ -150,23 +150,40 @@ export const PmtilesBasemapLayer: React.FC<PmtilesBasemapLayerProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    const archive = getCasablancaArchive();
+    const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
     const palette = BASEMAP_PALETTES[resolvedTheme];
 
-    // Runtime interface matches protomaps-leaflet `PmtilesSource` (`getZxy`), while top-level
-    // `pmtiles@4.5.0` carries distinct TS class identity from nested `pmtiles@3.2.1` types, and
-    // `leafletLayer`'s `.d.ts` omits its inherited `L.GridLayer` base methods.
-    const layer = leafletLayer({
+    // Global world tile layer when online (theme-aware CARTO basemap, zoom 0-19 worldwide)
+    let worldLayer: L.TileLayer | null = null;
+    if (isOnline && typeof L.tileLayer === 'function') {
+      const tileUrl =
+        resolvedTheme === 'dark'
+          ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+          : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+      worldLayer = L.tileLayer(tileUrl, {
+        subdomains: 'abcd',
+        maxZoom: 19,
+        crossOrigin: true,
+      });
+      worldLayer.addTo(map);
+    }
+
+    const archive = getCasablancaArchive();
+    const pmtilesLayer = leafletLayer({
       url: archive as unknown as LeafletLayerOptions['url'],
       maxDataZoom: 14,
-      noWrap: true,
+      noWrap: false,
       lang: language,
       backgroundColor: palette.canvas,
       paintRules: buildOpenMapTilesPaintRules(resolvedTheme),
       labelRules: buildOpenMapTilesLabelRules(resolvedTheme, language),
     }) as unknown as L.GridLayer;
 
-    layer.addTo(map);
+    // Show offline PMTiles layer directly when offline; when online, worldLayer covers the full globe
+    // and PMTiles warms offline cache in the background.
+    if (!worldLayer) {
+      pmtilesLayer.addTo(map);
+    }
 
     void archive
       .getHeader()
@@ -179,14 +196,19 @@ export const PmtilesBasemapLayer: React.FC<PmtilesBasemapLayerProps> = ({
         });
       })
       .catch(() => {
-        if (!cancelled) {
+        if (!cancelled && !worldLayer) {
           onFailureRef.current?.();
         }
       });
 
     return () => {
       cancelled = true;
-      map.removeLayer(layer);
+      if (worldLayer && map.hasLayer(worldLayer)) {
+        map.removeLayer(worldLayer);
+      }
+      if (map.hasLayer(pmtilesLayer)) {
+        map.removeLayer(pmtilesLayer);
+      }
     };
   }, [map, language, resolvedTheme]);
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   GeoJSON,
   MapContainer,
@@ -47,6 +47,7 @@ interface AreaLayerProps {
   offline: boolean;
   onTileFailure?: () => void;
   onBasemapCachedOfflineChange?: (cached: boolean) => void;
+  flyToTarget?: { lat: number; lng: number; zoom?: number; seq: number } | null;
   topStartOverlay?: React.ReactNode;
   children?: React.ReactNode;
 }
@@ -55,9 +56,10 @@ const FitBoundsHelper: React.FC<{
   collection: FeatureCollection<Polygon | LineString>;
 }> = ({ collection }) => {
   const map = useMap();
+  const hasFitRef = useRef(false);
 
   useEffect(() => {
-    if (collection.features.length === 0) return;
+    if (hasFitRef.current || collection.features.length === 0) return;
     const [minLng, minLat, maxLng, maxLat] = turfBbox(collection);
     if (
       Number.isFinite(minLat) &&
@@ -65,6 +67,7 @@ const FitBoundsHelper: React.FC<{
       Number.isFinite(maxLat) &&
       Number.isFinite(maxLng)
     ) {
+      hasFitRef.current = true;
       map.fitBounds(
         [
           [minLat, minLng],
@@ -74,6 +77,21 @@ const FitBoundsHelper: React.FC<{
       );
     }
   }, [collection, map]);
+
+  return null;
+};
+
+const FlyToController: React.FC<{
+  target?: { lat: number; lng: number; zoom?: number; seq: number } | null;
+}> = ({ target }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!target) return;
+    map.flyTo([target.lat, target.lng], target.zoom ?? MAP_ZOOM.default, {
+      duration: 0.6,
+    });
+  }, [map, target]);
 
   return null;
 };
@@ -107,6 +125,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   offline,
   onTileFailure,
   onBasemapCachedOfflineChange,
+  flyToTarget,
   topStartOverlay,
   children,
 }) => {
@@ -445,7 +464,8 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
           maxZoom={MAP_ZOOM.max}
           zoomControl={false}
           zoomAnimation={false}
-          scrollWheelZoom={false}
+          scrollWheelZoom
+          worldCopyJump
           attributionControl={false}
           style={{ backgroundColor: BASEMAP_PALETTES[resolvedTheme].canvas }}
           className="h-[400px] w-full"
@@ -454,6 +474,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
           <ZoomControl position={dir === 'rtl' ? 'topleft' : 'topright'} />
           <ZoomWatcher onZoomChange={setZoom} />
           <FitBoundsHelper collection={activeCollection} />
+          <FlyToController target={flyToTarget} />
 
           {/* Self-hosted OpenMapTiles PMTiles base map (zero third-party tile servers) */}
           <PmtilesBasemapLayer onFailure={handleBasemapFailure} onCacheReady={handleCacheReady} />

@@ -339,7 +339,10 @@
     "filtersBtnAria": "تصفية حسب المدة والفترة الزمنية",
     "attributionAria": "مصادر الخريطة وحقوق النشر",
     "incidentsLayerToggle": "البلاغات",
-    "yourReportsInAreaTitle": "بلاغاتك هنا ({{count}})"
+    "yourReportsInAreaTitle": "بلاغاتك هنا ({{count}})",
+    "worldCity": "العالم",
+    "worldSearchPlaceholder": "ابحث عن أي مدينة أو مكان في العالم...",
+    "worldCityDesc": "عرض الخريطة العالمية — تظل معاينة الكثافة مفعلة للدار البيضاء."
   },
   "stations": {
     "layerToggle": "مراكز الشرطة",

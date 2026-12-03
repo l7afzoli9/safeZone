@@ -19,7 +19,16 @@ import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api, RateLimitError } from '../services/api';
 import { storage } from '../services/storage';
-import { detectApproximateZone, getConsentedCurrentPosition, quantizeCoordinatesToZone } from '../services/geo';
+import {
+  getConsentedCurrentPosition,
+  quantizeCoordinatesToZone,
+  quantizeCoordinatesToZoneWithin,
+} from '../services/geo';
+import {
+  GLOBAL_CUSTOM_ZONE_ID,
+  reverseGeocodeWorldPlace,
+  searchWorldPlaces,
+} from '../services/geocoding';
 import type { AreaType, IncidentType, RecentPlaceEntry, StationRecord, StreetProperties, TimeBucket } from '../types';
 import type { FeatureCollection, LineString } from 'geojson';
 import { Button } from '../components/ui/Button';
@@ -129,6 +138,7 @@ export const ReportIncidentPage: React.FC = () => {
   const [recentPlaces, setRecentPlaces] = useState<RecentPlaceEntry[]>(() =>
     storage.getRecentPlaces5Days()
   );
+  const [worldSuggestions, setWorldSuggestions] = useState<PlaceSuggestion[]>([]);
   const [stepError, setStepError] = useState<string | null>(null);
   const [detecting, setDetecting] = useState<boolean>(false);
   const [consentPromptOpen, setConsentPromptOpen] = useState<boolean>(false);
@@ -211,31 +221,130 @@ export const ReportIncidentPage: React.FC = () => {
     return results.slice(0, 5);
   };
 
-  const placeSuggestions = useMemo<PlaceSuggestion[]>(
+  useEffect(() => {
+    const q = zoneQuery.trim();
+    if (q.length < 2) {
+      setWorldSuggestions([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void searchWorldPlaces(q, language, controller.signal).then((rows) => {
+        if (controller.signal.aborted) return;
+        setWorldSuggestions(
+          rows.map((row) => {
+            const nearZone = quantizeCoordinatesToZoneWithin(row.lat, row.lng, zones, 25);
+            return {
+              id: row.id,
+              label: row.label,
+              sublabel: row.sublabel || (nearZone ? t(nearZone.city_key) : ''),
+              zoneId: nearZone?.id ?? GLOBAL_CUSTOM_ZONE_ID,
+              areaType: 'neighborhood' as AreaType,
+              areaId: nearZone?.id ?? GLOBAL_CUSTOM_ZONE_ID,
+              lat: row.lat,
+              lng: row.lng,
+              isExact: true,
+            };
+          })
+        );
+      });
+    }, 320);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [zoneQuery, language, zones, t]);
+
+  const localSuggestions = useMemo<PlaceSuggestion[]>(
     () => buildSuggestionsForQuery(zoneQuery),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [zoneQuery, zones, streetsGeo, stationsList, language, t]
   );
 
+  const placeSuggestions = useMemo<PlaceSuggestion[]>(() => {
+    const merged = [...localSuggestions];
+    const seen = new Set(merged.map((m) => `${m.label.toLowerCase()}:${m.lat.toFixed(2)}`));
+    for (const w of worldSuggestions) {
+      const sig = `${w.label.toLowerCase()}:${w.lat.toFixed(2)}`;
+      if (!seen.has(sig)) {
+        seen.add(sig);
+        merged.push(w);
+      }
+    }
+    return merged.slice(0, 6);
+  }, [localSuggestions, worldSuggestions]);
+
+  const applyResolvedLocation = async (
+    lat: number,
+    lng: number,
+    options: { exact: boolean; toastMode: 'approx' | 'exact' | 'none' }
+  ) => {
+    const nearZone = quantizeCoordinatesToZoneWithin(lat, lng, zones, 25);
+    if (nearZone) {
+      setZoneId(nearZone.id);
+      setSelectedAreaType('neighborhood');
+      setSelectedAreaId(nearZone.id);
+      setMapPreviewCoords(
+        options.exact ? { lat, lng } : { lat: nearZone.center[0], lng: nearZone.center[1] }
+      );
+      if (options.exact) {
+        setExactCoords({ lat, lng });
+        setExactLocationLabel(t(nearZone.name_key));
+      } else {
+        setExactCoords(null);
+        setExactLocationLabel('');
+      }
+      storage.addRecentPlace({
+        zoneId: nearZone.id,
+        lat: options.exact ? lat : nearZone.center[0],
+        lng: options.exact ? lng : nearZone.center[1],
+      });
+      setRecentPlaces(storage.getRecentPlaces5Days());
+      setStepError(null);
+      if (options.toastMode === 'approx') {
+        toast.success(t('report.zoneDetectedToast', { zone: t(nearZone.name_key) }));
+      } else if (options.toastMode === 'exact') {
+        toast.success(t('report.exactLocationCaptured'));
+      }
+      return;
+    }
+
+    // Outside mapped city: preserve real coordinates & reverse-geocoded place name worldwide
+    setZoneId(GLOBAL_CUSTOM_ZONE_ID);
+    setSelectedAreaType('neighborhood');
+    setSelectedAreaId(GLOBAL_CUSTOM_ZONE_ID);
+    setExactCoords({ lat, lng });
+    setMapPreviewCoords({ lat, lng });
+    const coordFallback = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    setExactLocationLabel(coordFallback);
+    setStepError(null);
+
+    const resolvedLabel = await reverseGeocodeWorldPlace(lat, lng, language);
+    setExactLocationLabel(resolvedLabel);
+    storage.addRecentPlace({
+      zoneId: GLOBAL_CUSTOM_ZONE_ID,
+      label: resolvedLabel,
+      lat,
+      lng,
+    });
+    setRecentPlaces(storage.getRecentPlaces5Days());
+    if (options.toastMode === 'approx') {
+      toast.success(t('report.zoneDetectedToast', { zone: resolvedLabel }));
+    } else if (options.toastMode === 'exact') {
+      toast.success(t('report.exactLocationCaptured'));
+    }
+  };
+
   const runZoneDetection = async (hasLocationConsent: boolean) => {
     setDetecting(true);
     try {
-      const detected = await detectApproximateZone(zones, hasLocationConsent);
-      if (detected) {
-        setZoneId(detected.id);
-        setSelectedAreaType('neighborhood');
-        setSelectedAreaId(detected.id);
-        setExactCoords(null);
-        setExactLocationLabel('');
-        setMapPreviewCoords({ lat: detected.center[0], lng: detected.center[1] });
-        storage.addRecentPlace({
-          zoneId: detected.id,
-          lat: detected.center[0],
-          lng: detected.center[1],
+      const coords = await getConsentedCurrentPosition(hasLocationConsent);
+      if (coords) {
+        await applyResolvedLocation(coords.latitude, coords.longitude, {
+          exact: false,
+          toastMode: 'approx',
         });
-        setRecentPlaces(storage.getRecentPlaces5Days());
-        setStepError(null);
-        toast.success(t('report.zoneDetectedToast', { zone: t(detected.name_key) }));
       } else {
         toast.info(t('report.zoneDetectUnavailable'));
       }
@@ -275,16 +384,10 @@ export const ReportIncidentPage: React.FC = () => {
         maximumAge: 0,
       });
       if (coords) {
-        setExactCoords({ lat: coords.latitude, lng: coords.longitude });
-        setMapPreviewCoords({ lat: coords.latitude, lng: coords.longitude });
-        const detected = quantizeCoordinatesToZone(coords.latitude, coords.longitude, zones);
-        if (detected) {
-          setZoneId(detected.id);
-          setSelectedAreaType('neighborhood');
-          setSelectedAreaId(detected.id);
-          setExactLocationLabel(t(detected.name_key));
-        }
-        toast.success(t('report.exactLocationCaptured'));
+        await applyResolvedLocation(coords.latitude, coords.longitude, {
+          exact: true,
+          toastMode: 'exact',
+        });
       } else {
         toast.info(t('report.zoneDetectUnavailable'));
       }
@@ -615,16 +718,10 @@ export const ReportIncidentPage: React.FC = () => {
                   (activeZone ? t(activeZone.name_key) : null)
                 }
                 onPickCoords={(lat, lng) => {
-                  setExactCoords({ lat, lng });
-                  setMapPreviewCoords({ lat, lng });
-                  const nearest = quantizeCoordinatesToZone(lat, lng, zones);
-                  if (nearest) {
-                    setZoneId(nearest.id);
-                    setSelectedAreaType('neighborhood');
-                    setSelectedAreaId(nearest.id);
-                    setExactLocationLabel(t(nearest.name_key));
-                  }
-                  setStepError(null);
+                  void applyResolvedLocation(lat, lng, {
+                    exact: true,
+                    toastMode: 'none',
+                  });
                 }}
               />
             </Suspense>
@@ -680,10 +777,11 @@ export const ReportIncidentPage: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('report.recentPlaces5dTitle')}>
                   {recentPlaces.map((place) => {
                     const zone = zones.find((z) => z.id === place.zoneId);
-                    if (!zone) return null;
-                    const label = place.label || t(zone.name_key);
+                    if (!zone && !(place.zoneId === GLOBAL_CUSTOM_ZONE_ID && place.label)) return null;
+                    const label = place.label || (zone ? t(zone.name_key) : '');
+                    const sublabel = zone ? t(zone.city_key) : t('heatmap.worldCity');
                     const selected =
-                      zoneId === zone.id &&
+                      zoneId === place.zoneId &&
                       (place.label
                         ? exactLocationLabel === place.label
                         : !exactLocationLabel);
@@ -694,11 +792,11 @@ export const ReportIncidentPage: React.FC = () => {
                         role="radio"
                         aria-checked={selected}
                         onClick={() => {
-                          setZoneId(zone.id);
+                          setZoneId(place.zoneId);
                           setSelectedAreaType('neighborhood');
-                          setSelectedAreaId(zone.id);
-                          const lat = place.lat ?? zone.center[0];
-                          const lng = place.lng ?? zone.center[1];
+                          setSelectedAreaId(place.zoneId);
+                          const lat = place.lat ?? zone?.center[0] ?? 33.586;
+                          const lng = place.lng ?? zone?.center[1] ?? -7.632;
                           setMapPreviewCoords({ lat, lng });
                           if (place.label && place.lat != null && place.lng != null) {
                             setExactCoords({ lat: place.lat, lng: place.lng });
@@ -720,7 +818,7 @@ export const ReportIncidentPage: React.FC = () => {
                           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span className="truncate">{label}</span>
                         </span>
-                        <span className="text-[0.75rem] opacity-80">{t(zone.city_key)}</span>
+                        <span className="text-[0.75rem] opacity-80">{sublabel}</span>
                       </button>
                     );
                   })}

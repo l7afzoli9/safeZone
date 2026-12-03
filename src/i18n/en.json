@@ -339,7 +339,10 @@
     "filtersBtnAria": "Filter by duration and time of day",
     "attributionAria": "Map attribution and data sources",
     "incidentsLayerToggle": "Reports",
-    "yourReportsInAreaTitle": "Your reports here ({{count}})"
+    "yourReportsInAreaTitle": "Your reports here ({{count}})",
+    "worldCity": "World",
+    "worldSearchPlaceholder": "Search any city or place in the world...",
+    "worldCityDesc": "Viewing live map — safety heat overlay is previewed in Casablanca."
   },
   "stations": {
     "layerToggle": "Police stations",

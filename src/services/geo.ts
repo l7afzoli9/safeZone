@@ -22,6 +22,19 @@ export function quantizeCoordinatesToZone(
   lng: number,
   zones: Zone[]
 ): Zone | null {
+  return quantizeCoordinatesToZoneWithin(lat, lng, zones, Infinity);
+}
+
+/**
+ * Quantizes coordinates to the nearest known zone only when within `maxDistanceKm`.
+ * Prevents locations outside the mapped city from snapping to an unrelated neighborhood.
+ */
+export function quantizeCoordinatesToZoneWithin(
+  lat: number,
+  lng: number,
+  zones: Zone[],
+  maxDistanceKm = 25
+): Zone | null {
   if (zones.length === 0) return null;
   let closest = zones[0];
   let bestDist = haversineKm(lat, lng, closest.center[0], closest.center[1]);
@@ -33,7 +46,7 @@ export function quantizeCoordinatesToZone(
       closest = candidate;
     }
   }
-  return closest;
+  return bestDist <= maxDistanceKm ? closest : null;
 }
 
 export type GeoLookupStatus =

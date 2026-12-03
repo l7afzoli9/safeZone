@@ -69,9 +69,11 @@ export const ReportLocationMap: React.FC<ReportLocationMapProps> = ({
       ) : (
         <MapContainer
           center={selectedCoords ? [selectedCoords.lat, selectedCoords.lng] : [33.586, -7.632]}
-          zoom={selectedCoords ? 15 : MAP_ZOOM.default}
+          zoom={selectedCoords ? 14 : MAP_ZOOM.default}
           minZoom={MAP_ZOOM.min}
           maxZoom={MAP_ZOOM.max}
+          scrollWheelZoom
+          worldCopyJump
           zoomControl={false}
           attributionControl={false}
           style={{ backgroundColor: BASEMAP_PALETTES[resolvedTheme].canvas }}

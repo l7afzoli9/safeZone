@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getConsentedCurrentPosition, getConsentedPositionDetailed } from '../geo';
+import {
+  getConsentedCurrentPosition,
+  getConsentedPositionDetailed,
+  quantizeCoordinatesToZoneWithin,
+} from '../geo';
 
 const originalGeoDescriptor = Object.getOwnPropertyDescriptor(navigator, 'geolocation');
 
@@ -105,5 +109,32 @@ describe('getConsentedCurrentPosition', () => {
 
     expect(await getConsentedCurrentPosition(false)).toBeNull();
     expect(getCurrentPosition).not.toHaveBeenCalled();
+  });
+});
+
+describe('quantizeCoordinatesToZoneWithin', () => {
+  const sampleZones = [
+    {
+      id: 'z_cas_hay_hassani',
+      zone_code: 'MA-CAS-007',
+      city_key: 'zones.cities.casablanca',
+      name_key: 'zones.names.hayHassani',
+      center: [33.5535, -7.682] as [number, number],
+      polygon: [],
+      report_count: 5,
+      latest_report_at: null,
+      dominant_time_bucket: null,
+      category_counts: { theft: 0, harassment: 0, suspicious_activity: 0, other: 0 },
+    },
+  ];
+
+  it('matches Casablanca zone when inside threshold distance', () => {
+    const z = quantizeCoordinatesToZoneWithin(33.554, -7.681, sampleZones, 25);
+    expect(z?.id).toBe('z_cas_hay_hassani');
+  });
+
+  it('returns null when coordinates are outside threshold (e.g. Rabat or Paris)', () => {
+    expect(quantizeCoordinatesToZoneWithin(34.0209, -6.8416, sampleZones, 25)).toBeNull();
+    expect(quantizeCoordinatesToZoneWithin(48.8566, 2.3522, sampleZones, 25)).toBeNull();
   });
 });
