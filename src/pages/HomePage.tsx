@@ -125,35 +125,31 @@ export const HomePage: React.FC = () => {
         >
           <div aria-hidden="true" className="hero-halftone pointer-events-none absolute inset-0" />
 
-          {/* Brighter Cyan/Electric-Violet Iridescent Prism-Shield Accent */}
+          {/* AMIN A-Shield Logo Accent */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 120 120"
+            viewBox="0 0 64 64"
             fill="none"
-            className="pointer-events-none absolute -top-2 end-0 h-28 w-28 opacity-95 rtl-mirror"
+            className="pointer-events-none absolute -top-1 end-1 h-28 w-28 opacity-25 rtl-mirror"
           >
             <defs>
-              <linearGradient id="heroPrismBody" x1="28" y1="12" x2="104" y2="106" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#67E8F9" stopOpacity="0.52" />
-                <stop offset="48%" stopColor="#7C6BFF" stopOpacity="0.46" />
-                <stop offset="100%" stopColor="#231A7A" stopOpacity="0.12" />
-              </linearGradient>
-              <linearGradient id="heroPrismRim" x1="28" y1="12" x2="104" y2="106" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#A5F3FC" stopOpacity="0.95" />
-                <stop offset="55%" stopColor="#C4B5FD" stopOpacity="0.8" />
-                <stop offset="100%" stopColor="#5B4CF5" stopOpacity="0.25" />
+              <linearGradient id="heroLogoGrad" x1="14" y1="10" x2="50" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#A5F3FC" />
+                <stop offset="55%" stopColor="#C4B5FD" />
+                <stop offset="100%" stopColor="#7C6BFF" stopOpacity="0.4" />
               </linearGradient>
             </defs>
             <path
-              d="M66 14L104 30V58C104 82 87 101 66 108C45 101 28 82 28 58V30L66 14Z"
-              fill="url(#heroPrismBody)"
-              stroke="url(#heroPrismRim)"
-              strokeWidth="1.5"
+              d="M32 10L50 15.5V31.5C50 43.2 42.2 51.8 32 56C25.2 53.2 19.6 48.1 16.5 41.5L20.8 39.2C23.2 44.3 27.2 48.1 32 50.3C39.2 47 44.5 40.1 44.5 31.5V19.6L32 15.8L19.5 19.6V31.5C19.5 33.4 19.8 35.2 20.3 36.9L15.4 39.5C14.5 37 14 34.3 14 31.5V15.5L32 10Z"
+              fill="url(#heroLogoGrad)"
             />
             <path
-              d="M66 14V108M66 14L104 58M66 14L28 58"
-              stroke="rgba(224, 242, 254, 0.38)"
-              strokeWidth="1"
+              d="M32 21L43.5 39.2L39.1 41.8L32 30.2L21.5 46.8L17.4 43.8L32 21Z"
+              fill="url(#heroLogoGrad)"
+            />
+            <path
+              d="M32 34.5L37.5 43.5L32 40.4L26.5 43.5L32 34.5Z"
+              fill="url(#heroLogoGrad)"
             />
           </svg>
 
