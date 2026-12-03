@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amin — Privacy Policy / Politique de confidentialité</title>
+    <style>
+      :root {
+        --bg: #f5f7fc;
+        --surface: #ffffff;
+        --text: #0f1226;
+        --muted: #4a516e;
+        --primary: #231a7a;
+        --accent: #5b4cf5;
+        --border: #e2e7f4;
+        --soft: #eeecfe;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0820;
+          --surface: #141033;
+          --text: #f2f4ff;
+          --muted: #b4b8d8;
+          --primary: #a89eff;
+          --accent: #7c6bff;
+          --border: #252052;
+          --soft: #1e184a;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      header {
+        background: linear-gradient(142deg, #0f0a2a 0%, #231a7a 62%, #3729b8 100%);
+        color: #ffffff;
+        border-radius: 20px;
+        padding: 28px 24px;
+        margin-bottom: 24px;
+      }
+      header h1 {
+        margin: 0 0 6px;
+        font-size: 1.6rem;
+      }
+      header p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 0.95rem;
+      }
+      .pill {
+        display: inline-block;
+        background: var(--soft);
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 20px;
+      }
+      section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 14px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 1.1rem;
+        color: var(--primary);
+      }
+      p, li {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+      ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 32px 0;
+      }
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-top: 28px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Amin — Privacy Policy &amp; Data Protection</h1>
+        <p>Politique de confidentialité et protection des données · Aligned with Law 09-08 (CNDP — Morocco)</p>
+      </header>
+
+      <div class="pill">Effective Date / Date d'entrée en vigueur : 2026-12-02 · Bundle ID: ma.amin.safety</div>
+
+      <section>
+        <h2>1. Overview &amp; Privacy-by-Design</h2>
+        <p>
+          Amin is a community safety and emergency assistance application designed around strict data minimization
+          in accordance with Morocco Law 09-08 (CNDP). Amin works without user accounts, names, or advertising trackers.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Location Permission &amp; Processing</h2>
+        <p>Location access is optional and never requested until you explicitly grant in-app consent:</p>
+        <ul>
+          <li><strong>On-device neighborhood quantization:</strong> When estimating your area during an incident report, raw GPS coordinates are converted on your device to an approximate neighborhood zone and discarded unless you explicitly choose to pin an exact point on the map.</li>
+          <li><strong>Nearest police &amp; gendarmerie lookup:</strong> Used once on request to compute distance to public stations.</li>
+          <li><strong>Safety Mode (Yellow / Red):</strong> When you activate Yellow or Red Safety Mode, your device reads your current coordinates solely to pre-fill a WhatsApp or share message for the trusted contacts you choose. Amin does not track you in the background or transmit your live GPS coordinates to our servers.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Camera Permission (Red Safety Mode Only)</h2>
+        <p>
+          Camera access is requested only when you deliberately hold and activate <strong>Red Safety Mode</strong>.
+          Captured frames stay strictly in your device's temporary memory and are never uploaded automatically.
+          They are only exported if you manually tap the share button to send them through your device's system share sheet.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. Local-Only Contacts, Preferences &amp; Recent Places</h2>
+        <p>
+          Your trusted emergency contacts, language/theme preferences, and 5-day recent place shortcuts are stored
+          exclusively in local on-device storage and are never transmitted to any server.
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Anonymous Community Reports</h2>
+        <p>
+          Incident reports contain no personal names, phone numbers, or free-text notes. Reports are rate-limited to prevent
+          abuse, aggregated at neighborhood/street level with a minimum display threshold (k-anonymity), and expire after 14 days.
+        </p>
+      </section>
+
+      <section>
+        <h2>6. Your Rights: Export &amp; One-Tap Deletion</h2>
+        <p>
+          In <strong>Settings</strong>, you can export all locally stored data as a JSON file or permanently delete all local data in one tap.
+          For privacy inquiries or Law 09-08 requests, contact: <strong>privacy@amin.ma</strong>.
+        </p>
+      </section>
+
+      <hr />
+
+      <section lang="fr">
+        <h2>Politique de confidentialité (Français)</h2>
+        <p>
+          <strong>Amin</strong> est une application de sécurité communautaire conçue selon le principe de minimisation des données
+          (Loi 09-08, CNDP — Maroc), sans compte utilisateur, sans nom publié et sans traceur publicitaire.
+        </p>
+        <ul>
+          <li><strong>Localisation :</strong> Demandée uniquement avec votre consentement explicite pour estimer un quartier (sur l'appareil), trouver les postes de police proches, ou préparer un message d'alerte WhatsApp en Mode Sécurité. Aucun suivi en arrière-plan.</li>
+          <li><strong>Caméra :</strong> Utilisée uniquement lorsque vous activez manuellement le mode <strong>Urgence Rouge</strong>. Les images restent sur l'appareil et ne sont partagées que si vous cliquez manuellement sur Partager.</li>
+          <li><strong>Contacts d'urgence :</strong> Conservés exclusivement localement sur votre appareil.</li>
+          <li><strong>Export &amp; suppression :</strong> Export JSON complet et suppression totale en un geste depuis les Paramètres. Contact : <strong>privacy@amin.ma</strong>.</li>
+        </ul>
+      </section>
+
+      <footer>
+        Amin Community Safety · ma.amin.safety
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ThemePreference } from '../types';
 import { storage } from '../services/storage';
+import { syncNativeStatusBar } from '../lib/native';
 
 interface ThemeContextValue {
   theme: ThemePreference;
@@ -35,6 +36,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (metaTheme) {
       metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#0B0820' : '#F5F7FC');
     }
+    void syncNativeStatusBar(resolvedTheme);
   }, [resolvedTheme]);
 
   const setTheme = useCallback((next: ThemePreference) => {

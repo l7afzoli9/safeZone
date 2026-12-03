@@ -17,6 +17,7 @@ import { useApp } from '../context/AppContext';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import { buildWhatsAppUrl } from '../lib/emergency';
+import { copyNativeText, isNativePlatform, shareNativeContent } from '../lib/native';
 import { SAFETY_HOLD_DURATION_MS, SAFETY_LEVEL_STYLES, useSafetyHold } from '../lib/safetyMode';
 import { getConsentedPositionDetailed, type GeoLookupStatus } from '../services/geo';
 import type { SafetyLevel } from '../types';
@@ -368,25 +369,35 @@ export const SafetyModePage: React.FC = () => {
       : t('safetyStatus.yellowMessage', { location: locationText });
 
   const handleCopyMessage = async () => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
-    try {
-      await navigator.clipboard.writeText(activeAlertMessage);
-      setCopiedMsg(true);
-      if (copyTimeoutRef.current !== null) {
-        window.clearTimeout(copyTimeoutRef.current);
-      }
-      copyTimeoutRef.current = window.setTimeout(() => {
-        setCopiedMsg(false);
-        copyTimeoutRef.current = null;
-      }, 2500);
-    } catch {
-      // Clipboard write unavailable
+    const copied = await copyNativeText(activeAlertMessage);
+    if (!copied) return;
+    setCopiedMsg(true);
+    if (copyTimeoutRef.current !== null) {
+      window.clearTimeout(copyTimeoutRef.current);
     }
+    copyTimeoutRef.current = window.setTimeout(() => {
+      setCopiedMsg(false);
+      copyTimeoutRef.current = null;
+    }, 2500);
   };
 
   const handleShareFrames = async () => {
     setShareUnsupportedMsg(null);
     if (frames.length === 0) return;
+
+    if (isNativePlatform()) {
+      const outcome = await shareNativeContent({
+        title: t('safetyStatus.redTitle'),
+        text: activeAlertMessage,
+        dataUrls: frames.slice(0, 2).map((f) => f.dataUrl),
+        filePrefix: 'amin',
+      });
+      if (outcome === 'unsupported') {
+        setShareUnsupportedMsg(t('safetyStatus.shareUnavailable'));
+      }
+      return;
+    }
+
     if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
       setShareUnsupportedMsg(t('safetyStatus.shareUnavailable'));
       return;

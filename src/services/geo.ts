@@ -1,4 +1,5 @@
 import type { Zone } from '../types';
+import { getNativeCurrentPosition, isNativePlatform } from '../lib/native';
 
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -69,6 +70,18 @@ export async function getConsentedPositionDetailed(
   if (!hasLocationConsent) {
     return { coords: null, status: 'consent_required' };
   }
+
+  if (isNativePlatform()) {
+    const nativeResult = await getNativeCurrentPosition(options);
+    if (!nativeResult.coords) {
+      return { coords: null, status: nativeResult.status };
+    }
+    if (nativeResult.coords.accuracy > MAX_ACCEPTABLE_ACCURACY_METERS) {
+      return { coords: nativeResult.coords, status: 'inaccurate' };
+    }
+    return { coords: nativeResult.coords, status: 'ok' };
+  }
+
   if (typeof navigator === 'undefined' || !navigator.geolocation?.getCurrentPosition) {
     return { coords: null, status: 'unavailable' };
   }
@@ -109,8 +122,8 @@ export async function getConsentedPositionDetailed(
 }
 
 /**
- * Single consent-gated browser geolocation helper.
- * Never touches navigator.geolocation unless session.location_consent is explicitly true.
+ * Single consent-gated geolocation helper.
+ * Never touches native or browser geolocation unless session.location_consent is explicitly true.
  */
 export async function getConsentedCurrentPosition(
   hasLocationConsent: boolean,
@@ -119,21 +132,9 @@ export async function getConsentedCurrentPosition(
     timeout: 6000,
     maximumAge: 60000,
   }
-): Promise<GeolocationCoordinates | null> {
-  if (!hasLocationConsent) {
-    return null;
-  }
-  if (typeof navigator === 'undefined' || !navigator.geolocation?.getCurrentPosition) {
-    return null;
-  }
-
-  return new Promise((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      (position) => resolve(position.coords),
-      () => resolve(null),
-      options
-    );
-  });
+): Promise<{ latitude: number; longitude: number; accuracy: number } | null> {
+  const result = await getConsentedPositionDetailed(hasLocationConsent, options);
+  return result.coords;
 }
 
 export async function detectApproximateZone(

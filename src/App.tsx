@@ -7,6 +7,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { I18nProvider, useI18n } from './i18n';
 import { AppProvider, useApp } from './context/AppContext';
 import { TourProvider } from './context/TourContext';
+import { hideNativeSplashScreen, setupNativeBackButton } from './lib/native';
 import {
   dismissUrgentFallback,
   getUrgentFallbackSnapshot,
@@ -201,12 +202,21 @@ export const App: React.FC = () => {
   const [toasterReady, setToasterReady] = useState(false);
 
   useEffect(() => {
+    void hideNativeSplashScreen();
+    let cleanupBack = () => {};
+    void setupNativeBackButton(() => window.location.pathname !== '/' && window.location.pathname !== '/onboarding').then(
+      (unsub) => {
+        cleanupBack = unsub;
+      }
+    );
+
     const activate = () => setToasterReady(true);
     const id = window.setTimeout(activate, 4500);
     window.addEventListener('amin:urgent-toast', activate, { once: true });
     window.addEventListener('pointerdown', activate, { once: true, passive: true });
     window.addEventListener('keydown', activate, { once: true });
     return () => {
+      cleanupBack();
       window.clearTimeout(id);
       window.removeEventListener('amin:urgent-toast', activate);
       window.removeEventListener('pointerdown', activate);

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { useI18n } from '../../i18n';
+import { isNativePlatform } from '../../lib/native';
 import { storage } from '../../services/storage';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -25,7 +26,7 @@ export const InstallHintCard: React.FC = () => {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
-  if (!eligible || dismissed || !deferredPrompt) return null;
+  if (isNativePlatform() || !eligible || dismissed || !deferredPrompt) return null;
 
   const handleInstall = async () => {
     await deferredPrompt.prompt();

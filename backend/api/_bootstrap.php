@@ -32,14 +32,21 @@ loadEnv(dirname(__DIR__) . '/.env');
 
 function applyCors(string $allowedMethods): void
 {
-    $allowedOrigin = getenv('ALLOWED_ORIGIN') ?: '';
+    $allowedRaw = getenv('ALLOWED_ORIGIN') ?: '';
+    $allowedList = array_values(array_filter(array_map('trim', explode(',', $allowedRaw)), static fn (string $v): bool => $v !== ''));
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
-    if ($allowedOrigin !== '' && $origin !== '' && strcasecmp($origin, $allowedOrigin) === 0) {
-        header('Access-Control-Allow-Origin: ' . $allowedOrigin);
-        header('Vary: Origin');
-    } elseif ($allowedOrigin !== '') {
-        header('Access-Control-Allow-Origin: ' . $allowedOrigin);
+    if ($allowedList !== []) {
+        $matchedOrigin = null;
+        if ($origin !== '') {
+            foreach ($allowedList as $candidate) {
+                if (strcasecmp($origin, $candidate) === 0) {
+                    $matchedOrigin = $candidate;
+                    break;
+                }
+            }
+        }
+        header('Access-Control-Allow-Origin: ' . ($matchedOrigin ?? $allowedList[0]));
         header('Vary: Origin');
     }
 

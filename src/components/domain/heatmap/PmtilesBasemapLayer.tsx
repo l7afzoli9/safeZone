@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
 import type * as L from 'leaflet';
-import { PMTiles } from 'pmtiles';
+import { PMTiles, type RangeResponse, type Source } from 'pmtiles';
 import { leafletLayer, type LeafletLayerOptions } from 'protomaps-leaflet';
 import { useI18n } from '../../../i18n';
 import { useTheme } from '../../../context/ThemeContext';
+import { getNativePlatform, isNativePlatform } from '../../../lib/native';
 import {
   BASEMAP_PALETTES,
   buildOpenMapTilesLabelRules,
@@ -24,17 +25,52 @@ export function isSaveDataEnabled(): boolean {
   return Boolean(nav.connection?.saveData);
 }
 
+/**
+ * Capacitor Android's WebViewLocalServer returns an un-seeked full stream when serving
+ * HTTP 206 Range requests. Reading the bundled 5.9 MB archive once into an ArrayBuffer and
+ * slicing bytes in memory avoids corrupted tile reads and guarantees offline rendering.
+ */
+class BundledPmtilesSource implements Source {
+  private bufferPromise: Promise<ArrayBuffer> | null = null;
+
+  constructor(private readonly url: string) {}
+
+  getKey(): string {
+    return this.url;
+  }
+
+  async getBytes(offset: number, length: number): Promise<RangeResponse> {
+    if (!this.bufferPromise) {
+      this.bufferPromise = fetch(this.url).then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.arrayBuffer();
+      });
+    }
+    const buffer = await this.bufferPromise;
+    return {
+      data: buffer.slice(offset, offset + length),
+    };
+  }
+}
+
 let sharedArchive: PMTiles | null = null;
 let warmCachePromise: Promise<boolean> | null = null;
 
 export function getCasablancaArchive(): PMTiles {
   if (!sharedArchive) {
-    sharedArchive = new PMTiles(CASABLANCA_PMTILES_URL);
+    if (getNativePlatform() === 'android') {
+      sharedArchive = new PMTiles(new BundledPmtilesSource(CASABLANCA_PMTILES_URL));
+    } else {
+      sharedArchive = new PMTiles(CASABLANCA_PMTILES_URL);
+    }
   }
   return sharedArchive;
 }
 
 export async function isBasemapCached(url: string = CASABLANCA_PMTILES_URL): Promise<boolean> {
+  if (isNativePlatform()) return true;
   if (typeof window === 'undefined' || !('caches' in window)) return false;
   try {
     const absUrl = new URL(url, window.location.origin).href;
@@ -62,6 +98,7 @@ async function pruneStaleBasemapEntries(cache: Cache, currentAbsUrl: string): Pr
  * to synthesize offline `206 Partial Content` slices.
  */
 export async function warmBasemapCache(url: string = CASABLANCA_PMTILES_URL): Promise<boolean> {
+  if (isNativePlatform()) return true;
   if (typeof window === 'undefined' || !('caches' in window)) return false;
   if (isSaveDataEnabled()) return false;
   if (await isBasemapCached(url)) return true;

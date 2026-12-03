@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SafetyLevel } from '../types';
+import { triggerNativeHaptic } from './native';
 
 export const SAFETY_HOLD_DURATION_MS = 800;
 
@@ -64,9 +65,11 @@ export function useSafetyHold(
       }
       cancelHold();
       setHoldingTarget(opt);
+      void triggerNativeHaptic('hold-start');
       holdTimeoutRef.current = window.setTimeout(() => {
         setHoldingTarget(null);
         holdTimeoutRef.current = null;
+        void triggerNativeHaptic(opt === 'red' ? 'red' : 'yellow');
         onActivate(opt);
       }, SAFETY_HOLD_DURATION_MS);
     },

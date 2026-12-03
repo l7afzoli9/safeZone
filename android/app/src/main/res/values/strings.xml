@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Amin</string>
+    <string name="title_activity_main">Amin</string>
+    <string name="package_name">ma.amin.safety</string>
+    <string name="custom_url_scheme">ma.amin.safety</string>
+</resources>
