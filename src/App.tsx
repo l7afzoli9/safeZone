@@ -6,6 +6,7 @@ import { CheckCircle2, X } from 'lucide-react';
 import { ThemeProvider } from './context/ThemeContext';
 import { I18nProvider, useI18n } from './i18n';
 import { AppProvider, useApp } from './context/AppContext';
+import { TourProvider } from './context/TourContext';
 import {
   dismissUrgentFallback,
   getUrgentFallbackSnapshot,
@@ -15,6 +16,8 @@ import {
 import { AppHeader } from './components/domain/AppHeader';
 import { BottomNav } from './components/domain/BottomNav';
 import { LoadingListSkeleton } from './components/domain/EmptyState';
+import { FirstLaunchLanguageGate } from './components/domain/FirstLaunchLanguageGate';
+import { SpotlightTour } from './components/domain/SpotlightTour';
 import { HomePage } from './pages/HomePage';
 import { OnboardingPage } from './pages/OnboardingPage';
 
@@ -109,7 +112,7 @@ const SafetyModePage = lazy(() =>
 );
 
 const AppShellRoutes: React.FC = () => {
-  const { t, dir } = useI18n();
+  const { t, dir, languageChosen } = useI18n();
   const { session, loading } = useApp();
   const location = useLocation();
   const isOnboardingRoute = location.pathname === '/onboarding';
@@ -118,6 +121,10 @@ const AppShellRoutes: React.FC = () => {
   useEffect(() => {
     hasMountedRef.current = true;
   }, []);
+
+  if (!languageChosen) {
+    return <FirstLaunchLanguageGate />;
+  }
 
   if (loading && !session) {
     return (
@@ -221,7 +228,10 @@ export const App: React.FC = () => {
                     </Suspense>
                   </ToasterErrorBoundary>
                 )}
-                <AppShellRoutes />
+                <TourProvider>
+                  <AppShellRoutes />
+                  <SpotlightTour />
+                </TourProvider>
               </BrowserRouter>
             </AppProvider>
           </I18nProvider>

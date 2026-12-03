@@ -23,19 +23,22 @@ export interface HeatBinSpec {
   darkInk: string;
 }
 
+/**
+ * Harmonized 5-step Indigo -> Electric Violet -> Cyan-Teal sequential scale.
+ */
 const lightInterpolator = interpolateRgbBasis([
-  '#D3ECEF',
-  '#9AD2D9',
-  '#5AB0BC',
-  '#247D89',
-  '#0D4E56',
+  '#CCFBF1',
+  '#67E8F9',
+  '#7C6BFF',
+  '#4334D6',
+  '#231A7A',
 ]);
 const darkInterpolator = interpolateRgbBasis([
-  '#1A4149',
-  '#235D68',
-  '#2F808D',
-  '#49AAB6',
-  '#82D8E2',
+  '#1E184A',
+  '#3729B8',
+  '#5B4CF5',
+  '#38BDF8',
+  '#67E8F9',
 ]);
 
 export const HEAT_THRESHOLDS: [number, number, number, number] = [
@@ -51,27 +54,27 @@ export const HEAT_BINS: HeatBinSpec[] = [
     min: MIN_REPORTS,
     max: HEAT_THRESHOLDS[0] - 1,
     lightFill: lightInterpolator(0),
-    lightInk: '#132229',
+    lightInk: '#0F1226',
     darkFill: darkInterpolator(0),
-    darkInk: '#EEF4F6',
+    darkInk: '#F2F4FF',
   },
   {
     step: 1,
     min: HEAT_THRESHOLDS[0],
     max: HEAT_THRESHOLDS[1] - 1,
     lightFill: lightInterpolator(0.25),
-    lightInk: '#132229',
+    lightInk: '#0F1226',
     darkFill: darkInterpolator(0.25),
-    darkInk: '#EEF4F6',
+    darkInk: '#F2F4FF',
   },
   {
     step: 2,
     min: HEAT_THRESHOLDS[1],
     max: HEAT_THRESHOLDS[2] - 1,
     lightFill: lightInterpolator(0.5),
-    lightInk: '#0A252B',
+    lightInk: '#FFFFFF',
     darkFill: darkInterpolator(0.5),
-    darkInk: '#EEF4F6',
+    darkInk: '#FFFFFF',
   },
   {
     step: 3,
@@ -80,7 +83,7 @@ export const HEAT_BINS: HeatBinSpec[] = [
     lightFill: lightInterpolator(0.75),
     lightInk: '#FFFFFF',
     darkFill: darkInterpolator(0.75),
-    darkInk: '#071F24',
+    darkInk: '#0B0820',
   },
   {
     step: 4,
@@ -89,7 +92,7 @@ export const HEAT_BINS: HeatBinSpec[] = [
     lightFill: lightInterpolator(1),
     lightInk: '#FFFFFF',
     darkFill: darkInterpolator(1),
-    darkInk: '#071F24',
+    darkInk: '#0B0820',
   },
 ];
 
@@ -116,16 +119,16 @@ export function getAreaColors(
   if (belowThreshold || reportCount === null || reportCount < MIN_REPORTS) {
     return theme === 'dark'
       ? {
-          fill: '#5C6C75',
-          stroke: '#8B9CA6',
-          ink: '#A6B5BD',
-          fillOpacity: 0.18,
+          fill: '#4C4A6B',
+          stroke: '#8489B0',
+          ink: '#B4B8D8',
+          fillOpacity: 0.2,
           dashArray: '6 5',
         }
       : {
-          fill: '#9BA7AE',
-          stroke: '#6A7880',
-          ink: '#4B5B63',
+          fill: '#9BA3BD',
+          stroke: '#6E7899',
+          ink: '#4A516E',
           fillOpacity: 0.18,
           dashArray: '6 5',
         };
@@ -135,15 +138,15 @@ export function getAreaColors(
   if (theme === 'dark') {
     return {
       fill: bin.darkFill,
-      stroke: '#66CBD6',
+      stroke: '#A89EFF',
       ink: bin.darkInk,
       fillOpacity: 0.56,
     };
   }
   return {
     fill: bin.lightFill,
-    stroke: '#166873',
+    stroke: '#3729B8',
     ink: bin.lightInk,
-    fillOpacity: 0.48,
+    fillOpacity: 0.5,
   };
 }

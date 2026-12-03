@@ -25,8 +25,8 @@ export const ZoneBadge: React.FC<ZoneBadgeProps> = ({
 
   return (
     <div className={cn('inline-flex flex-wrap items-center gap-1.5', className)}>
-      <Badge tone="primary">
-        <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <Badge tone="neutral" className="px-3 py-1 text-[var(--text-primary)]">
+        <MapPin className="h-3 w-3 shrink-0 text-[var(--brand-accent)]" aria-hidden="true" />
         <span>
           {t(zone.name_key)}
           {showCity ? ` · ${t(zone.city_key)}` : ''}

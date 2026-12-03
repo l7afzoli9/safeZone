@@ -19,7 +19,7 @@ export const HeatLegend: React.FC = () => {
             aria-expanded={expanded}
             aria-label={t('heatmap.legendToggle')}
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-[var(--radius-sm)] px-2 text-[0.8125rem] font-bold text-[var(--primary)] hover:bg-[var(--primary-soft)] cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 text-[0.8125rem] font-bold text-[var(--brand-accent-ink)] hover:bg-[var(--brand-accent-soft)] cursor-pointer"
           >
             <span>{t('heatmap.legendTitle')}</span>
             {expanded ? (
@@ -30,7 +30,7 @@ export const HeatLegend: React.FC = () => {
           </button>
         </div>
 
-        <p className="rounded-[var(--radius-sm)] bg-[var(--primary-soft)] px-2.5 py-1.5 text-[0.8125rem] font-semibold leading-snug text-[var(--primary-soft-ink)]">
+        <p className="rounded-[var(--radius-sm)] bg-[var(--brand-accent-soft)] px-2.5 py-1.5 text-[0.8125rem] font-semibold leading-snug text-[var(--brand-accent-ink)]">
           {t('heatmap.previewSyntheticNote')}
         </p>
 
@@ -52,7 +52,7 @@ export const HeatLegend: React.FC = () => {
                   <div
                     key={bin.step}
                     style={{ backgroundColor: bg, color: ink }}
-                    className="tabular-nums flex min-h-[36px] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-1 text-center text-[0.75rem] font-bold"
+                    className="font-mono-tabular flex min-h-[36px] items-center justify-center rounded-full border border-[var(--border-subtle)] px-1 text-center text-[0.75rem] font-bold"
                   >
                     {label}
                   </div>

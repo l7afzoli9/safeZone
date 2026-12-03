@@ -428,10 +428,10 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   }
 
   return (
-      <div className="relative isolate z-0 mx-3 mt-2 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-card)]">
+      <div className="relative isolate z-0 mx-3 mt-2 overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-[var(--shadow-card)]">
       {topStartOverlay && (
-        <div className="pointer-events-none absolute start-2.5 top-2.5 z-[500] flex flex-wrap items-center gap-1.5 pe-12">
-          <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-[500] pe-12">
+          <div className="no-scrollbar pointer-events-auto flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5">
             {topStartOverlay}
           </div>
         </div>
@@ -465,10 +465,10 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
               data={highlightedCollection}
               interactive={false}
               style={() => ({
-                color: resolvedTheme === 'dark' ? '#52C2CE' : '#0E5A63',
+                color: resolvedTheme === 'dark' ? '#7C6BFF' : '#3729B8',
                 weight: 2.5,
-                fillColor: resolvedTheme === 'dark' ? '#52C2CE' : '#0E5A63',
-                fillOpacity: 0.14,
+                fillColor: resolvedTheme === 'dark' ? '#7C6BFF' : '#5B4CF5',
+                fillOpacity: 0.16,
               })}
             />
           )}
@@ -543,7 +543,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
             }
 
             return {
-              color: isHighlighted ? (resolvedTheme === 'dark' ? '#7AD1DB' : '#0F5C66') : colors.stroke,
+              color: isHighlighted ? (resolvedTheme === 'dark' ? '#A89EFF' : '#231A7A') : colors.stroke,
               weight: isSelected || isHighlighted ? 3 : 2,
               dashArray: colors.dashArray,
               fillColor: colors.fill,

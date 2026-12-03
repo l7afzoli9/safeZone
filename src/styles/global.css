@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "tailwindcss-safe-area";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
@@ -23,6 +24,7 @@
     -webkit-text-size-adjust: 100%;
     background-color: var(--bg-desk);
     color: var(--text-primary);
+    accent-color: var(--brand-accent);
   }
 
   html[dir='rtl'] body {
@@ -47,6 +49,16 @@
     font-size: var(--text-base);
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--brand-accent-soft);
+    color: var(--text-primary);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--brand-accent);
   }
 
   :focus-visible {
@@ -82,6 +94,20 @@
   }
 }
 
+html[dir='ltr'] .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+html[dir='rtl'] .font-display {
+  font-family: var(--font-rtl);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -92,6 +118,19 @@
 
 .safe-pt {
   padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Signature Hero Card Micro-Halftone Dot Grid */
+.hero-halftone {
+  background-image: radial-gradient(rgba(180, 174, 255, 0.24) 1.15px, transparent 1.15px);
+  background-size: 12px 12px;
+  mask-image: radial-gradient(circle at 10% 94%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 10% 94%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 72%);
+}
+
+html[dir='rtl'] .hero-halftone {
+  mask-image: radial-gradient(circle at 90% 94%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 90% 94%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 72%);
 }
 
 /* Automatic directional mirroring for icons/progress elements in RTL */
@@ -108,6 +147,16 @@
   scrollbar-width: none;
 }
 
+/* Reduced transparency fallback for glassmorphism surfaces */
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop-blur-md,
+  .backdrop-blur-sm {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--bg-surface) !important;
+  }
+}
+
 /* Leaflet canvas integration & theme-aware controls */
 .app-shell .leaflet-container {
   font-family: inherit;
@@ -115,10 +164,18 @@
   z-index: 1;
 }
 
+.leaflet-control-zoom {
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-card) !important;
+}
+
 .leaflet-control-zoom a {
-  background-color: var(--bg-surface) !important;
+  background-color: var(--bg-glass) !important;
   color: var(--text-primary) !important;
   border-color: var(--border-subtle) !important;
+  backdrop-filter: blur(8px);
 }
 
 .leaflet-control-attribution {

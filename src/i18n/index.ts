@@ -34,8 +34,11 @@ export function getDirection(lang: Language): 'rtl' | 'ltr' {
 
 interface I18nContextValue {
   language: Language;
+  languageChosen: boolean;
   dir: 'rtl' | 'ltr';
   setLanguage: (lang: Language) => void;
+  previewLanguage: (lang: Language) => void;
+  confirmLanguage: (lang: Language) => void;
   t: (key: string, params?: Record<string, string | number>) => string;
   tRaw: <T = unknown>(key: string) => T;
   formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string;
@@ -48,6 +51,7 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => storage.getLanguage());
+  const [languageChosen, setLanguageChosen] = useState<boolean>(() => storage.hasChosenLanguage());
 
   const dir = getDirection(language);
   const intlLocale = getIntlLocale(language);
@@ -67,7 +71,19 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .catch(() => {});
     storage.setLanguage(next);
     setLanguageState(next);
+    setLanguageChosen(true);
   }, []);
+
+  const previewLanguage = useCallback((next: Language) => {
+    setLanguageState(next);
+  }, []);
+
+  const confirmLanguage = useCallback(
+    (next: Language) => {
+      setLanguage(next);
+    },
+    [setLanguage]
+  );
 
   const formatNumber = useCallback(
     (value: number, options?: Intl.NumberFormatOptions) => {
@@ -158,8 +174,11 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const value = useMemo<I18nContextValue>(
     () => ({
       language,
+      languageChosen,
       dir,
       setLanguage,
+      previewLanguage,
+      confirmLanguage,
       t,
       tRaw,
       formatNumber,
@@ -167,7 +186,20 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
       formatDateTime,
       formatRelativeTime,
     }),
-    [language, dir, setLanguage, t, tRaw, formatNumber, formatTimer, formatDateTime, formatRelativeTime]
+    [
+      language,
+      languageChosen,
+      dir,
+      setLanguage,
+      previewLanguage,
+      confirmLanguage,
+      t,
+      tRaw,
+      formatNumber,
+      formatTimer,
+      formatDateTime,
+      formatRelativeTime,
+    ]
   );
 
   return React.createElement(I18nContext.Provider, { value }, children);

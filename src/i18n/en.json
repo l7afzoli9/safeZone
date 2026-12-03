@@ -466,5 +466,54 @@
     "listTitle": "Displayed places ({{count}})",
     "emptyList": "No places selected.",
     "sampleBadge": "Preview"
+  },
+  "languagePrompt": {
+    "title": "Choose your language",
+    "subtitle": "Select the language for Amin. You can change it anytime in Settings.",
+    "continueBtn": "Continue"
+  },
+  "tour": {
+    "takeTourBtn": "Take a tour",
+    "headerHelpAria": "Take an interactive tour of Amin",
+    "dialogLabel": "Product tour",
+    "stepIndicator": "Step {{current}} of {{total}}",
+    "nextBtn": "Next",
+    "backBtn": "Back",
+    "finishBtn": "Finish",
+    "skipBtn": "Skip tour",
+    "steps": {
+      "quickReport": {
+        "title": "Accueil · Report an incident quickly",
+        "description": "Tap here to share an incident by neighborhood and time window in three quick steps. Your identity is never published."
+      },
+      "emergencyHelp": {
+        "title": "Accueil · Official emergencies & stations",
+        "description": "Reach Police (19) or Royal Gendarmerie (177) in one tap, or locate the nearest station directly on your device."
+      },
+      "reportsFilter": {
+        "title": "Accueil · Filter recent community reports",
+        "description": "Switch between community updates across your city and reports along routes you recently checked."
+      },
+      "routesControls": {
+        "title": "Routes · Heat map & filters",
+        "description": "Switch between Map and List views, toggle neighborhoods or streets, and filter reports by time of day and period."
+      },
+      "routesPlanner": {
+        "title": "Routes · Plan & highlight a route",
+        "description": "Pick a starting area and destination—or tap a frequent itinerary—to highlight traversed areas on the map."
+      },
+      "reportWizard": {
+        "title": "Report · 3-step anonymous reporting",
+        "description": "Choose the incident category, select an approximate neighborhood (or optional exact pin), and pick the time window without your name."
+      },
+      "safetyControls": {
+        "title": "Safety · Hold-guarded alerts & contacts",
+        "description": "Hold Yellow or Red for 0.8 seconds to draft WhatsApp alerts with trusted contacts or enter emergency mode without accidental taps."
+      },
+      "userSettings": {
+        "title": "Settings · Language, theme & privacy",
+        "description": "Open Settings anytime to change language (FR / EN / AR), switch Light or Dark mode, manage contacts, or export and delete your data."
+      }
+    }
   }
 }

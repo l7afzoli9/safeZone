@@ -396,13 +396,13 @@ export const ReportIncidentPage: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-5">
+    <div data-tour="report-wizard" className="flex flex-col gap-4 px-4 py-4">
       {step <= 3 && (
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-[1.375rem] font-extrabold tracking-tight text-[var(--text-primary)]">
+          <h1 className="font-display text-[1.375rem] font-bold text-[var(--text-primary)]">
             {t('report.title')}
           </h1>
-          <span className="inline-flex min-h-[28px] items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[0.8125rem] font-semibold text-[var(--text-secondary)]">
+          <span className="font-mono-tabular inline-flex min-h-[28px] items-center rounded-full border border-[var(--border-subtle)] bg-[var(--brand-accent-soft)] px-3 text-[0.75rem] font-bold text-[var(--brand-accent-ink)]">
             {t('report.stepLabel', { current: step, total: 3 })}
           </span>
         </div>
@@ -415,7 +415,7 @@ export const ReportIncidentPage: React.FC = () => {
               key={idx}
               className={cn(
                 'h-1.5 rounded-full transition-colors duration-200',
-                idx <= step ? 'bg-[var(--primary)]' : 'bg-[var(--border-subtle)]'
+                idx <= step ? 'bg-[var(--brand-accent)]' : 'bg-[var(--border-strong)]/60'
               )}
             />
           ))}
@@ -455,10 +455,10 @@ export const ReportIncidentPage: React.FC = () => {
                       setStepError(null);
                     }}
                     className={cn(
-                      'flex min-h-[68px] items-start gap-3 rounded-[var(--radius-lg)] border p-3.5 text-start transition-colors cursor-pointer',
+                      'flex min-h-[68px] items-start gap-3 rounded-[var(--radius-lg)] border p-3.5 text-start transition-all active:scale-[0.985] cursor-pointer',
                       selected
-                        ? 'border-[var(--primary)] bg-[var(--primary-soft)]/70'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]/50'
+                        ? 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] ring-1 ring-[var(--brand-accent)]/25'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
                     )}
                   >
                     <span
@@ -785,14 +785,14 @@ export const ReportIncidentPage: React.FC = () => {
                         setStepError(null);
                       }}
                       className={cn(
-                        'flex min-h-[60px] flex-col items-start justify-center rounded-[var(--radius-md)] border px-3 py-2.5 text-start transition-colors cursor-pointer',
+                        'flex min-h-[60px] flex-col items-start justify-center rounded-[var(--radius-md)] border px-3.5 py-2.5 text-start transition-all active:scale-[0.985] cursor-pointer',
                         selected
-                          ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]/50'
+                          ? 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--brand-accent-ink)] ring-1 ring-[var(--brand-accent)]/25'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                       )}
                     >
                       <span className="font-bold">{t(`report.times.${bucket}`)}</span>
-                      <span dir="ltr" className="tabular-nums text-[0.8125rem] opacity-80">
+                      <span dir="ltr" className="font-mono-tabular text-[0.8125rem] opacity-80">
                         {t(`report.timeRanges.${bucket}`)}
                       </span>
                     </button>

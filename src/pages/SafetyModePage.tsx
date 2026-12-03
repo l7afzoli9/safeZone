@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import * as m from 'motion/react-m';
 import {
   AlertTriangle,
   Camera,
@@ -16,7 +17,7 @@ import { useApp } from '../context/AppContext';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import { buildWhatsAppUrl } from '../lib/emergency';
-import { SAFETY_LEVEL_STYLES, useSafetyHold } from '../lib/safetyMode';
+import { SAFETY_HOLD_DURATION_MS, SAFETY_LEVEL_STYLES, useSafetyHold } from '../lib/safetyMode';
 import { getConsentedPositionDetailed, type GeoLookupStatus } from '../services/geo';
 import type { SafetyLevel } from '../types';
 import { Button } from '../components/ui/Button';
@@ -417,21 +418,32 @@ export const SafetyModePage: React.FC = () => {
   const style = SAFETY_LEVEL_STYLES[safetyLevel];
 
   return (
-    <div className="flex flex-col gap-5 px-4 py-5">
-      <div>
-        <h1 className="text-[1.375rem] font-extrabold text-[var(--text-primary)]">
-          {t('safetyStatus.cardTitle')}
-        </h1>
-        <p className="mt-0.5 text-[0.875rem] text-[var(--text-secondary)]">
-          {t(`safetyStatus.levels.${safetyLevel}`)}
-        </p>
+    <div className="flex flex-col gap-4 px-4 py-4">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h1 className="font-display text-[1.375rem] font-bold text-[var(--text-primary)]">
+            {t('safetyStatus.cardTitle')}
+          </h1>
+          <p className="mt-0.5 text-[0.875rem] text-[var(--text-secondary)]">
+            {t(`safetyStatus.levels.${safetyLevel}`)}
+          </p>
+        </div>
+        <span
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.75rem] font-bold',
+            style.activePill
+          )}
+        >
+          <span className={cn('h-2 w-2 rounded-full', style.dot)} aria-hidden="true" />
+          <span>{t(`safetyStatus.options.${safetyLevel}`)}</span>
+        </span>
       </div>
 
-      <Card className={cn('flex flex-col gap-3 p-3.5 transition-colors', style.cardTone)}>
+      <Card data-tour="safety-controls" className={cn('flex flex-col gap-3 p-4 transition-colors', style.cardTone)}>
         <div
           role="group"
           aria-label={t('safetyStatus.selectAria')}
-          className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 p-1"
+          className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1"
         >
           {(['green', 'yellow', 'red'] as SafetyLevel[]).map((opt) => {
             const active = safetyLevel === opt;
@@ -451,13 +463,17 @@ export const SafetyModePage: React.FC = () => {
                 )}
               >
                 {holding && (
-                  <span
+                  <m.span
                     aria-hidden="true"
-                    className={cn('absolute inset-0 animate-pulse', optStyle.holdFill)}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: SAFETY_HOLD_DURATION_MS / 1000, ease: 'linear' }}
+                    style={{ transformOrigin: '0% 50%' }}
+                    className={cn('absolute inset-0 rtl:origin-[100%_50%]', optStyle.holdFill)}
                   />
                 )}
-                <span className={cn('relative h-2.5 w-2.5 shrink-0 rounded-full', optStyle.dot)} aria-hidden="true" />
-                <span className="relative">{t(`safetyStatus.options.${opt}`)}</span>
+                <span className={cn('relative z-10 h-2.5 w-2.5 shrink-0 rounded-full', optStyle.dot)} aria-hidden="true" />
+                <span className="relative z-10">{t(`safetyStatus.options.${opt}`)}</span>
               </button>
             );
           })}
@@ -551,12 +567,12 @@ export const SafetyModePage: React.FC = () => {
               )}
             </div>
 
-            {/* Official police 19 call in Red mode (explicit link, never auto-navigates window.location) */}
+            {/* Official police 19 call in Red mode (prominent >= 52px zero-distraction button) */}
             {safetyLevel === 'red' && (
               <div className="flex flex-col gap-1.5">
                 <a
                   href="tel:19"
-                  className="inline-flex min-h-[46px] w-fit items-center gap-2 rounded-full bg-[var(--alert)] px-4.5 text-[0.875rem] font-bold text-[var(--alert-ink)] shadow-xs transition-colors hover:bg-[var(--alert-hover)]"
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[var(--alert)] px-5 text-[0.9375rem] font-bold text-[var(--alert-ink)] shadow-sm transition-colors hover:bg-[var(--alert-hover)]"
                 >
                   <PhoneCall className="h-4 w-4" aria-hidden="true" />
                   <span>{t('safetyStatus.callPoliceBtn')}</span>

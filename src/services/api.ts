@@ -110,6 +110,9 @@ export const api = {
         ...(patch.rate_limit ?? {}),
       },
     };
+    if (patch.language) {
+      storage.setLanguage(patch.language);
+    }
     storage.setSession(next);
     return next;
   },

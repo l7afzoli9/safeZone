@@ -390,10 +390,13 @@ export const HeatMapScreen: React.FC = () => {
   return (
     <div className="flex flex-col">
       {/* Single Compact 2-Row Frosted Header (~98 px) */}
-      <div className="sticky top-[calc(env(safe-area-inset-top,0px)+58px)] z-20 flex flex-col gap-1 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 py-1.5 backdrop-blur-md">
+      <div
+        data-tour="routes-controls"
+        className="sticky top-[calc(env(safe-area-inset-top,0px)+58px)] z-20 flex flex-col gap-1 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 py-1.5 backdrop-blur-md"
+      >
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           <div className="flex items-center gap-1.5">
-            <h1 className="whitespace-nowrap text-[1.0625rem] font-extrabold leading-tight text-[var(--text-primary)]">
+            <h1 className="font-display whitespace-nowrap text-[1.0625rem] font-bold leading-tight text-[var(--text-primary)]">
               {t('routes.title')}
             </h1>
             <select
@@ -406,7 +409,7 @@ export const HeatMapScreen: React.FC = () => {
                 setSelectedArea(null);
                 setSheetOpen(false);
               }}
-              className="inline-flex h-[36px] shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0 text-[0.75rem] leading-none font-bold text-[var(--primary)] cursor-pointer"
+              className="inline-flex h-[36px] shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0 text-[0.75rem] leading-none font-bold text-[var(--brand-accent-ink)] cursor-pointer"
             >
               {PREVIEW_CITIES.map((city) => (
                 <option key={city.id} value={city.id}>
@@ -567,8 +570,8 @@ export const HeatMapScreen: React.FC = () => {
                     onClick={() => setPoiDrawerOpen(true)}
                     className={
                       anyPoiEnabled
-                        ? 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-3 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
-                        : 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
+                        ? 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--brand-accent)] bg-[var(--primary)] px-3 text-[0.75rem] font-bold text-[var(--primary-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md cursor-pointer'
                     }
                   >
                     <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -580,11 +583,11 @@ export const HeatMapScreen: React.FC = () => {
                     onClick={handleToggleStations}
                     className={
                       showStations
-                        ? 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-3 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
-                        : 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
+                        ? 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--brand-accent)] bg-[var(--primary)] px-3 text-[0.75rem] font-bold text-[var(--primary-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md cursor-pointer'
                     }
                   >
-                    <Shield className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                    <Shield className="h-3.5 w-3.5 text-[var(--brand-accent)]" aria-hidden="true" />
                     <span>{t('stations.layerToggle')}</span>
                   </button>
                   <button
@@ -593,19 +596,19 @@ export const HeatMapScreen: React.FC = () => {
                     onClick={handleToggleIncidents}
                     className={
                       showIncidents
-                        ? 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-3 text-[0.75rem] font-bold text-[var(--primary-soft-ink)] shadow-sm cursor-pointer'
-                        : 'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm cursor-pointer'
+                        ? 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--brand-accent)] bg-[var(--primary)] px-3 text-[0.75rem] font-bold text-[var(--primary-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md cursor-pointer'
                     }
                   >
-                    <AlertTriangle className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                    <AlertTriangle className="h-3.5 w-3.5 text-[var(--brand-accent)]" aria-hidden="true" />
                     <span>{t('heatmap.incidentsLayerToggle')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setNearestSheetOpen(true)}
-                    className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.75rem] font-bold text-[var(--text-primary)] shadow-sm hover:bg-[var(--bg-subtle)] cursor-pointer"
+                    className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 text-[0.75rem] font-bold text-[var(--text-primary)] shadow-sm backdrop-blur-md hover:bg-[var(--bg-surface)] cursor-pointer"
                   >
-                    <LocateFixed className="h-3.5 w-3.5 text-[var(--primary)]" aria-hidden="true" />
+                    <LocateFixed className="h-3.5 w-3.5 text-[var(--brand-accent)]" aria-hidden="true" />
                     <span>{t('stations.nearestBtn')}</span>
                   </button>
                 </>
@@ -629,12 +632,12 @@ export const HeatMapScreen: React.FC = () => {
 
           {/* Collapsible Route Planner Bar + Frequent Routes + Legend */}
           <div className="flex flex-col gap-3 px-4 pt-3">
-            <Card className="flex flex-col gap-2.5 p-3.5">
+            <Card data-tour="routes-planner" className="flex flex-col gap-2.5 p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setRouteSheetOpen(true)}
-                  className="inline-flex min-h-[44px] flex-1 items-center gap-2 rounded-[var(--radius-md)] bg-[var(--primary)] px-3.5 py-2 text-start text-[0.9375rem] font-bold text-[var(--primary-ink)] shadow-xs cursor-pointer"
+                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[var(--primary)] px-4 py-2 text-[0.9375rem] font-bold text-[var(--primary-ink)] shadow-xs transition-transform active:scale-[0.98] cursor-pointer"
                 >
                   <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{t('routes.planOverlayBtn')}</span>
@@ -644,7 +647,7 @@ export const HeatMapScreen: React.FC = () => {
                     type="button"
                     onClick={handleClearRoute}
                     aria-label={t('routes.clearRouteBtn')}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>

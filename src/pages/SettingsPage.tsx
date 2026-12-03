@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import * as m from 'motion/react-m';
 import {
   Download,
   Globe,
+  HelpCircle,
   Monitor,
   Moon,
   ShieldCheck,
@@ -13,7 +15,9 @@ import {
 import { useI18n } from '../i18n';
 import { useTheme } from '../context/ThemeContext';
 import { useApp } from '../context/AppContext';
+import { useOptionalTour } from '../context/TourContext';
 import { api } from '../services/api';
+import { storage } from '../services/storage';
 import type { Language, ThemePreference } from '../types';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -38,6 +42,7 @@ export const SettingsPage: React.FC = () => {
   const { language, setLanguage, t } = useI18n();
   const { theme, setTheme } = useTheme();
   const { session, updateSession, deleteAllData } = useApp();
+  const tour = useOptionalTour();
   const navigate = useNavigate();
 
   const [policyOpen, setPolicyOpen] = useState(false);
@@ -82,107 +87,113 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col gap-5 px-4 py-5">
-      <h1 className="text-[1.375rem] font-extrabold text-[var(--text-primary)]">
+    <div className="flex flex-col gap-5 px-4 py-4">
+      <h1 className="font-display text-[1.375rem] font-bold text-[var(--text-primary)]">
         {t('settings.title')}
       </h1>
 
-      {/* Language Selector */}
-      <section className="flex flex-col gap-2.5">
-        <h2 className="flex items-center gap-2 text-[1rem] font-bold text-[var(--text-primary)]">
-          <Globe className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
-          <span>{t('settings.languageSection')}</span>
-        </h2>
-        <Card className="grid grid-cols-3 gap-2 p-2">
-          {LANGUAGES.map((code) => {
-            const active = language === code;
-            return (
-              <button
-                key={code}
-                type="button"
-                onClick={() => handleLanguageChange(code)}
-                aria-pressed={active}
-                className={cn(
-                  'flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-2 py-2 text-[0.875rem] font-semibold transition-colors cursor-pointer',
-                  active
-                    ? 'bg-[var(--primary)] text-[var(--primary-ink)] shadow-xs'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                <span className="truncate">{t(`languages.${code}`)}</span>
-                <span className="text-[0.75rem] opacity-80">
-                  {t(`languages.short.${code}`)}
-                </span>
-              </button>
-            );
-          })}
-        </Card>
-      </section>
+      {/* Group 1: Preferences (Language + Theme) */}
+      <Card className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col gap-2">
+          <h2 className="flex items-center gap-2 font-display text-[0.9375rem] font-bold text-[var(--text-primary)]">
+            <Globe className="h-4 w-4 text-[var(--brand-accent)]" aria-hidden="true" />
+            <span>{t('settings.languageSection')}</span>
+          </h2>
+          <div className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1">
+            {LANGUAGES.map((code) => {
+              const active = language === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => handleLanguageChange(code)}
+                  aria-pressed={active}
+                  className={cn(
+                    'relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-sm)] px-2 py-1.5 text-[0.8125rem] font-semibold transition-colors cursor-pointer',
+                    active
+                      ? 'text-[var(--primary-ink)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  )}
+                >
+                  {active && (
+                    <m.span
+                      layoutId="amin-settings-lang-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-[var(--radius-sm)] bg-[var(--primary)] shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10 truncate font-bold">{t(`languages.${code}`)}</span>
+                  <span className="font-mono-tabular relative z-10 text-[0.75rem] opacity-85">
+                    {t(`languages.short.${code}`)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-      {/* Theme Toggle */}
-      <section className="flex flex-col gap-2.5">
-        <h2 className="text-[1rem] font-bold text-[var(--text-primary)]">
-          {t('settings.themeSection')}
-        </h2>
-        <Card className="grid grid-cols-3 gap-2 p-2">
-          {THEMES.map(({ value, icon: Icon }) => {
-            const active = theme === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                onClick={() => handleThemeChange(value)}
-                aria-pressed={active}
-                className={cn(
-                  'flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-2 py-2 text-[0.875rem] font-semibold transition-colors cursor-pointer',
-                  active
-                    ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-                )}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{t(`themes.${value}`)}</span>
-              </button>
-            );
-          })}
-        </Card>
-      </section>
+        <div className="flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-3.5">
+          <h2 className="font-display text-[0.9375rem] font-bold text-[var(--text-primary)]">
+            {t('settings.themeSection')}
+          </h2>
+          <div className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1">
+            {THEMES.map(({ value, icon: Icon }) => {
+              const active = theme === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => handleThemeChange(value)}
+                  aria-pressed={active}
+                  className={cn(
+                    'relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-[var(--radius-sm)] px-2 py-1.5 text-[0.8125rem] font-semibold transition-colors cursor-pointer',
+                    active
+                      ? 'text-[var(--primary-ink)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  )}
+                >
+                  {active && (
+                    <m.span
+                      layoutId="amin-settings-theme-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-[var(--radius-sm)] bg-[var(--primary)] shadow-xs"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-4 w-4" aria-hidden="true" />
+                  <span className="relative z-10 font-bold">{t(`themes.${value}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </Card>
 
-      {/* Emergency Contacts */}
-      <section className="flex flex-col gap-2.5">
-        <h2 className="flex items-center gap-2 text-[1rem] font-bold text-[var(--text-primary)]">
-          <Users className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+      {/* Group 2: Safety & Contacts */}
+      <section className="flex flex-col gap-3">
+        <h2 className="flex items-center gap-2 font-display text-[1rem] font-bold text-[var(--text-primary)]">
+          <Users className="h-4 w-4 text-[var(--brand-accent)]" aria-hidden="true" />
           <span>{t('settings.contactsSection')}</span>
         </h2>
         <EmergencyContactsManager />
+        {session && (
+          <ConsentToggle
+            checked={session.notifications.zone_updates}
+            onCheckedChange={(checked) =>
+              void updateSession({
+                notifications: { ...session.notifications, zone_updates: checked },
+              })
+            }
+            label={t('settings.notifZones')}
+            description={t('settings.notifZonesDesc')}
+          />
+        )}
       </section>
 
-      {/* Notification Preferences */}
+      {/* Group 3: Privacy & Help */}
       {session && (
         <section className="flex flex-col gap-2.5">
-          <h2 className="text-[1rem] font-bold text-[var(--text-primary)]">
-            {t('settings.notificationsSection')}
-          </h2>
-          <div className="flex flex-col gap-2.5">
-            <ConsentToggle
-              checked={session.notifications.zone_updates}
-              onCheckedChange={(checked) =>
-                void updateSession({
-                  notifications: { ...session.notifications, zone_updates: checked },
-                })
-              }
-              label={t('settings.notifZones')}
-              description={t('settings.notifZonesDesc')}
-            />
-          </div>
-        </section>
-      )}
-
-      {/* Privacy & Consent */}
-      {session && (
-        <section className="flex flex-col gap-2.5">
-          <h2 className="flex items-center gap-2 text-[1rem] font-bold text-[var(--text-primary)]">
-            <ShieldCheck className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 font-display text-[1rem] font-bold text-[var(--text-primary)]">
+            <ShieldCheck className="h-4 w-4 text-[var(--brand-accent)]" aria-hidden="true" />
             <span>{t('settings.privacySection')}</span>
           </h2>
           <ConsentToggle
@@ -201,6 +212,23 @@ export const SettingsPage: React.FC = () => {
             <Button variant="outline" size="md" fullWidth onClick={() => setPolicyOpen(true)}>
               {t('settings.viewPolicyBtn')}
             </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              fullWidth
+              data-testid="settings-take-tour-btn"
+              onClick={() => {
+                if (tour) {
+                  tour.startTour();
+                } else {
+                  storage.setTourCompleted(false);
+                  navigate('/');
+                }
+              }}
+            >
+              <HelpCircle className="h-4 w-4 text-[var(--brand-accent)]" aria-hidden="true" />
+              <span>{t('tour.takeTourBtn')}</span>
+            </Button>
             <Button variant="ghost" size="md" fullWidth onClick={() => navigate('/onboarding')}>
               {t('settings.replayOnboardingBtn')}
             </Button>
@@ -208,15 +236,15 @@ export const SettingsPage: React.FC = () => {
         </section>
       )}
 
-      {/* Data Export & Delete */}
+      {/* Group 4: Data & Danger Zone */}
       <section className="flex flex-col gap-2.5">
-        <h2 className="text-[1rem] font-bold text-[var(--text-primary)]">
+        <h2 className="font-display text-[1rem] font-bold text-[var(--text-primary)]">
           {t('settings.dataSection')}
         </h2>
-        <Card className="flex flex-col gap-3">
+        <Card className="flex flex-col gap-3 p-4">
           <div>
             <Button variant="secondary" size="lg" fullWidth onClick={() => void handleExport()}>
-              <Download className="h-4 w-4" aria-hidden="true" />
+              <Download className="h-4 w-4 text-[var(--brand-accent)]" aria-hidden="true" />
               <span>{t('settings.exportBtn')}</span>
             </Button>
             <p className="mt-1.5 text-[0.875rem] text-[var(--text-secondary)]">
@@ -241,7 +269,7 @@ export const SettingsPage: React.FC = () => {
         </Card>
       </section>
 
-      <p className="pb-2 text-center text-[0.8125rem] text-[var(--text-muted)]">
+      <p className="font-mono-tabular pb-2 text-center text-[0.8125rem] text-[var(--text-muted)]">
         {t('settings.appVersion')}
       </p>
 

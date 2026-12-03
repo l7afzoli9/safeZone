@@ -51,7 +51,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} {...snapProps}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px]" />
+        <Drawer.Overlay className="fixed inset-0 z-40 bg-[#0B0820]/55 backdrop-blur-[2px]" />
         <Drawer.Content
           dir={dir}
           className={cn(
@@ -62,7 +62,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         >
           <div
             className={cn(
-              'mx-auto h-1.5 w-11 shrink-0 rounded-full bg-[var(--border-strong)]/60',
+              'mx-auto h-1.5 w-11 shrink-0 rounded-full bg-[var(--border-strong)]',
               snapPoints ? 'mt-2' : 'mt-3'
             )}
           />
@@ -73,7 +73,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
             )}
           >
             <div className="min-w-0 flex-1 text-start">
-              <Drawer.Title className="text-[1.125rem] font-bold leading-snug text-[var(--text-primary)]">
+              <Drawer.Title className="font-display text-[1.125rem] font-bold leading-snug text-[var(--text-primary)]">
                 {title}
               </Drawer.Title>
               {description ? (

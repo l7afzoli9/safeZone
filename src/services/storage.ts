@@ -12,6 +12,7 @@ import { clearStationsCacheAndFlags } from './stationsCache';
 
 const KEYS = {
   LANGUAGE: 'amin_language',
+  LANGUAGE_CHOSEN: 'amin_language_chosen',
   THEME: 'amin_theme',
   SESSION: 'amin_session',
   USER_REPORTS: 'amin_user_reports',
@@ -22,6 +23,7 @@ const KEYS = {
   RECENT_PLACES_5D: 'amin_recent_places_5d',
   SAFETY_CONTACTS: 'amin_safety_contacts',
   POI_LAYERS: 'amin_poi_layers',
+  TOUR_COMPLETED: 'app_onboarding_completed',
 } as const;
 
 const LEGACY_KEYS = [
@@ -32,6 +34,7 @@ const LEGACY_KEYS = [
 
 const PROTECTED_KEYS = new Set<string>([
   KEYS.LANGUAGE,
+  KEYS.LANGUAGE_CHOSEN,
   KEYS.THEME,
   KEYS.SESSION,
   KEYS.INSTALL_ELIGIBLE,
@@ -187,9 +190,47 @@ export const storage = {
     return 'fr';
   },
 
+  hasChosenLanguage(): boolean {
+    try {
+      if (localStorage.getItem(KEYS.LANGUAGE_CHOSEN) === '1') return true;
+      const fromUrl = normalizeLocale(new URLSearchParams(window.location.search).get('lang'));
+      if (fromUrl) return true;
+      const fromLs = normalizeLocale(localStorage.getItem(KEYS.LANGUAGE));
+      if (fromLs) return true;
+      const fromCookie =
+        normalizeLocale(readCookie(KEYS.LANGUAGE)) ?? normalizeLocale(readCookie('lang'));
+      if (fromCookie) return true;
+      if (this.getSession()?.onboarding_completed === true) return true;
+    } catch {
+      // Ignore storage/URL access errors
+    }
+    return false;
+  },
+
   setLanguage(lang: Language): void {
     try {
       localStorage.setItem(KEYS.LANGUAGE, lang);
+      localStorage.setItem(KEYS.LANGUAGE_CHOSEN, '1');
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
+  },
+
+  isTourCompleted(): boolean {
+    try {
+      return localStorage.getItem(KEYS.TOUR_COMPLETED) === 'true';
+    } catch {
+      return false;
+    }
+  },
+
+  setTourCompleted(completed: boolean): void {
+    try {
+      if (completed) {
+        localStorage.setItem(KEYS.TOUR_COMPLETED, 'true');
+      } else {
+        localStorage.removeItem(KEYS.TOUR_COMPLETED);
+      }
     } catch {
       // Ignore storage quota or private browsing errors
     }
@@ -219,7 +260,16 @@ export const storage = {
 
   setSession(session: UserSession): void {
     writeJson(KEYS.SESSION, session);
-    this.setLanguage(session.language);
+    try {
+      const alreadyStored =
+        localStorage.getItem(KEYS.LANGUAGE_CHOSEN) === '1' ||
+        localStorage.getItem(KEYS.LANGUAGE) !== null;
+      if (alreadyStored || session.onboarding_completed) {
+        this.setLanguage(session.language);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
     this.setTheme(session.theme);
   },
 

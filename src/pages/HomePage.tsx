@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Compass, Flag, Layers, MapPin, Navigation, ShieldCheck } from 'lucide-react';
+import * as m from 'motion/react-m';
+import { ArrowUpRight, Compass, Flag, Layers, MapPin, Navigation, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
@@ -9,7 +10,7 @@ import { storage } from '../services/storage';
 import { cn } from '../lib/cn';
 import type { IncidentReport, StationRecord } from '../types';
 import { Badge } from '../components/ui/Badge';
-import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
 import { EmergencyCard } from '../components/domain/EmergencyButton';
 import { SafetyStatusCard } from '../components/domain/SafetyStatusCard';
 import { InstallHintCard } from '../components/domain/InstallHintCard';
@@ -95,7 +96,7 @@ export const HomePage: React.FC = () => {
 
   if (appError) {
     return (
-      <div className="px-4 py-6">
+      <div className="px-4 py-5">
         <ErrorState onRetry={() => void refreshAll()} />
       </div>
     );
@@ -110,49 +111,79 @@ export const HomePage: React.FC = () => {
         : 'home.greetingEvening';
 
   return (
-    <div className="flex flex-col gap-5 px-4 py-5">
-      {/* Greeting & Quick Incident Report Hero */}
-      <section className="flex flex-col gap-3">
-        <p className="text-[0.9375rem] font-medium text-[var(--text-secondary)]">
+    <div className="flex flex-col gap-3.5 px-4 py-3.5">
+      {/* Greeting & Signature Hero Quick-Report Card */}
+      <section className="flex flex-col gap-2.5">
+        <p className="text-[0.875rem] font-medium leading-snug text-[var(--text-secondary)]">
           {t(greetingKey)}
         </p>
 
-        <div
-          style={{ background: 'var(--hero-gradient)' }}
-          className="rounded-[var(--radius-lg)] p-4 text-white shadow-[var(--shadow-card)]"
+        <Card
+          variant="hero"
+          data-tour="quick-report"
+          className="relative overflow-hidden p-4"
         >
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <h1 className="text-[1.25rem] font-extrabold leading-snug tracking-tight text-white">
-                {t('home.quickReportTitle')}
-              </h1>
-              <p className="mt-1 text-[0.875rem] leading-relaxed text-white/90">
-                {t('home.quickReportDesc')}
-              </p>
-            </div>
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/20 text-white">
-              <Flag className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-          </div>
+          <div aria-hidden="true" className="hero-halftone pointer-events-none absolute inset-0" />
 
-          <Button
-            variant="ghost"
-            size="md"
-            fullWidth
-            onClick={() => navigate('/report')}
-            className="mt-4 bg-white text-[var(--teal-700)] shadow-xs hover:bg-white/95 hover:text-[var(--teal-800)]"
+          {/* Brighter Cyan/Electric-Violet Iridescent Prism-Shield Accent */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 120"
+            fill="none"
+            className="pointer-events-none absolute -top-2 end-0 h-28 w-28 opacity-95 rtl-mirror"
           >
-            <Flag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            <span>{t('home.quickReportCta')}</span>
-          </Button>
-        </div>
+            <defs>
+              <linearGradient id="heroPrismBody" x1="28" y1="12" x2="104" y2="106" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#67E8F9" stopOpacity="0.52" />
+                <stop offset="48%" stopColor="#7C6BFF" stopOpacity="0.46" />
+                <stop offset="100%" stopColor="#231A7A" stopOpacity="0.12" />
+              </linearGradient>
+              <linearGradient id="heroPrismRim" x1="28" y1="12" x2="104" y2="106" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#A5F3FC" stopOpacity="0.95" />
+                <stop offset="55%" stopColor="#C4B5FD" stopOpacity="0.8" />
+                <stop offset="100%" stopColor="#5B4CF5" stopOpacity="0.25" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M66 14L104 30V58C104 82 87 101 66 108C45 101 28 82 28 58V30L66 14Z"
+              fill="url(#heroPrismBody)"
+              stroke="url(#heroPrismRim)"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M66 14V108M66 14L104 58M66 14L28 58"
+              stroke="rgba(224, 242, 254, 0.38)"
+              strokeWidth="1"
+            />
+          </svg>
+
+          <div className="relative z-10 flex flex-col">
+            <h1 className="font-display text-[1.25rem] font-bold leading-snug text-white">
+              {t('home.quickReportTitle')}
+            </h1>
+            <p className="mt-1 max-w-[30ch] text-[0.875rem] leading-snug text-indigo-100/90">
+              {t('home.quickReportDesc')}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => navigate('/report')}
+              className="mt-3.5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-[0.9375rem] font-bold text-[#231A7A] shadow-sm transition-transform active:scale-[0.97] hover:bg-white/95 cursor-pointer"
+            >
+              <Flag className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+              <span>{t('home.quickReportCta')}</span>
+            </button>
+          </div>
+        </Card>
       </section>
 
-      {/* Emergency Status Dropdown (Green / Yellow / Red) */}
+      {/* Compact Safety Status Control (Green / Yellow / Red) */}
       <SafetyStatusCard />
 
-      {/* Emergency Official Numbers (19 & 177) */}
-      <EmergencyCard onFindNearestStation={() => setNearestOpen(true)} />
+      {/* Streamlined Official Emergency Numbers (19 & 177) */}
+      <div data-tour="emergency-help">
+        <EmergencyCard onFindNearestStation={() => setNearestOpen(true)} />
+      </div>
 
       <InstallHintCard />
 
@@ -189,15 +220,15 @@ export const HomePage: React.FC = () => {
       {/* Quick Link to Merged Map & Itineraries */}
       <Link
         to="/routes"
-        className="flex min-h-[64px] items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--bg-subtle)]/50"
+        className="flex min-h-[62px] items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--shadow-card)] transition-colors hover:border-[var(--border-strong)] active:scale-[0.99]"
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--primary-soft)] text-[var(--primary-soft-ink)]">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-accent-soft)] text-[var(--brand-accent)]">
             <Compass className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[1rem] font-bold text-[var(--text-primary)]">
+              <span className="font-display text-[1rem] font-bold text-[var(--text-primary)]">
                 {t('routes.title')}
               </span>
               <Badge tone="primary">
@@ -205,70 +236,86 @@ export const HomePage: React.FC = () => {
                 <span>{t('common.phase2Badge')}</span>
               </Badge>
             </div>
-            <span className="block truncate text-[0.875rem] text-[var(--text-secondary)]">
+            <span className="block truncate text-[0.8125rem] text-[var(--text-secondary)]">
               {t('heatmap.title')}
             </span>
           </div>
         </div>
-        <ChevronRight
-          className="h-5 w-5 shrink-0 text-[var(--text-muted)] rtl:rotate-180"
+        <ArrowUpRight
+          className="h-5 w-5 shrink-0 text-[var(--text-muted)] rtl-mirror"
           aria-hidden="true"
         />
       </Link>
 
       {/* Recent Reports Near You */}
-      <section aria-labelledby="home-recent-title" className="flex flex-col gap-3">
+      <section aria-labelledby="home-recent-title" className="flex flex-col gap-2.5 pt-0.5">
         <div className="flex items-end justify-between gap-2">
           <div>
-            <h2 id="home-recent-title" className="text-[1.125rem] font-bold text-[var(--text-primary)]">
+            <h2 id="home-recent-title" className="font-display text-[1.0625rem] font-bold text-[var(--text-primary)]">
               {t('home.recentReportsTitle')}
             </h2>
-            <p className="text-[0.875rem] text-[var(--text-secondary)]">
+            <p className="text-[0.8125rem] text-[var(--text-secondary)]">
               {t('home.recentReportsSubtitle')}
             </p>
           </div>
           <Link
             to="/routes"
-            className="inline-flex min-h-[44px] shrink-0 items-center text-[0.875rem] font-bold text-[var(--primary)] hover:underline"
+            className="inline-flex min-h-[44px] shrink-0 items-center text-[0.8125rem] font-bold text-[var(--brand-accent)] hover:underline"
           >
             {t('home.viewMapLink')}
           </Link>
         </div>
 
         <div
+          data-tour="reports-filter"
           role="group"
           aria-label={t('home.reportsFilterLabel')}
-          className="inline-flex w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1"
+          className="flex w-full gap-1 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1"
         >
           <button
             type="button"
             aria-pressed={reportFilter === 'city'}
             onClick={() => setReportFilter('city')}
             className={cn(
-              'inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[0.8125rem] font-bold transition-colors cursor-pointer',
+              'relative inline-flex min-h-[38px] flex-[1.25] min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
               reportFilter === 'city'
-                ? 'bg-[var(--bg-surface)] text-[var(--primary)] shadow-xs'
-                : 'text-[var(--text-secondary)]'
+                ? 'text-[var(--brand-accent)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">
+            {reportFilter === 'city' && (
+              <m.span
+                layoutId="amin-home-report-tab"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                className="absolute inset-0 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] shadow-xs"
+              />
+            )}
+            <MapPin className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="relative z-10 truncate">
               {t('home.reportsFilterCity', { city: t(detectedCityKey) })}
             </span>
           </button>
+
           <button
             type="button"
             aria-pressed={reportFilter === 'paths'}
             onClick={() => setReportFilter('paths')}
             className={cn(
-              'inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[0.8125rem] font-bold transition-colors cursor-pointer',
+              'relative inline-flex min-h-[38px] flex-1 min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
               reportFilter === 'paths'
-                ? 'bg-[var(--bg-surface)] text-[var(--primary)] shadow-xs'
-                : 'text-[var(--text-secondary)]'
+                ? 'text-[var(--brand-accent)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
-            <Navigation className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{t('home.reportsFilterPaths')}</span>
+            {reportFilter === 'paths' && (
+              <m.span
+                layoutId="amin-home-report-tab"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                className="absolute inset-0 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] shadow-xs"
+              />
+            )}
+            <Navigation className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="relative z-10 truncate">{t('home.reportsFilterPaths')}</span>
           </button>
         </div>
 
@@ -293,7 +340,7 @@ export const HomePage: React.FC = () => {
             />
           )
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2.5">
             {reports.map((rep) => (
               <ReportCard
                 key={rep.id}

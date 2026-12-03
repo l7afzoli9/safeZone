@@ -1,9 +1,10 @@
 import React, { useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import * as m from 'motion/react-m';
 import { useApp } from '../../context/AppContext';
 import { useI18n } from '../../i18n';
 import { cn } from '../../lib/cn';
-import { SAFETY_LEVEL_STYLES, useSafetyHold } from '../../lib/safetyMode';
+import { SAFETY_HOLD_DURATION_MS, SAFETY_LEVEL_STYLES, useSafetyHold } from '../../lib/safetyMode';
 import type { SafetyLevel } from '../../types';
 import { Card } from '../ui/Card';
 
@@ -26,24 +27,27 @@ export const SafetyStatusCard: React.FC = () => {
   const activeStyle = SAFETY_LEVEL_STYLES[safetyLevel];
 
   return (
-    <Card className={cn('p-3 transition-colors', activeStyle.cardTone)}>
+    <Card className={cn('p-3.5 transition-colors', activeStyle.cardTone)}>
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', activeStyle.dot)} aria-hidden="true" />
-            <span className="text-[0.875rem] font-bold text-[var(--text-primary)]">
+            <span className="font-display text-[0.9375rem] font-bold text-[var(--text-primary)]">
               {t('safetyStatus.cardTitle')}
             </span>
           </div>
           {safetyLevel === 'green' ? (
-            <span className="text-[0.75rem] text-[var(--text-secondary)]">
+            <span className="text-[0.8125rem] font-semibold text-[var(--status-clear-ink)]">
               {t('safetyStatus.levels.green')}
             </span>
           ) : (
             <Link
               to={`/safety?level=${safetyLevel}`}
               state={{ fromHold: true }}
-              className="text-[0.75rem] font-bold text-[var(--primary)] underline"
+              className={cn(
+                'text-[0.8125rem] font-bold underline underline-offset-2',
+                safetyLevel === 'red' ? 'text-[var(--alert-soft-ink)]' : 'text-[var(--status-vigilant-ink)]'
+              )}
             >
               {t(`safetyStatus.levels.${safetyLevel}`)}
             </Link>
@@ -53,7 +57,7 @@ export const SafetyStatusCard: React.FC = () => {
         <div
           role="group"
           aria-label={t('safetyStatus.selectAria')}
-          className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 p-1"
+          className="grid grid-cols-3 gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1"
         >
           {(['green', 'yellow', 'red'] as SafetyLevel[]).map((opt) => {
             const active = opt === safetyLevel;
@@ -66,26 +70,30 @@ export const SafetyStatusCard: React.FC = () => {
                 aria-pressed={active}
                 {...getHoldHandlers(opt)}
                 className={cn(
-                  'relative overflow-hidden inline-flex min-h-[44px] select-none items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border px-2 text-[0.75rem] font-bold transition-colors cursor-pointer touch-manipulation',
+                  'relative overflow-hidden inline-flex min-h-[44px] select-none items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border px-2 text-[0.8125rem] font-bold transition-colors cursor-pointer touch-manipulation active:scale-[0.97]',
                   active
                     ? optStyle.activePill
                     : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
                 {holding && (
-                  <span
+                  <m.span
                     aria-hidden="true"
-                    className={cn('absolute inset-0 animate-pulse', optStyle.holdFill)}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: SAFETY_HOLD_DURATION_MS / 1000, ease: 'linear' }}
+                    style={{ transformOrigin: '0% 50%' }}
+                    className={cn('absolute inset-0 rtl:origin-[100%_50%]', optStyle.holdFill)}
                   />
                 )}
-                <span className={cn('relative h-2 w-2 shrink-0 rounded-full', optStyle.dot)} aria-hidden="true" />
-                <span className="relative">{t(`safetyStatus.options.${opt}`)}</span>
+                <span className={cn('relative z-10 h-2 w-2 shrink-0 rounded-full', optStyle.dot)} aria-hidden="true" />
+                <span className="relative z-10">{t(`safetyStatus.options.${opt}`)}</span>
               </button>
             );
           })}
         </div>
 
-        <p className="text-center text-[0.6875rem] text-[var(--text-muted)]">
+        <p className="text-center text-[0.75rem] text-[var(--text-muted)]">
           {t('safetyStatus.holdToActivateHint')}
         </p>
       </div>

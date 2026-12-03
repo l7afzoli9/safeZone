@@ -466,5 +466,54 @@
     "listTitle": "Lieux affichés ({{count}})",
     "emptyList": "Aucun lieu sélectionné.",
     "sampleBadge": "Aperçu"
+  },
+  "languagePrompt": {
+    "title": "Choisissez votre langue",
+    "subtitle": "Sélectionnez la langue d'Amin. Vous pourrez la modifier à tout moment dans les réglages.",
+    "continueBtn": "Continuer"
+  },
+  "tour": {
+    "takeTourBtn": "Visite guidée",
+    "headerHelpAria": "Lancer la visite guidée d'Amin",
+    "dialogLabel": "Visite guidée de l'application",
+    "stepIndicator": "Étape {{current}} sur {{total}}",
+    "nextBtn": "Suivant",
+    "backBtn": "Retour",
+    "finishBtn": "Terminer",
+    "skipBtn": "Passer la visite",
+    "steps": {
+      "quickReport": {
+        "title": "Accueil · Signaler un incident rapidement",
+        "description": "Appuyez ici pour signaler un fait par quartier et créneau horaire en trois étapes. Votre nom n'est jamais publié."
+      },
+      "emergencyHelp": {
+        "title": "Accueil · Urgences officielles et postes",
+        "description": "Appelez la Police (19) ou la Gendarmerie (177) en un geste, ou trouvez le poste le plus proche localement sur votre appareil."
+      },
+      "reportsFilter": {
+        "title": "Accueil · Filtrer les signalements récents",
+        "description": "Basculez entre les signalements de votre ville et ceux situés sur vos itinéraires récemment consultés."
+      },
+      "routesControls": {
+        "title": "Itinéraires · Carte thermique et filtres",
+        "description": "Passez de la Carte à la Liste, affichez rues ou quartiers et filtrez les tendances par moment de la journée et période."
+      },
+      "routesPlanner": {
+        "title": "Itinéraires · Planifier un trajet",
+        "description": "Choisissez un départ et une destination — ou un trajet fréquent — pour mettre en évidence les zones traversées sur la carte."
+      },
+      "reportWizard": {
+        "title": "Signaler · Parcours anonyme en 3 étapes",
+        "description": "Indiquez le type d'incident, le quartier approximatif (ou un point précis facultatif) et la tranche horaire sans jamais afficher votre nom."
+      },
+      "safetyControls": {
+        "title": "Sécurité · Alertes protégées et contacts",
+        "description": "Maintenez Jaune ou Rouge pendant 0,8 s pour préparer un message WhatsApp à vos contacts ou activer le mode danger sans erreur."
+      },
+      "userSettings": {
+        "title": "Réglages · Langue, thème et vie privée",
+        "description": "Ouvrez les réglages pour changer de langue (FR / EN / AR), choisir le thème, gérer vos contacts ou exporter vos données."
+      }
+    }
   }
 }

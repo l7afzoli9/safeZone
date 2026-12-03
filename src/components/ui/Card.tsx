@@ -1,18 +1,47 @@
 import React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/cn';
 
-interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+const cardVariants = cva(
+  'rounded-[var(--radius-lg)] border transition-colors duration-200',
+  {
+    variants: {
+      variant: {
+        default: 'border-[var(--border-subtle)] bg-[var(--bg-surface)] p-[16px] shadow-[var(--shadow-card)]',
+        tinted: 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-[16px]',
+        elevated: 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-[16px] shadow-[var(--shadow-elevated)]',
+        hero: 'rounded-[var(--radius-hero)] border-transparent p-5 text-white shadow-[var(--shadow-elevated)]',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
+  }
+);
+
+interface CardProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof cardVariants> {
   elevated?: boolean;
 }
 
-export const Card: React.FC<CardProps> = ({ className, elevated, children, ...props }) => {
+export const Card: React.FC<CardProps> = ({
+  className,
+  variant,
+  elevated,
+  style,
+  children,
+  ...props
+}) => {
+  const resolvedVariant = variant ?? (elevated ? 'elevated' : 'default');
   return (
     <div
-      className={cn(
-        'rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-[18px] transition-colors duration-150',
-        elevated ? 'shadow-[var(--shadow-elevated)]' : 'shadow-[var(--shadow-card)]',
-        className
-      )}
+      style={
+        resolvedVariant === 'hero'
+          ? { background: 'var(--hero-gradient)', ...style }
+          : style
+      }
+      className={cn(cardVariants({ variant: resolvedVariant }), className)}
       {...props}
     >
       {children}
