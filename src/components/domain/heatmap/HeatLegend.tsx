@@ -30,10 +30,6 @@ export const HeatLegend: React.FC = () => {
           </button>
         </div>
 
-        <p className="rounded-[var(--radius-sm)] bg-[var(--brand-accent-soft)] px-2.5 py-1.5 text-[0.8125rem] font-semibold leading-snug text-[var(--brand-accent-ink)]">
-          {t('heatmap.previewSyntheticNote')}
-        </p>
-
         <p className="text-[0.8125rem] leading-snug text-[var(--text-secondary)]">
           {t('heatmap.busyStreetsNote')}
         </p>
@@ -72,7 +68,7 @@ export const HeatLegend: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-4 border-t border-[var(--border-subtle)] pt-2 text-[0.75rem] font-semibold text-[var(--text-secondary)]">
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-white bg-[#0F5C66]" />
+                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-white bg-[#231A7A]" />
                 {t('stations.types.dgsn')}
               </span>
               <span className="inline-flex items-center gap-1.5">

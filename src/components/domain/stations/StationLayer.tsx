@@ -37,7 +37,7 @@ export const StationLayer: React.FC<StationLayerProps> = ({
       iconCreateFunction: (cluster) => {
         const count = cluster.getChildCount();
         return L.divIcon({
-          html: `<div style="width:32px;height:32px;border-radius:9999px;background:#0F5C66;color:#FFFFFF;border:2px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">${count}</div>`,
+          html: `<div style="width:32px;height:32px;border-radius:9999px;background:#231A7A;color:#FFFFFF;border:2px solid #FFFFFF;box-shadow:0 2px 8px rgba(15,18,38,0.28);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;">${count}</div>`,
           className: 'amin-station-cluster',
           iconSize: [32, 32],
         });

@@ -91,7 +91,7 @@ export const PoiDrawer: React.FC<PoiDrawerProps> = ({
             {visiblePois.length === 0 ? (
               <p className="text-[0.875rem] text-[var(--text-muted)]">{t('pois.emptyList')}</p>
             ) : (
-              <ul className="flex max-h-[240px] flex-col gap-1.5 overflow-y-auto">
+              <ul className="flex max-h-[240px] flex-col gap-1.5 overflow-y-auto overscroll-contain">
                 {visiblePois.map((poi) => {
                   const displayName = language === 'ar' && poi.name_ar ? poi.name_ar : poi.name;
                   return (

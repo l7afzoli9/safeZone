@@ -468,7 +468,7 @@ export const SpotlightTour: React.FC = () => {
           left: popover.left,
           width: popover.width,
         }}
-        className="fixed z-[9995] max-h-[calc(100dvh-24px)] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-elevated)] outline-none transition-[top,left] duration-200 ease-out"
+        className="fixed z-[9995] max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-elevated)] outline-none transition-[top,left] duration-200 ease-out"
       >
         {popover.arrowLeft !== null && (
           <span
@@ -498,7 +498,7 @@ export const SpotlightTour: React.FC = () => {
             type="button"
             onClick={() => closeTour(true)}
             aria-label={t('common.close')}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -543,7 +543,7 @@ export const SpotlightTour: React.FC = () => {
             type="button"
             onClick={() => closeTour(true)}
             data-testid="tour-skip-btn"
-            className="inline-flex min-h-[38px] items-center rounded-[var(--radius-sm)] px-2 text-[0.875rem] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="inline-flex min-h-[44px] items-center rounded-[var(--radius-sm)] px-2 text-[0.875rem] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             {t('tour.skipBtn')}
           </button>

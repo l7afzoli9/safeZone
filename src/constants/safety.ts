@@ -10,7 +10,7 @@ export const MIN_REPORTS = 5;
 export const MAP_ZOOM = {
   default: 13,
   min: 2,
-  max: 18,
+  max: 16,
 } as const;
 
 export interface HeatBinSpec {

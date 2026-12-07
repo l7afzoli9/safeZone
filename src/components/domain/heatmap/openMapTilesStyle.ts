@@ -70,7 +70,7 @@ export interface BasemapPalette {
  */
 export const BASEMAP_PALETTES: Record<'light' | 'dark', BasemapPalette> = {
   light: {
-    canvas: '#F4F1EA',
+    canvas: '#F5F7FC',
     water: '#CEDDE7',
     waterway: '#B9CEDD',
     park: '#E4ECE0',
@@ -107,7 +107,7 @@ export const BASEMAP_PALETTES: Record<'light' | 'dark', BasemapPalette> = {
     haloSoft: '#F4F1EA',
   },
   dark: {
-    canvas: '#11191F',
+    canvas: '#0E132B',
     water: '#09151E',
     waterway: '#132836',
     park: '#152320',

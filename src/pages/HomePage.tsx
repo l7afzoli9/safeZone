@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import * as m from 'motion/react-m';
-import { ArrowUpRight, Compass, Flag, Layers, MapPin, Navigation, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Compass, Flag, MapPin, Navigation, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
@@ -9,7 +9,6 @@ import { detectApproximateZone } from '../services/geo';
 import { storage } from '../services/storage';
 import { cn } from '../lib/cn';
 import type { IncidentReport, StationRecord } from '../types';
-import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
 import { EmergencyCard } from '../components/domain/EmergencyButton';
 import { SafetyStatusCard } from '../components/domain/SafetyStatusCard';
@@ -41,7 +40,7 @@ export const HomePage: React.FC = () => {
   const [allReports, setAllReports] = useState<IncidentReport[]>([]);
   const [reportsLoading, setReportsLoading] = useState<boolean>(true);
   const [reportsError, setReportsError] = useState<boolean>(false);
-  const [reportFilter, setReportFilter] = useState<'city' | 'paths'>('city');
+  const [reportFilter, setReportFilter] = useState<'city' | 'paths' | 'mine'>('city');
   const [detectedCityKey, setDetectedCityKey] = useState<string>('zones.cities.casablanca');
 
   const [nearestOpen, setNearestOpen] = useState(false);
@@ -80,8 +79,12 @@ export const HomePage: React.FC = () => {
   }, [session?.location_consent, zones]);
 
   const recentPathZoneIds = useMemo(() => storage.getRecentPathZoneIds(), [allReports]);
+  const myReports = useMemo(() => storage.getUserReports(), [allReports]);
 
   const reports = useMemo(() => {
+    if (reportFilter === 'mine') {
+      return myReports.filter((rep) => rep.status !== 'hidden').slice(0, 5);
+    }
     if (reportFilter === 'paths') {
       if (recentPathZoneIds.length === 0) return [];
       const set = new Set(recentPathZoneIds);
@@ -92,7 +95,7 @@ export const HomePage: React.FC = () => {
     );
     if (cityZoneIds.size === 0) return allReports.slice(0, 3);
     return allReports.filter((rep) => cityZoneIds.has(rep.zone_id)).slice(0, 3);
-  }, [allReports, reportFilter, recentPathZoneIds, zones, detectedCityKey]);
+  }, [allReports, myReports, reportFilter, recentPathZoneIds, zones, detectedCityKey]);
 
   if (appError) {
     return (
@@ -223,15 +226,9 @@ export const HomePage: React.FC = () => {
             <Compass className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-display text-[1rem] font-bold text-[var(--text-primary)]">
-                {t('routes.title')}
-              </span>
-              <Badge tone="primary">
-                <Layers className="h-3 w-3" aria-hidden="true" />
-                <span>{t('common.phase2Badge')}</span>
-              </Badge>
-            </div>
+            <span className="block font-display text-[1rem] font-bold text-[var(--text-primary)]">
+              {t('routes.title')}
+            </span>
             <span className="block truncate text-[0.8125rem] text-[var(--text-secondary)]">
               {t('heatmap.title')}
             </span>
@@ -273,7 +270,7 @@ export const HomePage: React.FC = () => {
             aria-pressed={reportFilter === 'city'}
             onClick={() => setReportFilter('city')}
             className={cn(
-              'relative inline-flex min-h-[38px] flex-[1.25] min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
+              'relative inline-flex min-h-[44px] flex-[1.25] min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
               reportFilter === 'city'
                 ? 'text-[var(--brand-accent)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -297,7 +294,7 @@ export const HomePage: React.FC = () => {
             aria-pressed={reportFilter === 'paths'}
             onClick={() => setReportFilter('paths')}
             className={cn(
-              'relative inline-flex min-h-[38px] flex-1 min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
+              'relative inline-flex min-h-[44px] flex-1 min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
               reportFilter === 'paths'
                 ? 'text-[var(--brand-accent)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -313,6 +310,28 @@ export const HomePage: React.FC = () => {
             <Navigation className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="relative z-10 truncate">{t('home.reportsFilterPaths')}</span>
           </button>
+
+          <button
+            type="button"
+            aria-pressed={reportFilter === 'mine'}
+            onClick={() => setReportFilter('mine')}
+            className={cn(
+              'relative inline-flex min-h-[44px] flex-1 min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
+              reportFilter === 'mine'
+                ? 'text-[var(--brand-accent)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            )}
+          >
+            {reportFilter === 'mine' && (
+              <m.span
+                layoutId="amin-home-report-tab"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                className="absolute inset-0 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] shadow-xs"
+              />
+            )}
+            <Flag className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="relative z-10 truncate">{t('home.reportsFilterMine')}</span>
+          </button>
         </div>
 
         {appLoading || reportsLoading ? (
@@ -320,7 +339,15 @@ export const HomePage: React.FC = () => {
         ) : reportsError ? (
           <ErrorState onRetry={() => void loadReports()} />
         ) : reports.length === 0 ? (
-          reportFilter === 'paths' && recentPathZoneIds.length === 0 ? (
+          reportFilter === 'mine' ? (
+            <EmptyState
+              icon={<Flag className="h-6 w-6" aria-hidden="true" />}
+              title={t('home.emptyMineTitle')}
+              description={t('home.emptyMineDesc')}
+              actionLabel={t('home.quickReportCta')}
+              onAction={() => navigate('/report')}
+            />
+          ) : reportFilter === 'paths' && recentPathZoneIds.length === 0 ? (
             <EmptyState
               icon={<Navigation className="h-6 w-6" aria-hidden="true" />}
               title={t('home.emptyPathsTitle')}

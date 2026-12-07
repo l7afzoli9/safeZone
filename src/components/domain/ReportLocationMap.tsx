@@ -53,7 +53,7 @@ export const ReportLocationMap: React.FC<ReportLocationMapProps> = ({
     () =>
       L.divIcon({
         className: 'amin-report-pin',
-        html: '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:#0F5C66;border:3px solid #FFFFFF;box-shadow:0 3px 10px rgba(0,0,0,0.35);"><span style="width:8px;height:8px;border-radius:9999px;background:#FFFFFF;"></span></span>',
+        html: '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:#231A7A;border:3px solid #FFFFFF;box-shadow:0 3px 10px rgba(15,18,38,0.35);"><span style="width:8px;height:8px;border-radius:9999px;background:#FFFFFF;"></span></span>',
         iconSize: [28, 28],
         iconAnchor: [14, 14],
       }),

@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CircleMarker,
   GeoJSON,
   MapContainer,
+  Tooltip,
   ZoomControl,
   useMap,
   useMapEvents,
 } from 'react-leaflet';
+import { LocateFixed } from 'lucide-react';
 import type { Feature, FeatureCollection, LineString, Polygon } from 'geojson';
 import { bbox as turfBbox, centerOfMass } from '@turf/turf';
 import 'leaflet/dist/leaflet.css';
@@ -48,6 +51,8 @@ interface AreaLayerProps {
   onTileFailure?: () => void;
   onBasemapCachedOfflineChange?: (cached: boolean) => void;
   flyToTarget?: { lat: number; lng: number; zoom?: number; seq: number } | null;
+  userCoords?: { lat: number; lng: number } | null;
+  onRecenterUser?: () => void;
   topStartOverlay?: React.ReactNode;
   children?: React.ReactNode;
 }
@@ -126,6 +131,8 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   onTileFailure,
   onBasemapCachedOfflineChange,
   flyToTarget,
+  userCoords,
+  onRecenterUser,
   topStartOverlay,
   children,
 }) => {
@@ -134,6 +141,7 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
   const [zoom, setZoom] = useState<number>(MAP_ZOOM.default);
   const [basemapFailed, setBasemapFailed] = useState(false);
   const [basemapCachedOffline, setBasemapCachedOffline] = useState<boolean>(!offline);
+  const [worldTilesActive, setWorldTilesActive] = useState<boolean>(!offline);
 
   useEffect(() => {
     if (!offline) {
@@ -362,8 +370,8 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
                 stroke={
                   isHighlighted
                     ? resolvedTheme === 'dark'
-                      ? '#7AD1DB'
-                      : '#0F5C66'
+                      ? '#A89EFF'
+                      : '#231A7A'
                     : isBelow && !isSelected
                       ? 'none'
                       : colors.stroke
@@ -434,14 +442,6 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
             </text>
           ))}
         </svg>
-        <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex flex-wrap items-center justify-end gap-1.5">
-          <span
-            data-testid="map-synthetic-banner"
-            className="inline-flex items-center rounded-full border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-0.5 text-[0.6875rem] font-bold text-[var(--warning-ink)] shadow-xs"
-          >
-            {t('heatmap.syntheticMapBanner')}
-          </span>
-        </div>
       </div>
     );
   }
@@ -476,8 +476,12 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
           <FitBoundsHelper collection={activeCollection} />
           <FlyToController target={flyToTarget} />
 
-          {/* Self-hosted OpenMapTiles PMTiles base map (zero third-party tile servers) */}
-          <PmtilesBasemapLayer onFailure={handleBasemapFailure} onCacheReady={handleCacheReady} />
+          {/* Self-hosted OpenMapTiles PMTiles base map with world online layer & offline fallback */}
+          <PmtilesBasemapLayer
+            onFailure={handleBasemapFailure}
+            onCacheReady={handleCacheReady}
+            onWorldTilesChange={setWorldTilesActive}
+          />
 
           {/* Route planner corridor highlight when an origin/destination route is active */}
           {highlightedCollection.features.length > 0 && (
@@ -496,6 +500,39 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
 
           {/* Thermal Density Glow Layer (aggregated area centroids only) */}
           <ThermalOverlay points={thermalPoints} />
+
+          {/* Current user location marker when location consent is enabled */}
+          {userCoords && (
+            <>
+              <CircleMarker
+                center={[userCoords.lat, userCoords.lng]}
+                radius={14}
+                pathOptions={{
+                  color: '#3B82F6',
+                  weight: 1,
+                  opacity: 0.35,
+                  fillColor: '#3B82F6',
+                  fillOpacity: 0.18,
+                }}
+                interactive={false}
+              />
+              <CircleMarker
+                center={[userCoords.lat, userCoords.lng]}
+                radius={6}
+                pathOptions={{
+                  color: '#FFFFFF',
+                  weight: 2.5,
+                  opacity: 1,
+                  fillColor: '#2563EB',
+                  fillOpacity: 1,
+                }}
+              >
+                <Tooltip direction="top" offset={[0, -6]}>
+                  {t('heatmap.myLocationLabel')}
+                </Tooltip>
+              </CircleMarker>
+            </>
+          )}
 
         {/* Active interactive layer (below-threshold grey lines hidden) */}
         <GeoJSON
@@ -623,14 +660,20 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
         {children}
       </MapContainer>
 
-      <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-[500] flex flex-wrap items-center justify-end gap-1.5">
-          <span
-            data-testid="map-synthetic-banner"
-            className="inline-flex items-center rounded-full border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-0.5 text-[0.6875rem] font-bold text-[var(--warning-ink)] shadow-xs"
+      {onRecenterUser && (
+        <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-[500] flex items-end justify-end">
+          <button
+            type="button"
+            onClick={onRecenterUser}
+            aria-label={t('heatmap.recenterMapAria')}
+            title={t('heatmap.recenterMapAria')}
+            data-testid="map-recenter-btn"
+            className="pointer-events-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--primary)] shadow-[var(--shadow-card)] transition-transform hover:scale-105 active:scale-95 cursor-pointer"
           >
-            {t('heatmap.syntheticMapBanner')}
-          </span>
+            <LocateFixed className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
+      )}
       </div>
 
       <div
@@ -638,6 +681,19 @@ export const AreaLayer: React.FC<AreaLayerProps> = ({
         className="flex flex-wrap items-center justify-between gap-x-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[0.6875rem] leading-tight text-[var(--text-secondary)]"
       >
         <span dir="ltr" className="inline-flex flex-wrap items-center gap-x-1.5">
+          {worldTilesActive && !offline && (
+            <>
+              <a
+                href="https://www.esri.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--primary)]"
+              >
+                © Esri
+              </a>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
           <a
             href="https://openmaptiles.org/"
             target="_blank"

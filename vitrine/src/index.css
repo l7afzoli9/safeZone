@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/tajawal/400.css";
+@import "@fontsource/tajawal/500.css";
+@import "@fontsource/tajawal/700.css";
+@import "@fontsource/tajawal/800.css";
+
+@theme {
+  --font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --font-rtl: "Tajawal", system-ui, -apple-system, sans-serif;
+}
+
+:root,
+[data-theme="light"] {
+  --bg-canvas: #F5F7FC;
+  --bg-desk: #E9EEF9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #ECF0FA;
+  --bg-glass: rgba(245, 247, 252, 0.84);
+
+  --border-subtle: #E2E7F4;
+  --border-strong: #C7D1EB;
+
+  --brand-primary: #231A7A;
+  --brand-hover: #1A1260;
+  --brand-accent: #5B4CF5;
+  --brand-soft: #EEECFE;
+  --brand-soft-ink: #231A7A;
+
+  --text-primary: #0F1226;
+  --text-secondary: #4A516E;
+  --text-muted: #5C6484;
+
+  --hero-gradient: linear-gradient(135deg, #0F0A2A 0%, #231A7A 60%, #3729B8 100%);
+  --card-shadow: 0 1px 2px rgba(15, 18, 38, 0.04), 0 8px 24px -12px rgba(35, 26, 122, 0.08);
+  --phone-shadow: 0 28px 64px -20px rgba(15, 10, 42, 0.28), 0 2px 6px rgba(15, 18, 38, 0.08);
+
+  /* Locked semantic status tokens (Light) */
+  --safe-fg: #059669;
+  --safe-bg: #ECFDF5;
+  --safe-border: #A7F3D0;
+  --warn-fg: #B45309;
+  --warn-bg: #FEF3C7;
+  --warn-border: #FCD34D;
+  --danger-fg: #DC2626;
+  --danger-bg: #FEF2F2;
+  --danger-border: #FECACA;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0B0820;
+  --bg-desk: #060414;
+  --bg-surface: #141033;
+  --bg-elevated: #1E184A;
+  --bg-subtle: #1A153E;
+  --bg-glass: rgba(11, 8, 32, 0.84);
+
+  --border-subtle: rgba(180, 174, 255, 0.15);
+  --border-strong: rgba(180, 174, 255, 0.28);
+
+  --brand-primary: #7C6BFF;
+  --brand-hover: #9183FF;
+  --brand-accent: #7C6BFF;
+  --brand-soft: rgba(124, 107, 255, 0.16);
+  --brand-soft-ink: #C4B5FD;
+
+  --text-primary: #F2F4FF;
+  --text-secondary: #A8AED1;
+  --text-muted: #8E95BD;
+
+  --hero-gradient: linear-gradient(135deg, #09061C 0%, #191252 55%, #2D2196 100%);
+  --card-shadow: 0 1px 0 rgba(180, 174, 255, 0.06);
+  --phone-shadow: 0 32px 72px -18px rgba(4, 2, 16, 0.72), 0 0 0 1px rgba(180, 174, 255, 0.14);
+
+  /* Locked semantic status tokens (Dark) */
+  --safe-fg: #34D399;
+  --safe-bg: rgba(52, 211, 153, 0.14);
+  --safe-border: rgba(52, 211, 153, 0.32);
+  --warn-fg: #FBBF24;
+  --warn-bg: #2D220B;
+  --warn-border: rgba(251, 191, 36, 0.35);
+  --danger-fg: #EF4444;
+  --danger-bg: rgba(239, 68, 68, 0.16);
+  --danger-border: rgba(239, 68, 68, 0.38);
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  [dir="rtl"] body,
+  [dir="rtl"] h1,
+  [dir="rtl"] h2,
+  [dir="rtl"] h3,
+  [dir="rtl"] h4,
+  [dir="rtl"] button,
+  [dir="rtl"] input,
+  [dir="rtl"] span,
+  [dir="rtl"] p,
+  [dir="rtl"] a {
+    font-family: var(--font-rtl);
+    letter-spacing: 0 !important;
+  }
+
+  [dir="rtl"] .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: var(--brand-accent);
+    color: #FFFFFF;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Micro-halftone dot texture fading from bottom-start corner */
+.hero-halftone {
+  background-image: radial-gradient(rgba(180, 174, 255, 0.22) 1.15px, transparent 1.15px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse 72% 68% at 10% 95%, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 10% 95%, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 80%);
+}
+
+[dir="rtl"] .hero-halftone {
+  mask-image: radial-gradient(ellipse 72% 68% at 90% 95%, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 90% 95%, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 80%);
+}
+
+/* RTL directional icon mirroring */
+[dir="rtl"] .rtl-mirror {
+  transform: scaleX(-1);
+}
+
+/* Reduced transparency fallback for frosted chrome */
+@media (prefers-reduced-transparency: reduce) {
+  .frosted-nav {
+    background-color: var(--bg-surface) !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

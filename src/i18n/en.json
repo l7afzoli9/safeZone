@@ -10,7 +10,6 @@
     "reportShort": "Report",
     "settings": "Settings",
     "more": "More",
-    "openMenu": "Open secondary menu",
     "secondaryTitle": "Tools & shortcuts",
     "secondarySubtitle": "Quick access to settings and onboarding",
     "safety": "Safety"
@@ -41,10 +40,7 @@
     "errorTitle": "Unable to load this data",
     "errorDesc": "Check your connection or try again in a moment.",
     "optional": "Optional",
-    "phase2Badge": "Phase 2 Preview",
-    "unverifiedLabel": "User-reported, unverified",
     "justNow": "Just now",
-    "anonymousBadge": "Without your name",
     "locationConsentPromptTitle": "Location permission required",
     "locationConsentPromptDesc": "Location estimation is turned off on this device. Allow it now or choose your area manually.",
     "locationConsentAllowBtn": "Allow on this device",
@@ -125,8 +121,6 @@
     "greetingMorning": "Good morning · Have a safe journey",
     "greetingAfternoon": "Good afternoon · Stay safe on your way",
     "greetingEvening": "Good evening · Stay alert on your route",
-    "heroTitle": "Share my trip",
-    "heroDesc": "Generate a private temporary link to share from your usual messaging app.",
     "quickReportTitle": "Report an incident",
     "quickReportDesc": "Share an event by neighborhood and time window, without your name.",
     "quickReportCta": "Report an incident",
@@ -138,8 +132,11 @@
     "reportsFilterLabel": "Filter recent reports",
     "reportsFilterCity": "In my city ({{city}})",
     "reportsFilterPaths": "My recent paths",
+    "reportsFilterMine": "My reports",
     "emptyPathsTitle": "No recent paths",
     "emptyPathsDesc": "Plan a route on the map to follow reports along your recent paths.",
+    "emptyMineTitle": "No reports yet",
+    "emptyMineDesc": "Reports you submit on this device will appear here.",
     "planRouteCta": "View routes"
   },
   "report": {
@@ -168,7 +165,6 @@
     "zoneDetectedToast": "Approximate area selected: {{zone}}",
     "zoneDetectUnavailable": "Location unavailable. Select your neighborhood from the list.",
     "zoneSearchPlaceholder": "Search a street, neighborhood, or landmark…",
-    "noZonesMatch": "No neighborhood matches your search.",
     "timeLabel": "Time window",
     "times": {
       "morning": "Morning",
@@ -182,8 +178,6 @@
       "evening": "18:00 – 22:00",
       "night": "22:00 – 06:00"
     },
-    "anonymousLabel": "Publish without your name",
-    "anonymousDesc": "Recommended. Your pseudonym is never displayed publicly.",
     "submitBtn": "Submit report",
     "rateLimitError": "Limit reached ({{max}} reports per hour) to prevent abuse. Please try again later.",
     "requiredTypeError": "Please select an incident type.",
@@ -194,9 +188,6 @@
     "successRetention": "Reports are moderated if disputed and automatically expire after 14 days.",
     "anotherBtn": "New report",
     "doneBtn": "Back to home",
-    "exactLocationTitle": "Exact location (optional)",
-    "exactLocationHint": "Without an exact location, the report is added to the Neighborhoods filter only, with no map icon.",
-    "exactLocationPlaceholder": "E.g. Street, intersection, or landmark",
     "useExactLocationBtn": "Exact position (GPS)",
     "exactLocationSet": "Exact position saved",
     "exactLocationCaptured": "Exact position saved for this report.",
@@ -234,7 +225,8 @@
     "originLabel": "Starting area",
     "destinationLabel": "Destination area",
     "selectPlaceholder": "Choose a neighborhood",
-    "planBtn": "Show indicators",
+    "showInMapBtn": "Show in map",
+    "openInGoogleMapsBtn": "Open in Google Maps",
     "planOverlayBtn": "Plan a route",
     "sheetTitle": "Plan a route",
     "sheetDesc": "Highlight traversed areas on the map.",
@@ -245,7 +237,6 @@
     "estimatedWalk": "Estimated walk: ~{{minutes}} min",
     "traversedZonesTitle": "Traversed areas",
     "belowThresholdNote": "Not enough reports in this area yet.",
-    "stagingNotPublicNote": "Synthetic data (staging) — do not share publicly while sample numbers appear on real streets and neighborhoods.",
     "advisories": {
       "eveningBusy": "Busy commercial streets in the early evening; prefer well-lit boulevards.",
       "mainBoulevard": "Route crosses main avenues; stay aware of your surroundings.",
@@ -256,8 +247,7 @@
     "title": "Settings & privacy",
     "languageSection": "Language & display",
     "themeSection": "Visual theme",
-    "notificationsSection": "Notification preferences",
-    "notifZones": "Area updates (Phase 2)",
+    "notifZones": "Area updates",
     "notifZonesDesc": "Discreet weekly summary with no background geolocation.",
     "privacySection": "Privacy & consent",
     "locationConsentLabel": "Neighborhood estimation when reporting",
@@ -274,7 +264,7 @@
     "deleteConfirmDesc": "Your consents and local reports will be permanently deleted.",
     "deleteConfirmBtn": "Delete everything",
     "deletedToast": "All your local data has been deleted.",
-    "appVersion": "Amin PWA v1.2 · Community reports & map",
+    "appVersion": "Amin v1.0 · Community safety & map",
     "contactsSection": "Emergency contacts (WhatsApp)"
   },
   "heatmap": {
@@ -318,17 +308,11 @@
     "preselectedStreetBanner": "Selected street for this report: {{name}}",
     "emptyTitle": "No area meets the threshold for these filters",
     "emptyDesc": "Fewer than {{min}} independent reports exist in this window. Try widening the period.",
-    "widenWindowBtn": "Widen to 90 days",
     "offlineBanner": "Offline mode: base map tiles may be unavailable, but cached areas and stats remain accessible.",
     "listHeading": "Alphabetical list of areas",
     "listSortedHint": "Sorted by name only",
     "mapAriaLabel": "Choropleth map of reports by street and neighborhood",
-    "previewBadge": "Preview",
-    "previewSyntheticNote": "Preview (synthetic data): this map displays sample data for demonstration.",
-    "syntheticMapBanner": "Synthetic data",
     "citySelectorLabel": "City",
-    "casablancaOnlyTitle": "Preview: Casablanca only",
-    "casablancaOnlyDesc": "No areas or stats are available for {{city}}. Switch back to Casablanca to view the preview.",
     "backToCasablancaBtn": "Show Casablanca",
     "shortWindows": {
       "7d": "7 d",
@@ -342,11 +326,12 @@
     "yourReportsInAreaTitle": "Your reports here ({{count}})",
     "worldCity": "World",
     "worldSearchPlaceholder": "Search any city or place in the world...",
-    "worldCityDesc": "Viewing live map — safety heat overlay is previewed in Casablanca."
+    "worldCityDesc": "Live world map — neighborhood statistics currently cover Casablanca.",
+    "recenterMapAria": "Recenter map on my location",
+    "myLocationLabel": "Your location"
   },
   "stations": {
     "layerToggle": "Police stations",
-    "layerToggleAria": "Show or hide police and gendarmerie stations on the map",
     "nearestBtn": "Nearest stations",
     "findNearestShortcut": "Find nearest station",
     "nearestTitle": "Nearest stations",
@@ -417,16 +402,12 @@
     "callPoliceBtn": "Call police (19)",
     "capturingNow": "Capturing front/back cameras…",
     "captureIntervalLabel": "Front/back capture every 1 min 30 s",
-    "sharePhotosBtn": "Send photos",
     "cameraUnavailable": "Camera unavailable or permission denied in browser.",
-    "contactsTitle": "Emergency contacts (WhatsApp)",
     "noContactsHint": "Add a contact below to send your location via WhatsApp.",
     "contactNamePlaceholder": "Name",
     "contactPhonePlaceholder": "WhatsApp phone",
     "addContactBtn": "Add contact",
     "editContactAria": "Edit {{name}}",
-    "savedContactsCount": "{{count}} emergency contact(s) saved",
-    "manageContactsLink": "Manage contacts",
     "holdToActivateHint": "Hold Yellow or Red (0.8s) to prevent accidental taps",
     "contactNameRequired": "Please enter a name.",
     "invalidPhoneError": "Invalid phone number (e.g. +2126… or 06…).",
@@ -486,15 +467,15 @@
     "skipBtn": "Skip tour",
     "steps": {
       "quickReport": {
-        "title": "Accueil · Report an incident quickly",
+        "title": "Home · Report an incident quickly",
         "description": "Tap here to share an incident by neighborhood and time window in three quick steps. Your identity is never published."
       },
       "emergencyHelp": {
-        "title": "Accueil · Official emergencies & stations",
+        "title": "Home · Official emergencies & stations",
         "description": "Reach Police (19) or Royal Gendarmerie (177) in one tap, or locate the nearest station directly on your device."
       },
       "reportsFilter": {
-        "title": "Accueil · Filter recent community reports",
+        "title": "Home · Filter recent community reports",
         "description": "Switch between community updates across your city and reports along routes you recently checked."
       },
       "routesControls": {

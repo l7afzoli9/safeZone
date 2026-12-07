@@ -134,39 +134,28 @@ export async function warmBasemapCache(url: string = CASABLANCA_PMTILES_URL): Pr
 interface PmtilesBasemapLayerProps {
   onFailure?: () => void;
   onCacheReady?: () => void;
+  onWorldTilesChange?: (active: boolean) => void;
 }
 
 export const PmtilesBasemapLayer: React.FC<PmtilesBasemapLayerProps> = ({
   onFailure,
   onCacheReady,
+  onWorldTilesChange,
 }) => {
   const map = useMap();
   const { language } = useI18n();
   const { resolvedTheme } = useTheme();
   const onFailureRef = useRef(onFailure);
   const onCacheReadyRef = useRef(onCacheReady);
+  const onWorldTilesChangeRef = useRef(onWorldTilesChange);
   onFailureRef.current = onFailure;
   onCacheReadyRef.current = onCacheReady;
+  onWorldTilesChangeRef.current = onWorldTilesChange;
 
   useEffect(() => {
     let cancelled = false;
     const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
     const palette = BASEMAP_PALETTES[resolvedTheme];
-
-    // Global world tile layer when online (theme-aware CARTO basemap, zoom 0-19 worldwide)
-    let worldLayer: L.TileLayer | null = null;
-    if (isOnline && typeof L.tileLayer === 'function') {
-      const tileUrl =
-        resolvedTheme === 'dark'
-          ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-          : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-      worldLayer = L.tileLayer(tileUrl, {
-        subdomains: 'abcd',
-        maxZoom: 19,
-        crossOrigin: true,
-      });
-      worldLayer.addTo(map);
-    }
 
     const archive = getCasablancaArchive();
     const pmtilesLayer = leafletLayer({
@@ -179,10 +168,55 @@ export const PmtilesBasemapLayer: React.FC<PmtilesBasemapLayerProps> = ({
       labelRules: buildOpenMapTilesLabelRules(resolvedTheme, language),
     }) as unknown as L.GridLayer;
 
-    // Show offline PMTiles layer directly when offline; when online, worldLayer covers the full globe
-    // and PMTiles warms offline cache in the background.
-    if (!worldLayer) {
+    // Global minimalistic world basemap when online (Esri Light/Dark Gray Canvas, zero API key)
+    let worldBaseLayer: L.TileLayer | null = null;
+    let worldRefLayer: L.TileLayer | null = null;
+    let usingPmtilesFallback = false;
+    let hasLoadedWorldTile = false;
+    let tileErrorCount = 0;
+
+    const activatePmtilesFallback = () => {
+      if (cancelled || usingPmtilesFallback) return;
+      usingPmtilesFallback = true;
+      if (worldBaseLayer && map.hasLayer(worldBaseLayer)) {
+        map.removeLayer(worldBaseLayer);
+      }
+      if (worldRefLayer && map.hasLayer(worldRefLayer)) {
+        map.removeLayer(worldRefLayer);
+      }
+      if (!map.hasLayer(pmtilesLayer)) {
+        pmtilesLayer.addTo(map);
+      }
+      onWorldTilesChangeRef.current?.(false);
+    };
+
+    if (isOnline && typeof L.tileLayer === 'function') {
+      const baseTheme = resolvedTheme === 'dark' ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base';
+      const refTheme = resolvedTheme === 'dark' ? 'World_Dark_Gray_Reference' : 'World_Light_Gray_Reference';
+      worldBaseLayer = L.tileLayer(
+        `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${baseTheme}/MapServer/tile/{z}/{y}/{x}`,
+        { maxZoom: 18, maxNativeZoom: 16, crossOrigin: true }
+      );
+      worldRefLayer = L.tileLayer(
+        `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${refTheme}/MapServer/tile/{z}/{y}/{x}`,
+        { maxZoom: 18, maxNativeZoom: 16, crossOrigin: true }
+      );
+      worldBaseLayer.on('tileload', () => {
+        hasLoadedWorldTile = true;
+      });
+      worldBaseLayer.on('tileerror', () => {
+        tileErrorCount += 1;
+        if (!hasLoadedWorldTile && tileErrorCount >= 4) {
+          activatePmtilesFallback();
+        }
+      });
+      worldBaseLayer.addTo(map);
+      worldRefLayer.addTo(map);
+      onWorldTilesChangeRef.current?.(true);
+    } else {
+      usingPmtilesFallback = true;
       pmtilesLayer.addTo(map);
+      onWorldTilesChangeRef.current?.(false);
     }
 
     void archive
@@ -196,15 +230,21 @@ export const PmtilesBasemapLayer: React.FC<PmtilesBasemapLayerProps> = ({
         });
       })
       .catch(() => {
-        if (!cancelled && !worldLayer) {
+        if (!cancelled && usingPmtilesFallback) {
           onFailureRef.current?.();
         }
       });
 
     return () => {
       cancelled = true;
-      if (worldLayer && map.hasLayer(worldLayer)) {
-        map.removeLayer(worldLayer);
+      if (worldBaseLayer) {
+        worldBaseLayer.off();
+        if (map.hasLayer(worldBaseLayer)) {
+          map.removeLayer(worldBaseLayer);
+        }
+      }
+      if (worldRefLayer && map.hasLayer(worldRefLayer)) {
+        map.removeLayer(worldRefLayer);
       }
       if (map.hasLayer(pmtilesLayer)) {
         map.removeLayer(pmtilesLayer);

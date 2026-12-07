@@ -3,13 +3,13 @@ import type { StationType } from '../../../types';
 
 /**
  * Calm non-alarmist divIcon markers (zero red/green danger coding):
- * - dgsn: deep calm teal-slate (#0F5C66) with Shield SVG
- * - gendarmerie: calm indigo-slate (#3B527E) with Building2 SVG
+ * - dgsn: deep indigo (#231A7A) with Shield SVG
+ * - gendarmerie: calm slate-indigo (#3B527E) with Building2 SVG
  * - unknown: neutral slate (#5E6C76) with Building2 SVG
  */
 export function createStationDivIcon(type: StationType): L.DivIcon {
   const palette: Record<StationType, { bg: string; ring: string }> = {
-    dgsn: { bg: '#0F5C66', ring: '#FFFFFF' },
+    dgsn: { bg: '#231A7A', ring: '#FFFFFF' },
     gendarmerie: { bg: '#3B527E', ring: '#FFFFFF' },
     unknown: { bg: '#5E6C76', ring: '#FFFFFF' },
   };

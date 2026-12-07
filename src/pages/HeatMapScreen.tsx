@@ -4,6 +4,7 @@ import type { FeatureCollection, LineString, Polygon } from 'geojson';
 import {
   AlertTriangle,
   Compass,
+  ExternalLink,
   Info,
   Layers,
   List,
@@ -18,8 +19,10 @@ import {
 import { useI18n } from '../i18n';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
+import { getConsentedCurrentPosition } from '../services/geo';
 import { searchWorldPlaces, type WorldPlaceResult } from '../services/geocoding';
 import { storage } from '../services/storage';
+import { toast } from '../components/ui/Toast';
 import { cn } from '../lib/cn';
 import type {
   AreaAggregate,
@@ -71,9 +74,60 @@ const PREVIEW_CITIES = [
 
 type PreviewCityId = (typeof PREVIEW_CITIES)[number]['id'];
 
+function buildCustomCorridor(
+  originZone: Zone,
+  destZone: Zone,
+  candidates: Zone[]
+): { zones: Zone[]; estimatedMinutes: number } {
+  const [aLat, aLng] = originZone.center;
+  const [bLat, bLng] = destZone.center;
+  const cosLat = Math.cos(((aLat + bLat) / 2) * (Math.PI / 180));
+  const abX = (bLng - aLng) * cosLat * 111.32;
+  const abY = (bLat - aLat) * 110.57;
+  const abLenSq = abX * abX + abY * abY;
+  const abLenKm = Math.sqrt(abLenSq);
+
+  const intermediates =
+    abLenKm > 0.6
+      ? candidates
+          .filter((z) => z.id !== originZone.id && z.id !== destZone.id)
+          .map((z) => {
+            const pX = (z.center[1] - aLng) * cosLat * 111.32;
+            const pY = (z.center[0] - aLat) * 110.57;
+            const tProj = (pX * abX + pY * abY) / abLenSq;
+            const perpDistKm = Math.hypot(pX - tProj * abX, pY - tProj * abY);
+            return { zone: z, tProj, perpDistKm };
+          })
+          .filter(
+            (item) =>
+              item.tProj > 0.12 &&
+              item.tProj < 0.88 &&
+              item.perpDistKm <= Math.max(1.2, abLenKm * 0.45)
+          )
+          .sort((a, b) => a.perpDistKm - b.perpDistKm)
+          .slice(0, 2)
+          .sort((a, b) => a.tProj - b.tProj)
+          .map((item) => item.zone)
+      : [];
+
+  const traversed = [originZone, ...intermediates, destZone];
+  let totalKm = 0;
+  for (let i = 1; i < traversed.length; i += 1) {
+    const prev = traversed[i - 1];
+    const curr = traversed[i];
+    const dX = (curr.center[1] - prev.center[1]) * cosLat * 111.32;
+    const dY = (curr.center[0] - prev.center[0]) * 110.57;
+    totalKm += Math.hypot(dX, dY);
+  }
+  return {
+    zones: traversed,
+    estimatedMinutes: Math.max(5, Math.round(totalKm * 14)),
+  };
+}
+
 export const HeatMapScreen: React.FC = () => {
   const { language, t, formatNumber, formatRelativeTime } = useI18n();
-  const { zones, minDisplayThreshold } = useApp();
+  const { session, zones, minDisplayThreshold } = useApp();
   const navigate = useNavigate();
 
   const [selectedCity, setSelectedCity] = useState<PreviewCityId>('Casablanca');
@@ -85,6 +139,7 @@ export const HeatMapScreen: React.FC = () => {
   } | null>(null);
   const [worldQuery, setWorldQuery] = useState('');
   const [worldResults, setWorldResults] = useState<WorldPlaceResult[]>([]);
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [areaType] = useState<AreaType>('neighborhood');
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [showNeighborhoods, setShowNeighborhoods] = useState(true);
@@ -374,12 +429,14 @@ export const HeatMapScreen: React.FC = () => {
       return;
     }
 
-    const extras = casablancaZones.filter((z) => z.id !== orig && z.id !== dest);
-    const traversed = extras.length > 0 ? [originZone, extras[0], destZone] : [originZone, destZone];
-    storage.addRecentPathZoneIds(traversed.map((z) => z.id));
+    const custom = buildCustomCorridor(originZone, destZone, casablancaZones);
+    storage.addRecentPathZoneIds(custom.zones.map((z) => z.id));
+    for (const z of custom.zones) {
+      storage.addRecentPlace({ zoneId: z.id, lat: z.center[0], lng: z.center[1] });
+    }
     setPlannedRoute({
-      zones: traversed,
-      estimatedMinutes: traversed.length * 9,
+      zones: custom.zones,
+      estimatedMinutes: custom.estimatedMinutes,
     });
     setRouteSheetOpen(true);
   };
@@ -410,6 +467,58 @@ export const HeatMapScreen: React.FC = () => {
       window.clearTimeout(timer);
     };
   }, [worldQuery, language]);
+
+  useEffect(() => {
+    if (!session?.location_consent) {
+      setUserCoords(null);
+      return;
+    }
+    let cancelled = false;
+    void getConsentedCurrentPosition(true, {
+      enableHighAccuracy: false,
+      timeout: 6000,
+      maximumAge: 60000,
+    }).then((coords) => {
+      if (cancelled || !coords) return;
+      setUserCoords({ lat: coords.latitude, lng: coords.longitude });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.location_consent]);
+
+  const handleRecenterUser = useCallback(async () => {
+    if (!session?.location_consent) {
+      toast.info(t('report.zoneDetectUnavailable'));
+      return;
+    }
+    const coords = await getConsentedCurrentPosition(true, {
+      enableHighAccuracy: true,
+      timeout: 6000,
+      maximumAge: 15000,
+    });
+    if (!coords) {
+      if (userCoords) {
+        setFlyToTarget((prev) => ({
+          lat: userCoords.lat,
+          lng: userCoords.lng,
+          zoom: 15,
+          seq: (prev?.seq ?? 0) + 1,
+        }));
+      } else {
+        toast.info(t('report.zoneDetectUnavailable'));
+      }
+      return;
+    }
+    const next = { lat: coords.latitude, lng: coords.longitude };
+    setUserCoords(next);
+    setFlyToTarget((prev) => ({
+      lat: next.lat,
+      lng: next.lng,
+      zoom: 15,
+      seq: (prev?.seq ?? 0) + 1,
+    }));
+  }, [session?.location_consent, t, userCoords]);
 
   const isLoading = geoLoading || statsLoading;
   const isCasablanca = selectedCity === 'Casablanca';
@@ -445,7 +554,7 @@ export const HeatMapScreen: React.FC = () => {
                   }));
                 }
               }}
-              className="inline-flex h-[36px] shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0 text-[0.75rem] leading-none font-bold text-[var(--brand-accent-ink)] cursor-pointer"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-0 text-[0.8125rem] leading-none font-bold text-[var(--brand-accent-ink)] cursor-pointer"
             >
               {PREVIEW_CITIES.map((city) => (
                 <option key={city.id} value={city.id}>
@@ -465,7 +574,7 @@ export const HeatMapScreen: React.FC = () => {
               aria-pressed={viewMode === 'map'}
               onClick={() => setViewMode('map')}
               className={cn(
-                'inline-flex h-[32px] items-center gap-1 rounded-full px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
+                'inline-flex min-h-[40px] items-center gap-1 rounded-full px-2.5 text-[0.75rem] font-bold transition-colors cursor-pointer',
                 viewMode === 'map'
                   ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -479,7 +588,7 @@ export const HeatMapScreen: React.FC = () => {
               aria-pressed={viewMode === 'list'}
               onClick={() => setViewMode('list')}
               className={cn(
-                'inline-flex h-[32px] items-center gap-1 rounded-full px-2 text-[0.75rem] font-bold transition-colors cursor-pointer',
+                'inline-flex min-h-[40px] items-center gap-1 rounded-full px-2.5 text-[0.75rem] font-bold transition-colors cursor-pointer',
                 viewMode === 'list'
                   ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -494,19 +603,33 @@ export const HeatMapScreen: React.FC = () => {
         {/* Global place search input */}
         <div className="relative">
           <Search
-            className="pointer-events-none absolute start-2.5 top-2.5 h-3.5 w-3.5 text-[var(--text-muted)]"
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
             aria-hidden="true"
           />
           <input
             type="search"
+            enterKeyHint="search"
             value={worldQuery}
             onChange={(e) => setWorldQuery(e.target.value)}
             placeholder={t('heatmap.worldSearchPlaceholder')}
             aria-label={t('heatmap.worldSearchPlaceholder')}
-            className="h-8 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] ps-8 pe-3 text-[0.75rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+            className="min-h-[44px] w-full rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] ps-9 pe-11 text-[0.875rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
           />
+          {worldQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setWorldQuery('');
+                setWorldResults([]);
+              }}
+              aria-label={t('common.close')}
+              className="absolute end-0.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
           {worldResults.length > 0 && (
-            <div className="absolute inset-x-0 top-9 z-30 flex flex-col gap-0.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 shadow-[var(--shadow-elevated)]">
+            <div className="absolute inset-x-0 top-12 z-30 flex flex-col gap-0.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 shadow-[var(--shadow-elevated)]">
               {worldResults.map((place) => (
                 <button
                   key={place.id}
@@ -522,7 +645,7 @@ export const HeatMapScreen: React.FC = () => {
                       seq: (prev?.seq ?? 0) + 1,
                     }));
                   }}
-                  className="flex min-h-[38px] items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1 text-start text-[0.75rem] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                  className="flex min-h-[44px] items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1 text-start text-[0.8125rem] hover:bg-[var(--bg-subtle)] cursor-pointer"
                 >
                   <span className="truncate font-bold text-[var(--text-primary)]">{place.label}</span>
                   <span className="truncate text-[0.6875rem] text-[var(--text-secondary)]">{place.sublabel}</span>
@@ -610,7 +733,7 @@ export const HeatMapScreen: React.FC = () => {
             </div>
           )}
 
-          {statsLoading ? (
+          {statsLoading && stats.length === 0 ? (
             <div className="px-4">
               <Skeleton className="h-[370px] w-full rounded-[var(--radius-lg)]" />
             </div>
@@ -651,6 +774,8 @@ export const HeatMapScreen: React.FC = () => {
               onTileFailure={() => setTileFailed(true)}
               onBasemapCachedOfflineChange={setBasemapCachedOffline}
               flyToTarget={flyToTarget}
+              userCoords={userCoords}
+              onRecenterUser={() => void handleRecenterUser()}
               topStartOverlay={
                 <>
                   <button
@@ -659,8 +784,8 @@ export const HeatMapScreen: React.FC = () => {
                     onClick={() => setPoiDrawerOpen(true)}
                     className={
                       anyPoiEnabled
-                        ? 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--brand-accent)] bg-[var(--primary)] px-3 text-[0.75rem] font-bold text-[var(--primary-ink)] shadow-sm cursor-pointer'
-                        : 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md cursor-pointer'
+                        ? 'inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--brand-accent)] bg-[var(--primary)] px-3.5 text-[0.75rem] font-bold text-[var(--primary-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md cursor-pointer'
                     }
                   >
                     <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -672,8 +797,8 @@ export const HeatMapScreen: React.FC = () => {
                     onClick={handleToggleStations}
                     className={
                       showStations
-                        ? 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--brand-accent)] bg-[var(--primary)] px-3 text-[0.75rem] font-bold text-[var(--primary-ink)] shadow-sm cursor-pointer'
-                        : 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md cursor-pointer'
+                        ? 'inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--brand-accent)] bg-[var(--primary)] px-3.5 text-[0.75rem] font-bold text-[var(--primary-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md cursor-pointer'
                     }
                   >
                     <Shield className="h-3.5 w-3.5 text-[var(--brand-accent)]" aria-hidden="true" />
@@ -685,8 +810,8 @@ export const HeatMapScreen: React.FC = () => {
                     onClick={handleToggleIncidents}
                     className={
                       showIncidents
-                        ? 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--brand-accent)] bg-[var(--primary)] px-3 text-[0.75rem] font-bold text-[var(--primary-ink)] shadow-sm cursor-pointer'
-                        : 'inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md cursor-pointer'
+                        ? 'inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--brand-accent)] bg-[var(--primary)] px-3.5 text-[0.75rem] font-bold text-[var(--primary-ink)] shadow-sm cursor-pointer'
+                        : 'inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 text-[0.75rem] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md cursor-pointer'
                     }
                   >
                     <AlertTriangle className="h-3.5 w-3.5 text-[var(--brand-accent)]" aria-hidden="true" />
@@ -695,7 +820,7 @@ export const HeatMapScreen: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setNearestSheetOpen(true)}
-                    className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3 text-[0.75rem] font-bold text-[var(--text-primary)] shadow-sm backdrop-blur-md hover:bg-[var(--bg-surface)] cursor-pointer"
+                    className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 text-[0.75rem] font-bold text-[var(--text-primary)] shadow-sm backdrop-blur-md hover:bg-[var(--bg-surface)] cursor-pointer"
                   >
                     <LocateFixed className="h-3.5 w-3.5 text-[var(--brand-accent)]" aria-hidden="true" />
                     <span>{t('stations.nearestBtn')}</span>
@@ -954,7 +1079,7 @@ export const HeatMapScreen: React.FC = () => {
             <div className="flex gap-2">
               <Button type="submit" variant="primary" size="md" fullWidth>
                 <Compass className="h-4 w-4" aria-hidden="true" />
-                <span>{t('routes.planBtn')}</span>
+                <span>{t('routes.showInMapBtn')}</span>
               </Button>
               {plannedRoute && (
                 <Button type="button" variant="outline" size="md" onClick={handleClearRoute}>
@@ -984,6 +1109,18 @@ export const HeatMapScreen: React.FC = () => {
               <p className="text-[0.8125rem] text-[var(--text-muted)]">
                 {t('routes.highlightedAreasHint')}
               </p>
+
+              {plannedRoute.zones.length >= 2 && (
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&origin=${plannedRoute.zones[0].center[0]},${plannedRoute.zones[0].center[1]}&destination=${plannedRoute.zones[plannedRoute.zones.length - 1].center[0]},${plannedRoute.zones[plannedRoute.zones.length - 1].center[1]}&travelmode=walking`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-[0.875rem] font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                >
+                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t('routes.openInGoogleMapsBtn')}</span>
+                </a>
+              )}
 
               <div className="flex flex-col gap-2">
                 {plannedRoute.zones.map((z, idx) => {
