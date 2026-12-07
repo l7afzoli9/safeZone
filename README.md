@@ -8,8 +8,10 @@
 
 - **Official Emergency Shortcuts:** Persistent one-tap `tel:19` (DGSN Police) and `tel:177` (Gendarmerie Royale) actions, plus nearest-station lookup (`NearestStationsSheet`).
 - **Safety Mode & Emergency Contacts (`/safety`):** 800 ms press-and-hold (pointer and keyboard) transition between Green, Yellow (WhatsApp draft location sharing with trusted contacts), and Red (`tel:19` dial link + local dual-camera frame capture with manual Web Share). Direct `?level=` URL deep links/reloads cannot bypass the 800 ms hold guard.
-- **Anonymous Incident Reporting (`/report`):** 3-step flow without free-text notes: (1) incident type (`theft`, `harassment`, `suspicious_activity`, `other`), (2) approximate neighborhood/street selection, 5-day local recent places, consent-gated estimation (`src/services/geo.ts`), or interactive map preview (`ReportLocationMap`), and (3) approximate time window (`morning`, `afternoon`, `evening`, `night`) with hourly anti-abuse rate limiting.
-- **Merged Map-First Itinéraires & Community Heat Map (`/routes`) — *Preview* (Synthetic Data):** Full-bleed React-Leaflet map rendering self-hosted Casablanca PMTiles (`/maps/casablanca-v1.pmtiles`) and OSM-aligned Casablanca arrondissement (`16`) & central arterial (`16`) GeoJSON overlays generated via [`tools/ExtractCasablancaMockGeoJson.java`](tools/ExtractCasablancaMockGeoJson.java) (zero runtime third-party tiles). Includes toggleable Police Stations, Nearby Places (`public/data/pois.json`), Incident Icons (at zoom >= 15), a 5-step sequential teal choropleth + thermal density glow (`MIN_REPORTS = 5`), accessible alphabetical `AreaListView` toggle, `@turf/turf` offline SVG schematic fallback, route planner presets, and city selector (`"Preview: Casablanca only"` for Rabat/Marrakech).
+- **Anonymous Incident Reporting (`/report`):** 3-step flow without free-text notes: (1) incident type (`theft`, `harassment`, `suspicious_activity`, `other`), (2) approximate neighborhood/street selection, 5-day local recent places, consent-gated estimation (`src/services/geo.ts`), or anywhere interactive map & geocoding picker (`ReportLocationMap`, `src/services/geocoding.ts`), and (3) approximate time window (`morning`, `afternoon`, `evening`, `night`) with hourly anti-abuse rate limiting.
+- **Merged Map-First Itinéraires & Community Heat Map (`/routes`):** Full-bleed React-Leaflet map with global world map support, self-hosted Casablanca PMTiles (`/maps/casablanca-v1.pmtiles`), and OSM-aligned Casablanca arrondissement (`16`) & central arterial (`16`) GeoJSON overlays generated via [`tools/ExtractCasablancaMockGeoJson.java`](tools/ExtractCasablancaMockGeoJson.java). Includes toggleable Police Stations, Nearby Places (`public/data/pois.json`), Incident Icons (at zoom >= 15), a 5-step sequential teal choropleth + thermal density glow (`MIN_REPORTS = 5`), accessible alphabetical `AreaListView` toggle, `@turf/turf` offline SVG schematic fallback, route planner presets, and city selector (`"Preview: Casablanca only"` for Rabat/Marrakech).
+- **Native Android & iOS Apps (Capacitor 9):** Wrapped as `ma.amin.safety` (`capacitor.config.ts`) with native geolocation, haptics, share sheet, splash screen, and status bar integration (`src/lib/native.ts`), automated CI builds (`.github/workflows/native-builds.yml`), store assets (`assets/`), and privacy policy ([`public/privacy.html`](public/privacy.html), [`docs/STORE_LISTING_AND_PRIVACY.md`](docs/STORE_LISTING_AND_PRIVACY.md)).
+- **Vitrine Showcase (`vitrine/`):** Standalone landing page (`amin-vitrine`, React + Vite + Tailwind CSS) presenting the app and its safety features.
 - **Trilingual RTL/LTR & Theming:** Instant switching across French (`fr`, LTR), English (`en`, LTR), and Modern Standard Arabic (`ar`, RTL) in Settings, plus `System / Light / Dark` themes persisted in `localStorage`.
 - **Law 09-08 Data Controls:** Full JSON data export (session, reports, contacts, votes, recent paths/places, station flags, POI layer settings) and immediate one-tap local data deletion in Settings.
 
@@ -23,7 +25,7 @@ See [`APP_OVERVIEW.md`](APP_OVERVIEW.md) for a full architecture and screen-by-s
 
 ---
 
-## Local Development, Tests & PWA Build
+## Local Development, Tests, Native & Vitrine
 
 ```bash
 npm install
@@ -32,6 +34,23 @@ npm test             # Run Vitest unit & integration suite
 npm run check:i18n   # Verify fr/en/ar key, array, and placeholder parity
 npm run build        # Type-check (tsc -b) + production PWA build
 npm run preview      # Preview production build locally
+```
+
+### Native Mobile (Capacitor)
+
+```bash
+npm run build:native # Build web bundle and sync Capacitor Android/iOS projects
+npm run cap:android  # Open Android project in Android Studio
+npm run cap:ios      # Open iOS project in Xcode
+npm run cap:assets   # Regenerate Android/iOS icons and splash screens
+```
+
+### Vitrine Landing Page
+
+```bash
+cd vitrine
+npm install
+npm run dev          # Start showcase site on port 5174
 ```
 
 ---
@@ -58,7 +77,9 @@ All data reads and writes are isolated inside [`src/services/api.ts`](src/servic
 
 ---
 
-## Police & Gendarmerie Stations Backend (`/backend/`)
+## PHP + MySQL Backend (`/backend/`)
+
+Implemented PHP endpoints in `backend/api/` (`_bootstrap.php`, `health.php`, `areas.php`, `reports.php`, `stations.php`, `cities.php`, `station-flags.php`) work with local XAMPP or Apache/PHP + MySQL:
 
 1. **Setup MySQL & Environment:**
    ```bash
