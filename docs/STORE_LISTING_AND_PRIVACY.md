@@ -71,9 +71,10 @@ FONCTIONNALITÉS PRINCIPALES
 - **Does your app collect or share any of the required user data types?**
   - **No** (while running in local-only/on-device mode where contacts, frames, and GPS stay on-device and are only sent when the user explicitly opens WhatsApp / system Share).
   - *If/when you connect the live PHP/MySQL backend (`backend/`) for community incident reports:*
-    - Mark **Location -> Approximate location**: **Collected** (optional, user-initiated when submitting a report), **Not shared** with third parties, **Ephemeral / expires after 14 days**, **Encrypted in transit (HTTPS)**.
+    - Mark **Location -> Approximate location**: **Collected** (optional, user-initiated when submitting a report — stored only as a neighborhood/street identifier, never as coordinates), **Ephemeral / expires after 14 days**, **Encrypted in transit (HTTPS)**.
+    - Report data itself is **not shared** with third parties. Do disclose separately that the app can send map-tile requests to Esri and place searches/reverse geocoding to OpenStreetMap Nominatim (see `public/privacy.html` §7); those are the only location-related third-party transfers.
     - **Account / Name / Contacts / Photos:** **Not collected** (contacts & Red-mode photos remain strictly on-device).
-- **Is all user data encrypted in transit?** Yes (HTTPS).
+- **Is all user data encrypted in transit?** Yes for everything Amin sends to its own API and hosting (HTTPS, HSTS enforced). Messages the user deliberately sends through WhatsApp or Google Maps are transmitted by those services under their own policies.
 - **Do you provide a way for users to request that their data is deleted?** Yes (one-tap deletion in Settings).
 
 ---

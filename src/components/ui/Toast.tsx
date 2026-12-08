@@ -46,14 +46,15 @@ export function markToasterFailed(): void {
   emitChange();
 }
 
-export function dismissUrgentFallback(_id?: number): void {
-  fallbackMessages = [];
+export function dismissUrgentFallback(id?: number): void {
+  fallbackMessages =
+    id === undefined ? [] : fallbackMessages.filter((item) => item.id !== id);
   emitChange();
 }
 
 function enqueueUrgentFallback(message: string): number {
   const id = nextId++;
-  fallbackMessages = [{ id, message }];
+  fallbackMessages = [...fallbackMessages, { id, message }];
   emitChange();
   return id;
 }
@@ -64,7 +65,10 @@ function invokeSonner(method: 'success' | 'error' | 'info', message: string): vo
       sonnerToast[method](message);
     })
     .catch(() => {
+      // The toaster failed to load: surface the message in the fallback banner
+      // instead of dropping the user feedback on the floor.
       markToasterFailed();
+      enqueueUrgentFallback(message);
     });
 }
 
