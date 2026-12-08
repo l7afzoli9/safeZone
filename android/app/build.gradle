@@ -33,10 +33,10 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 android {
     namespace = "ma.amin.safety"
     compileSdk = rootProject.ext.compileSdkVersion
-    targetSdk rootProject.ext.targetSdkVersion
     defaultConfig {
         applicationId "ma.amin.safety"
         minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

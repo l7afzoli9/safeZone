@@ -21,6 +21,7 @@ To develop, lint, test, and build the PWA:
 - `npm run dev` (Start local dev server)
 - `npm test` (Run Vitest unit & integration suite)
 - `npm run check:i18n` (Verify fr/en/ar translation parity)
+- `npm run test:e2e` (Playwright browser journeys: builds, serves dist/, runs e2e/ on a mobile viewport)
 - `npm run build` (Type-check + production PWA build)
 - `npm run preview` (Preview production build locally)
 

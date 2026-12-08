@@ -1,3 +1,16 @@
+# ⚠ Superseded (2026-12-08)
+
+This snapshot was taken **before** the production-readiness revision. The current, verified state lives in:
+
+- `docs/PRODUCTION_READINESS.md` — findings, fixes and what is still blocking
+- `docs/ARCHITECTURE.md` — runtime layers, endpoints, environment variables
+- `docs/RELEASE_PLAN.md` / `docs/TESTING_STRATEGY.md` — release and test procedures
+- `SPEC.md` — feature set, privacy invariants, acceptance criteria
+
+Notable changes since this snapshot: per-install identity replaces the shared `amin_7f4a` pseudonym; reports are area-level only (no exact coordinates in storage, API or heatmap); CSP and Android backup restrictions added; release signing scaffolds and a signed iOS workflow added; Playwright E2E added.
+
+---
+
 # Amin (`safzone`) — Project State Report
 
 **Report Date:** 2026-12-08  
