@@ -45,6 +45,31 @@ Status: **FIXED** (code changed and re-verified), **REMAINING** (open), **DOCUME
 | M-7 | Copy claimed "exact position" for a rounded result | copy now states ~1 km rounding (fr/en/ar) |
 | M-8 | Playwright E2E absent | 6 journeys (A–F) run against a production build in CI |
 
+## 3b. Independent re-verification (security auditor, second pass)
+
+The original security auditor re-read every fix. It confirmed the area-only report
+pipeline, heatmap centroid/threshold change and toast fallback wiring, and found two
+regressions that are now **fixed**:
+
+- `api.getAreaStats()` dereferenced `by_type` on below-threshold rows (`by_type: null`),
+  which would have put the backend-enabled map into its error state. All aggregate fields
+  are now null-safe in `src/services/api.ts`, `AreaStatEntry` is nullable, and a regression
+  test covers the exact server payload.
+- Rate-limit buckets had been keyed on the self-asserted client token, which could be
+  rotated to mint fresh buckets. Buckets are keyed on `REMOTE_ADDR` again; the token is
+  only used for the anonymous reporter/voter hash (and is format-validated). The CGNAT
+  trade-off is documented below as R-13.
+
+Also corrected: `connect-src` now permits `data:` (Red-mode web share fetches a data URL),
+Android extraction rules exclude the `root/app_webview` domain, fallback toast messages
+are capped at 10, and the point-of-collection consent copy now names Safety Mode and stops
+claiming that no third party is involved.
+
+Residual items the auditor flagged and that remain open by design:
+the client token is still self-asserted (R-5), `amin_install_id` intentionally survives
+local deletion (it is a device identifier, not user content), the API host must be baked
+into the CSP at build time, and dev `http://localhost` calls need a local CSP exception.
+
 ## 4. Remaining — must be closed before a public release
 
 | ID | Severity | Item | What is needed |
@@ -67,7 +92,7 @@ Status: **FIXED** (code changed and re-verified), **REMAINING** (open), **DOCUME
 | Check | Result | Evidence |
 |---|---|---|
 | `npx tsc --noEmit` | PASS | exit 0 |
-| `npm test` | PASS | 12 files, 50 tests |
+| `npm test` | PASS | 14 files, 58 tests |
 | `npm run check:i18n` | PASS | 376 keys × fr/en/ar |
 | `npm run build` | PASS | tsc + Vite + Workbox (82 precache entries) |
 | `npm run test:e2e` | PASS | 6/6 journeys, mobile viewport, CSP active |
@@ -76,5 +101,7 @@ Status: **FIXED** (code changed and re-verified), **REMAINING** (open), **DOCUME
 | Android signed AAB/APK | BLOCKED | no keystore and no CI secrets supplied |
 | PHP lint (`php -l`) | PASS | all changed files, PHP 8.2.12 |
 | Backend live smoke | PASS | MySQL 8 + PHP built-in server: 201/200/429, null coordinates, threshold nulls |
-| iOS build | NOT TESTED | requires macOS; CI workflow created and YAML-validated only |
+| CI pipeline (GitHub Actions) | PASS | run `48175864821` on `948732a`: verify, Playwright, Android APK, iOS all green |
+| iOS build (unsigned, macOS CI) | PASS | same run, "Build iOS (macOS Cloud Runner)" succeeded; artifact `amin-ios-builds` — compile-verified only, not installable |
+| iOS signed IPA / TestFlight | BLOCKED | `ios-release.yml` requires Apple secrets that do not exist yet |
 | Physical device | NOT TESTED | no device attached; emulator available but unused |

@@ -3,11 +3,13 @@
      None of it may be copied to cloud backup or device-to-device transfer. -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="sharedpref" path="." />
+                <exclude domain="root" path="app_webview" />
+<exclude domain="sharedpref" path="." />
         <exclude domain="file" path="." />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="sharedpref" path="." />
+                <exclude domain="root" path="app_webview" />
+<exclude domain="sharedpref" path="." />
         <exclude domain="file" path="." />
     </device-transfer>
 </data-extraction-rules>

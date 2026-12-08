@@ -8,7 +8,7 @@ test to get green; if a test encodes wrong behaviour, fix the test and say so.**
 | Layer | Command | Runs | Status (2026-12-08) |
 |---|---|---|---|
 | Type check | `npx tsc --noEmit` (also part of `npm run build`) | all of `src/` + `vite.config.ts` | PASS |
-| Unit / component | `npm test` | 12 files, 50 tests (Vitest + Testing Library, jsdom) | PASS |
+| Unit / component | `npm test` | 14 files, 58 tests (Vitest + Testing Library, jsdom) | PASS |
 | Coverage | `npm run test:coverage` | statements 60.6 %, branches 50.4 %, lines 62.1 % | PASS |
 | i18n parity | `npm run check:i18n` | fr/en/ar keys, array lengths, placeholders | PASS (376 keys) |
 | Production build | `npm run build` | tsc + Vite + Workbox SW (82 entries) | PASS |

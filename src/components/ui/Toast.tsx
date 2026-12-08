@@ -54,7 +54,7 @@ export function dismissUrgentFallback(id?: number): void {
 
 function enqueueUrgentFallback(message: string): number {
   const id = nextId++;
-  fallbackMessages = [...fallbackMessages, { id, message }];
+  fallbackMessages = [...fallbackMessages, { id, message }].slice(-10);
   emitChange();
   return id;
 }

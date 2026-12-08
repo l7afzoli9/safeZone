@@ -46,7 +46,7 @@
     "locationConsentAllowBtn": "Allow on this device",
     "save": "Save",
     "delete": "Delete",
-    "locationConsentPurpose": "Location is used on this device to estimate your area, rank the nearest police stations and center the map. It is never sent to our servers or kept outside this device.",
+    "locationConsentPurpose": "Location is used on this device to estimate your area when reporting, rank the nearest police stations, center the map, and prepare Safety Mode alerts. It is never sent to our servers; the third-party services involved are listed in the privacy policy.",
     "locationConsentPolicyLink": "Read the privacy policy"
   },
   "emergency": {
@@ -84,7 +84,7 @@
     },
     "consent": {
       "title": "Your location consent",
-      "summary": "Location is used on your device to estimate your approximate neighborhood when reporting, to rank the nearest police stations, and to center the map. Coordinates are never sent to our servers.",
+      "summary": "Location is used on your device to estimate your approximate neighborhood when reporting, to rank the nearest police stations, to center the map, and to prepare Safety Mode alerts. Coordinates are never sent to our servers.",
       "toggleLabel": "Allow location access on this device",
       "toggleDesc": "Can be disabled anytime in settings. Without location, choose your neighborhood manually.",
       "privacyLink": "Read the privacy policy (Law 09-08)",
@@ -257,7 +257,7 @@
     "notifZonesDesc": "Discreet weekly summary with no background geolocation.",
     "privacySection": "Privacy & consent",
     "locationConsentLabel": "Location access",
-    "locationConsentDesc": "Used on your device for the approximate neighborhood when reporting, for distances to the nearest police stations, and to center the map. Coordinates are never sent to our servers.",
+    "locationConsentDesc": "Used on your device for the approximate neighborhood when reporting, distances to the nearest police stations, map centering, and Safety Mode alerts. Coordinates are never sent to our servers.",
     "viewPolicyBtn": "View privacy policy",
     "replayOnboardingBtn": "Replay introduction",
     "dataSection": "Your data (Law 09-08)",

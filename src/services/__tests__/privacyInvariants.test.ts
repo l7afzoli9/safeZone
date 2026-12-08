@@ -101,4 +101,29 @@ describe('privacy invariants (Law 09-08 data minimisation)', () => {
     expect(created.exact_lng).toBe(-7.61);
     expect(created.exact_location_label).toHaveLength(120);
   });
+  it('does not crash on below-threshold backend rows with null aggregates', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        min_reports: 5,
+        areas: [{
+          area_type: 'neighborhood',
+          area_id: 'z_cas_low',
+          time_bucket: 'morning',
+          window: '30d',
+          below_threshold: true,
+          report_count: null,
+          distinct_reporters: null,
+          last_report_at: null,
+          by_type: null,
+        }],
+      }),
+    } as Response);
+
+    const stats = await api.getAreaStats({ type: 'neighborhood', timeBucket: 'all', window: '30d' });
+    expect(stats).toHaveLength(1);
+    expect(stats[0].below_threshold).toBe(true);
+    expect(stats[0].report_count).toBeNull();
+  });
+
 });

@@ -150,16 +150,19 @@ function pruneRateLimitFiles(): void
 
 /**
  * Ephemeral one-hour rate limiter stored outside MySQL without retaining IP history.
- * Buckets are keyed per install token when present (mobile networks share IPs via CGNAT),
- * otherwise per remote address. Fails open on filesystem errors by design: a safety app
- * must not block reporting because a temp file cannot be opened.
+ * Buckets are keyed on the network address, NOT the client token: the token is
+ * self-asserted and rotating it must not grant a fresh bucket. On mobile networks
+ * sharing an IP via CGNAT this is more restrictive (documented in
+ * docs/PRODUCTION_READINESS.md); server-issued tokens would be the durable fix.
+ * Fails open on filesystem errors by design: a safety app must not block
+ * reporting because a temp file cannot be opened.
  */
 function consumeRateLimit(string $scope, int $maxPerHour): void
 {
     $maxPerHour = max(1, $maxPerHour);
+    // Network address key: an attacker cannot rotate it by changing the header.
     $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-    $source = getValidatedClientId() ?? $remoteAddr;
-    $bucketKey = hash('sha256', getRateLimitSalt() . '|' . $scope . '|' . $source . '|' . date('YmdH'));
+    $bucketKey = hash('sha256', getRateLimitSalt() . '|' . $scope . '|' . $remoteAddr . '|' . date('YmdH'));
 
     pruneRateLimitFiles();
 

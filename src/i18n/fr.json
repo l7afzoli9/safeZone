@@ -46,7 +46,7 @@
     "locationConsentAllowBtn": "Autoriser sur cet appareil",
     "save": "Enregistrer",
     "delete": "Supprimer",
-    "locationConsentPurpose": "La localisation est utilisée sur cet appareil pour estimer votre zone, classer les commissariats les plus proches et centrer la carte. Elle n'est jamais envoyée à nos serveurs ni conservée hors de cet appareil.",
+    "locationConsentPurpose": "La localisation est utilisée sur cet appareil pour estimer votre zone lors d'un signalement, classer les commissariats les plus proches, centrer la carte et préparer les alertes du Mode Sécurité. Elle n'est jamais envoyée à nos serveurs ; les services tiers concernés sont listés dans la politique de confidentialité.",
     "locationConsentPolicyLink": "Lire la politique de confidentialité"
   },
   "emergency": {
@@ -84,7 +84,7 @@
     },
     "consent": {
       "title": "Votre consentement de localisation",
-      "summary": "La localisation sert sur votre appareil à estimer votre quartier approximatif lors d'un signalement, à classer les commissariats les plus proches et à centrer la carte. Les coordonnées ne sont jamais envoyées à nos serveurs.",
+      "summary": "La localisation sert sur votre appareil à estimer votre quartier approximatif lors d'un signalement, à classer les commissariats les plus proches, à centrer la carte et à préparer les alertes du Mode Sécurité. Les coordonnées ne sont jamais envoyées à nos serveurs.",
       "toggleLabel": "Autoriser l'accès à la localisation sur cet appareil",
       "toggleDesc": "Désactivable à tout moment dans les réglages. Sans localisation, choisissez votre quartier manuellement.",
       "privacyLink": "Lire la politique de confidentialité (Loi 09-08)",
@@ -257,7 +257,7 @@
     "notifZonesDesc": "Résumé hebdomadaire discret sans géolocalisation en arrière-plan.",
     "privacySection": "Confidentialité et consentement",
     "locationConsentLabel": "Accès à la localisation",
-    "locationConsentDesc": "Utilisé sur votre appareil pour estimer le quartier lors d'un signalement, la distance aux commissariats les plus proches et le centrage de la carte. Les coordonnées ne sont jamais envoyées à nos serveurs.",
+    "locationConsentDesc": "Utilisé sur votre appareil pour estimer le quartier lors d'un signalement, la distance aux commissariats les plus proches, le centrage de la carte et les alertes du Mode Sécurité. Les coordonnées ne sont jamais envoyées à nos serveurs.",
     "viewPolicyBtn": "Consulter la politique de confidentialité",
     "replayOnboardingBtn": "Revoir l'introduction",
     "dataSection": "Vos données (Loi 09-08)",

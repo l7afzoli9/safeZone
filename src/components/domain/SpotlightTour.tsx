@@ -394,6 +394,23 @@ export const SpotlightTour: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, currentStepIndex, steps.length, closeTour, nextStep, prevStep]);
 
+  // Modal guard: the overlay itself is click-through so the highlighted target
+  // stays usable; this capture-phase listener blocks everything else.
+  useEffect(() => {
+    if (!isOpen || !layout) return;
+    const inside = (x: number, y: number, r: { left: number; top: number; width: number; height: number }) =>
+      x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height;
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && popoverRef.current?.contains(target)) return;
+      if (inside(event.clientX, event.clientY, layout.spotlight)) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    document.addEventListener('click', handleClick, true);
+    return () => document.removeEventListener('click', handleClick, true);
+  }, [isOpen, layout]);
+
   if (!isOpen || !step || !layout || typeof document === 'undefined') {
     return null;
   }
@@ -404,13 +421,13 @@ export const SpotlightTour: React.FC = () => {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9990] pointer-events-auto"
+      className="fixed inset-0 z-[9990] pointer-events-none"
       data-testid="spotlight-tour-overlay"
       aria-hidden={false}
     >
       {/* Dimmed backdrop with rounded SVG cutout mask */}
       <svg
-        className="fixed inset-0 h-full w-full pointer-events-auto"
+        className="fixed inset-0 h-full w-full pointer-events-none"
         aria-hidden="true"
         onClick={(e) => e.stopPropagation()}
       >
@@ -468,7 +485,7 @@ export const SpotlightTour: React.FC = () => {
           left: popover.left,
           width: popover.width,
         }}
-        className="fixed z-[9995] max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-elevated)] outline-none transition-[top,left] duration-200 ease-out"
+        className="pointer-events-auto fixed z-[9995] max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-elevated)] outline-none transition-[top,left] duration-200 ease-out"
       >
         {popover.arrowLeft !== null && (
           <span

@@ -267,21 +267,19 @@ export const api = {
           : rows.filter((r) => r.time_bucket === params.timeBucket);
 
       for (const r of rows) {
-        byTime[r.time_bucket] += r.report_count;
+        byTime[r.time_bucket] += r.report_count ?? 0;
       }
 
       for (const r of filteredRows) {
-        totalCount += r.report_count;
-        sumDistinct += r.distinct_reporters;
-        if (r.distinct_reporters > maxDistinct) maxDistinct = r.distinct_reporters;
-        byType.theft += r.by_type.theft;
-        byType.harassment += r.by_type.harassment;
-        byType.suspicious += r.by_type.suspicious;
-        byType.other += r.by_type.other;
-        if (
-          r.report_count > 0 &&
-          (!latestAt || new Date(r.last_report_at) > new Date(latestAt))
-        ) {
+        if (r.by_type == null && !r.report_count) continue; // below-threshold placeholder: zero activity
+        totalCount += r.report_count ?? 0;
+        sumDistinct += r.distinct_reporters ?? 0;
+        if ((r.distinct_reporters ?? 0) > maxDistinct) maxDistinct = r.distinct_reporters ?? 0;
+        byType.theft += r.by_type?.theft ?? 0;
+        byType.harassment += r.by_type?.harassment ?? 0;
+        byType.suspicious += r.by_type?.suspicious ?? 0;
+        byType.other += r.by_type?.other ?? 0;
+        if ((r.report_count ?? 0) > 0 && r.last_report_at && (!latestAt || new Date(r.last_report_at) > new Date(latestAt))) {
           latestAt = r.last_report_at;
         }
       }

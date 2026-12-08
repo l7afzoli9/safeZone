@@ -118,10 +118,10 @@ export interface AreaStatEntry {
   area_id: string;
   time_bucket: TimeBucket;
   window: RecencyWindow;
-  report_count: number;
-  distinct_reporters: number;
-  last_report_at: string;
-  by_type: AreaByType;
+  report_count: number | null;
+  distinct_reporters: number | null;
+  last_report_at: string | null;
+  by_type: AreaByType | null;
 }
 
 export interface AreaStatsPayload {
