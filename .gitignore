@@ -27,3 +27,9 @@ planetiler.jar
 .netlify/
 coverage/
 
+test-results/
+playwright-report/
+blob-report/
+.claude/worktrees/
+.claude/settings.local.json
+android/app/release.keystore

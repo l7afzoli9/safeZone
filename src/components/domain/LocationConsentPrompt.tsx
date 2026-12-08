@@ -40,6 +40,17 @@ export const LocationConsentPrompt: React.FC<LocationConsentPromptProps> = ({
           <p className="text-[0.8125rem] leading-relaxed">
             {t('common.locationConsentPromptDesc')}
           </p>
+          <p className="text-[0.75rem] leading-relaxed opacity-85">
+            {t('common.locationConsentPurpose')}
+          </p>
+          <a
+            href="/privacy.html"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-[44px] items-center text-[0.75rem] font-semibold underline"
+          >
+            {t('common.locationConsentPolicyLink')}
+          </a>
         </div>
       </div>
 

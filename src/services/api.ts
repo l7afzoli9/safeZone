@@ -36,6 +36,7 @@ import {
   writeStationsGroupedByCity,
 } from './stationsCache';
 import { storage } from './storage';
+import { GLOBAL_CUSTOM_ZONE_ID } from './geocoding';
 
 /**
  * Single data-access service layer for Amin.
@@ -50,9 +51,12 @@ import { storage } from './storage';
  * - submitReport()            -> POST   /api/reports.php
  * - voteReport()              -> POST   /api/reports.php?action=vote
  * - getRoutePresets()         -> GET    /api/route-hints.php
- * - getSession()              -> GET    /api/me.php
- * - exportMyData()            -> GET    /api/export.php
- * - deleteMyData()            -> DELETE /api/me.php
+ * - getSession()              -> GET    /api/me.php        (not built yet)
+ * - exportMyData()            -> GET    /api/export.php    (not built yet; local-only today)
+ * - deleteMyData()            -> DELETE /api/me.php        (not built yet; local-only today)
+ *
+ * Privacy invariant: reports are area-level only. submitReport() never persists
+ * precise coordinates for mapped cities and never sends free text.
  */
 
 const API_BASE_URL = (
@@ -109,15 +113,23 @@ export const api = {
   async getSession(): Promise<UserSession> {
     const existing = storage.getSession();
     if (existing) {
-      return {
+      const pseudonym = storage.ensurePseudonym(existing.pseudonym);
+      const hydrated: UserSession = {
         ...existing,
+        pseudonym,
         language: storage.getLanguage(),
         theme: storage.getTheme(),
       };
+      if (pseudonym !== existing.pseudonym) {
+        storage.setSession(hydrated);
+      }
+      return hydrated;
     }
     const seed = await fetchMockJson<UserSession>('/mock/session.json');
     const hydrated: UserSession = {
       ...seed,
+      // Never reuse the shared seed pseudonym: identity is generated per install.
+      pseudonym: storage.getInstallId(),
       language: storage.getLanguage(),
       theme: storage.getTheme(),
     };
@@ -375,23 +387,37 @@ export const api = {
       throw new RateLimitError(session.rate_limit.max_reports_per_hour);
     }
 
+    // Privacy by design: a report never carries precise coordinates. Reports in a
+    // mapped city identify their area only; reports outside mapped cities keep a
+    // ~1 km rounded coordinate and a reverse-geocoded place name so they still
+    // have a location to display.
+    const inMappedCity = input.zone_id !== GLOBAL_CUSTOM_ZONE_ID;
+    const roundToKm = (value: number | null | undefined): number | null =>
+      value == null || Number.isNaN(value) ? null : Math.round(value * 100) / 100;
+    const payload: CreateReportInput = {
+      ...input,
+      exact_lat: inMappedCity ? null : roundToKm(input.exact_lat),
+      exact_lng: inMappedCity ? null : roundToKm(input.exact_lng),
+      exact_location_label: input.exact_location_label?.slice(0, 120).trim() || null,
+    };
+
     let created: IncidentReport;
     if (API_BASE_URL) {
       created = await fetchBackendJson<IncidentReport>('reports.php', {
         method: 'POST',
-        body: JSON.stringify(input),
+        body: JSON.stringify(payload),
       });
     } else {
       const now = new Date();
       const expires = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
       created = {
         id: createId('rep'),
-        zone_id: input.zone_id,
-        area_type: input.area_type,
-        area_id: input.area_id,
-        exact_lat: input.exact_lat ?? null,
-        exact_lng: input.exact_lng ?? null,
-        exact_location_label: input.exact_location_label ?? null,
+        zone_id: payload.zone_id,
+        area_type: payload.area_type,
+        area_id: payload.area_id,
+        exact_lat: payload.exact_lat ?? null,
+        exact_lng: payload.exact_lng ?? null,
+        exact_location_label: payload.exact_location_label ?? null,
         incident_type: input.incident_type,
         time_bucket: input.time_bucket,
         is_anonymous: true,

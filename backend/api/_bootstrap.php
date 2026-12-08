@@ -46,8 +46,16 @@ function applyCors(string $allowedMethods): void
                 }
             }
         }
-        header('Access-Control-Allow-Origin: ' . ($matchedOrigin ?? $allowedList[0]));
-        header('Vary: Origin');
+        // Only echo an allowed origin; never advertise a different origin's policy.
+        if ($matchedOrigin !== null) {
+            header('Access-Control-Allow-Origin: ' . $matchedOrigin);
+            header('Vary: Origin');
+        }
+    }
+
+    header('X-Content-Type-Options: nosniff');
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+        header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
     }
 
     header('Access-Control-Allow-Methods: ' . $allowedMethods . ', OPTIONS');
@@ -83,29 +91,77 @@ function sendJson(array $payload, int $status = 200): never
     exit;
 }
 
+function getRateLimitSalt(): string
+{
+    return getenv('FLAG_RATE_LIMIT_SALT') ?: 'amin-default-salt';
+}
+
 /**
- * Derives an anonymous SHA-256 actor token from the client pseudonym header or remote IP
+ * True when the deployment still uses the public placeholder salt.
+ * Reported by health.php so operators can see the instance is not production-ready.
+ */
+function hasConfiguredRateLimitSalt(): bool
+{
+    $salt = getenv('FLAG_RATE_LIMIT_SALT');
+    return is_string($salt) && $salt !== '' && $salt !== 'change_me_random_salt'
+        && $salt !== 'amin-default-salt' && $salt !== 'local-dev-salt-change-in-prod';
+}
+
+/**
+ * Client identity is a per-install random token ("amin_" + 8-32 alphanumerics).
+ * Anything else is rejected so arbitrary strings cannot be injected as identities.
+ */
+function getValidatedClientId(): ?string
+{
+    $clientHeader = trim((string)($_SERVER['HTTP_X_AMIN_CLIENT'] ?? ''));
+    if ($clientHeader !== '' && preg_match('/^amin_[a-z0-9]{8,32}$/i', $clientHeader) === 1) {
+        return $clientHeader;
+    }
+    return null;
+}
+
+/**
+ * Derives an anonymous SHA-256 actor token from the validated client token or remote IP
  * without storing raw identifiers in MySQL.
  */
 function getAnonymousActorHash(): string
 {
-    $salt = getenv('FLAG_RATE_LIMIT_SALT') ?: 'amin-default-salt';
-    $clientHeader = trim((string)($_SERVER['HTTP_X_AMIN_CLIENT'] ?? ''));
-    $source = $clientHeader !== '' ? $clientHeader : ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-    return hash('sha256', $salt . '|' . $source);
+    $source = getValidatedClientId() ?? ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    return hash('sha256', getRateLimitSalt() . '|' . $source);
+}
+
+/**
+ * Removes rate-limit counter files from previous hours so /tmp does not grow forever.
+ */
+function pruneRateLimitFiles(): void
+{
+    $files = glob(sys_get_temp_dir() . '/amin_rl_*.cnt');
+    if ($files === false) {
+        return;
+    }
+    $cutoff = time() - 26 * 3600;
+    foreach ($files as $file) {
+        $mtime = @filemtime($file);
+        if ($mtime !== false && $mtime < $cutoff) {
+            @unlink($file);
+        }
+    }
 }
 
 /**
  * Ephemeral one-hour rate limiter stored outside MySQL without retaining IP history.
+ * Buckets are keyed per install token when present (mobile networks share IPs via CGNAT),
+ * otherwise per remote address. Fails open on filesystem errors by design: a safety app
+ * must not block reporting because a temp file cannot be opened.
  */
-function enforceWriteRateLimit(?int $overrideMaxPerHour = null): void
+function consumeRateLimit(string $scope, int $maxPerHour): void
 {
-    $maxPerHour = $overrideMaxPerHour !== null
-        ? max(1, $overrideMaxPerHour)
-        : max(1, (int)(getenv('FLAG_RATE_LIMIT_PER_HOUR') ?: 10));
-    $salt = getenv('FLAG_RATE_LIMIT_SALT') ?: 'amin-default-salt';
+    $maxPerHour = max(1, $maxPerHour);
     $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-    $bucketKey = hash('sha256', $salt . '|' . $remoteAddr . '|' . date('YmdH'));
+    $source = getValidatedClientId() ?? $remoteAddr;
+    $bucketKey = hash('sha256', getRateLimitSalt() . '|' . $scope . '|' . $source . '|' . date('YmdH'));
+
+    pruneRateLimitFiles();
 
     $rateFile = sys_get_temp_dir() . '/amin_rl_' . $bucketKey . '.cnt';
     $fp = @fopen($rateFile, 'c+');
@@ -133,4 +189,16 @@ function enforceWriteRateLimit(?int $overrideMaxPerHour = null): void
     fflush($fp);
     flock($fp, LOCK_UN);
     fclose($fp);
+}
+
+function enforceWriteRateLimit(?int $overrideMaxPerHour = null): void
+{
+    $maxPerHour = $overrideMaxPerHour ?? (int)(getenv('FLAG_RATE_LIMIT_PER_HOUR') ?: 10);
+    consumeRateLimit('write', $maxPerHour);
+}
+
+function enforceReadRateLimit(?int $overrideMaxPerHour = null): void
+{
+    $maxPerHour = $overrideMaxPerHour ?? (int)(getenv('READ_RATE_LIMIT_PER_HOUR') ?: 600);
+    consumeRateLimit('read', $maxPerHour);
 }

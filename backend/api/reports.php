@@ -9,13 +9,14 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $action = isset($_GET['action']) ? trim((string)$_GET['action']) : '';
 
 if ($method === 'GET') {
+    enforceReadRateLimit();
     $zoneId = isset($_GET['zone_id']) ? trim((string)$_GET['zone_id']) : '';
     $actorHash = getAnonymousActorHash();
 
     try {
         $pdo = getPdo();
-        $sql = "SELECT r.id, r.zone_id, r.area_type, r.area_id, r.exact_lat, r.exact_lng,
-                       r.exact_location_label, r.incident_type, r.time_bucket,
+        $sql = "SELECT r.id, r.zone_id, r.area_type, r.area_id,
+                       r.incident_type, r.time_bucket,
                        r.status, r.confirm_count, r.dispute_count, r.created_at, r.expires_at,
                        v.choice AS user_vote
                 FROM reports r
@@ -41,9 +42,11 @@ if ($method === 'GET') {
                 'zone_id' => $row['zone_id'],
                 'area_type' => $row['area_type'],
                 'area_id' => $row['area_id'],
-                'exact_lat' => $row['exact_lat'] !== null ? (float)$row['exact_lat'] : null,
-                'exact_lng' => $row['exact_lng'] !== null ? (float)$row['exact_lng'] : null,
-                'exact_location_label' => $row['exact_location_label'],
+                // Exact coordinates and free-text labels are never returned:
+                // the public report shape is area-level only (privacy by design).
+                'exact_lat' => null,
+                'exact_lng' => null,
+                'exact_location_label' => null,
                 'incident_type' => $row['incident_type'],
                 'time_bucket' => $row['time_bucket'],
                 'is_anonymous' => true,
@@ -73,6 +76,8 @@ if (!is_array($data)) {
 }
 
 if ($action === 'vote') {
+    // Votes are unauthenticated writes; they must be rate limited before any work.
+    enforceWriteRateLimit(30);
     $reportId = isset($data['report_id']) && is_string($data['report_id']) ? trim($data['report_id']) : '';
     $choice = $data['choice'] ?? '';
     if ($reportId === '' || !in_array($choice, ['confirm', 'dispute'], true)) {
@@ -154,24 +159,9 @@ if ($zoneId === '' || !in_array($incidentType, $allowedIncidents, true) || !in_a
     sendJson(['error' => 'Invalid zone_id, incident_type, or time_bucket'], 422);
 }
 
-$exactLat = null;
-$exactLng = null;
-if (isset($data['exact_lat'], $data['exact_lng']) && is_numeric($data['exact_lat']) && is_numeric($data['exact_lng'])) {
-    $lat = (float)$data['exact_lat'];
-    $lng = (float)$data['exact_lng'];
-    if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
-        sendJson(['error' => 'Invalid coordinates'], 422);
-    }
-    $exactLat = round($lat, 6);
-    $exactLng = round($lng, 6);
-}
-
-$exactLabel = isset($data['exact_location_label']) && is_string($data['exact_location_label'])
-    ? mb_substr(trim(strip_tags($data['exact_location_label'])), 0, 180)
-    : null;
-if ($exactLabel === '') {
-    $exactLabel = null;
-}
+// Privacy by design: exact coordinates and free-text location labels are never
+// stored. A report is only ever identified by its area (zone/street), which is
+// what the heatmap and the report list consume.
 
 try {
     $pdo = getPdo();
@@ -181,17 +171,14 @@ try {
     $reporterHash = getAnonymousActorHash();
 
     $stmt = $pdo->prepare(
-        'INSERT INTO reports (id, zone_id, area_type, area_id, exact_lat, exact_lng, exact_location_label, incident_type, time_bucket, reporter_hash, status, confirm_count, dispute_count, created_at, expires_at)
-         VALUES (:id, :zone_id, :area_type, :area_id, :exact_lat, :exact_lng, :exact_label, :incident_type, :time_bucket, :reporter_hash, "active", 1, 0, :created_at, :expires_at)'
+        'INSERT INTO reports (id, zone_id, area_type, area_id, incident_type, time_bucket, reporter_hash, status, confirm_count, dispute_count, created_at, expires_at)
+         VALUES (:id, :zone_id, :area_type, :area_id, :incident_type, :time_bucket, :reporter_hash, "active", 1, 0, :created_at, :expires_at)'
     );
     $stmt->execute([
         ':id' => $id,
         ':zone_id' => $zoneId,
         ':area_type' => $areaType,
         ':area_id' => $areaId,
-        ':exact_lat' => $exactLat,
-        ':exact_lng' => $exactLng,
-        ':exact_label' => $exactLabel,
         ':incident_type' => $incidentType,
         ':time_bucket' => $timeBucket,
         ':reporter_hash' => $reporterHash,
@@ -204,9 +191,9 @@ try {
         'zone_id' => $zoneId,
         'area_type' => $areaType,
         'area_id' => $areaId,
-        'exact_lat' => $exactLat,
-        'exact_lng' => $exactLng,
-        'exact_location_label' => $exactLabel,
+        'exact_lat' => null,
+        'exact_lng' => null,
+        'exact_location_label' => null,
         'incident_type' => $incidentType,
         'time_bucket' => $timeBucket,
         'is_anonymous' => true,

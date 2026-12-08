@@ -297,8 +297,8 @@ export const ReportIncidentPage: React.FC = () => {
       }
       storage.addRecentPlace({
         zoneId: nearZone.id,
-        lat: options.exact ? lat : nearZone.center[0],
-        lng: options.exact ? lng : nearZone.center[1],
+        lat: options.exact ? Math.round(lat * 100) / 100 : nearZone.center[0],
+        lng: options.exact ? Math.round(lng * 100) / 100 : nearZone.center[1],
       });
       setRecentPlaces(storage.getRecentPlaces5Days());
       setStepError(null);
@@ -310,23 +310,27 @@ export const ReportIncidentPage: React.FC = () => {
       return;
     }
 
-    // Outside mapped city: preserve real coordinates & reverse-geocoded place name worldwide
+    // Outside mapped city: preserve a ~1 km rounded position and a reverse-geocoded
+    // place name worldwide. Coordinates are rounded before the geocoding request so
+    // precise GPS is never transmitted to a third-party service.
     setZoneId(GLOBAL_CUSTOM_ZONE_ID);
     setSelectedAreaType('neighborhood');
     setSelectedAreaId(GLOBAL_CUSTOM_ZONE_ID);
-    setExactCoords({ lat, lng });
-    setMapPreviewCoords({ lat, lng });
-    const coordFallback = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    const coarseLat = Math.round(lat * 100) / 100;
+    const coarseLng = Math.round(lng * 100) / 100;
+    setExactCoords({ lat: coarseLat, lng: coarseLng });
+    setMapPreviewCoords({ lat: coarseLat, lng: coarseLng });
+    const coordFallback = `${coarseLat.toFixed(4)}, ${coarseLng.toFixed(4)}`;
     setExactLocationLabel(coordFallback);
     setStepError(null);
 
-    const resolvedLabel = await reverseGeocodeWorldPlace(lat, lng, language);
+    const resolvedLabel = await reverseGeocodeWorldPlace(coarseLat, coarseLng, language);
     setExactLocationLabel(resolvedLabel);
     storage.addRecentPlace({
       zoneId: GLOBAL_CUSTOM_ZONE_ID,
       label: resolvedLabel,
-      lat,
-      lng,
+      lat: coarseLat,
+      lng: coarseLng,
     });
     setRecentPlaces(storage.getRecentPlaces5Days());
     if (options.toastMode === 'approx') {
@@ -447,11 +451,13 @@ export const ReportIncidentPage: React.FC = () => {
       storage.addRecentPlace({
         zoneId,
         label: exactLocationLabel.trim() || undefined,
-        lat: exactCoords?.lat,
-        lng: exactCoords?.lng,
+        lat: exactCoords?.lat != null ? Math.round(exactCoords.lat * 100) / 100 : undefined,
+        lng: exactCoords?.lng != null ? Math.round(exactCoords.lng * 100) / 100 : undefined,
       });
       setRecentPlaces(storage.getRecentPlaces5Days());
-      await refreshAll();
+      // No refreshAll() here: the report is already persisted locally and read
+      // back on the next fetch. Refreshing flips the whole page into the global
+      // loading/error states and can hide this confirmation behind an error.
       storage.markInstallHintEligible();
       setStep(4);
     } catch (err) {
@@ -720,7 +726,9 @@ export const ReportIncidentPage: React.FC = () => {
                 onPickCoords={(lat, lng) => {
                   void applyResolvedLocation(lat, lng, {
                     exact: true,
-                    toastMode: 'none',
+                    // A map tap changes the location visibly; say so instead of
+                    // committing silently in the background.
+                    toastMode: 'exact',
                   });
                 }}
               />

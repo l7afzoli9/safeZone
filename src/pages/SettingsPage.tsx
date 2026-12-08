@@ -27,6 +27,7 @@ import { ConsentToggle } from '../components/domain/ConsentToggle';
 import { EmergencyContactsManager } from '../components/domain/EmergencyContactsManager';
 import { PrivacyPolicySheet } from '../components/domain/PrivacyPolicySheet';
 import { cn } from '../lib/cn';
+import { shareJsonFile } from '../lib/native';
 
 const LANGUAGES: Language[] = ['fr', 'en', 'ar'];
 const THEMES: Array<{
@@ -60,19 +61,27 @@ export const SettingsPage: React.FC = () => {
   };
 
   const handleExport = async () => {
-    const payload = await api.exportMyData();
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `amin-export-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    toast.success(t('settings.exportSuccessToast'));
+    try {
+      const payload = await api.exportMyData();
+      const json = JSON.stringify(payload, null, 2);
+      const filename = `amin-export-${new Date().toISOString().slice(0, 10)}.json`;
+      // Native builds have no reliable <a download> path: share the file instead.
+      const shared = await shareJsonFile(filename, json, t('settings.exportSuccessToast'));
+      if (!shared) {
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+      toast.success(t('settings.exportSuccessToast'));
+    } catch {
+      toast.error(t('common.errorDesc'));
+    }
   };
 
   const handleDeleteAll = async () => {
@@ -81,6 +90,8 @@ export const SettingsPage: React.FC = () => {
       await deleteAllData();
       setDeleteConfirmOpen(false);
       toast.success(t('settings.deletedToast'));
+    } catch {
+      toast.error(t('common.errorDesc'));
     } finally {
       setBusy(false);
     }

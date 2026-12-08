@@ -129,23 +129,18 @@ export const IncidentIconsLayer: React.FC<IncidentIconsLayerProps> = ({
       items.push({ id, type, position: spreadOffset(base, idx) });
     };
 
-    // 1. Individual reports with explicit coordinates or street IDs
+    // 1. Privacy: a report is never plotted at its own coordinates. Markers are
+    //    placed on the containing area's centroid and only for areas that clear
+    //    the MIN_REPORTS threshold (stat.below_threshold), so a single report can
+    //    never be located precisely and low-count areas reveal nothing.
     for (const rep of reports) {
-      if (rep.exact_lat != null && rep.exact_lng != null) {
-        const coordKey = `${rep.exact_lat.toFixed(5)},${rep.exact_lng.toFixed(5)}`;
-        const idx = seenPerArea.get(coordKey) ?? 0;
-        seenPerArea.set(coordKey, idx + 1);
-        areasWithPositionedReports.add(rep.zone_id);
-        if (rep.area_id) areasWithPositionedReports.add(rep.area_id);
-        items.push({
-          id: rep.id,
-          type: rep.incident_type,
-          position: spreadOffset([rep.exact_lat, rep.exact_lng], idx),
-        });
-      } else if (rep.area_type === 'street' && rep.area_id && areaCenters.has(rep.area_id)) {
-        areasWithPositionedReports.add(rep.area_id);
-        pushAt(rep.area_id, rep.id, rep.incident_type);
-      }
+      const areaKey =
+        rep.area_id && areaCenters.has(rep.area_id) ? rep.area_id : rep.zone_id;
+      if (!areaKey || !areaCenters.has(areaKey)) continue;
+      const stat = statsById.get(areaKey);
+      if (!stat || stat.below_threshold || !stat.by_type) continue;
+      areasWithPositionedReports.add(areaKey);
+      pushAt(areaKey, rep.id, rep.incident_type);
     }
 
     // 2. Fallback centroid markers only for above-threshold areas lacking individual positioned reports

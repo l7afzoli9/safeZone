@@ -29,7 +29,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 function buildInitialSession(): UserSession {
   return {
-    pseudonym: 'amin_7f4a',
+    pseudonym: storage.getInstallId(),
     onboarding_completed: false,
     location_consent: false,
     consent_updated_at: null,

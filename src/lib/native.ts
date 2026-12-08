@@ -165,6 +165,35 @@ export async function shareNativeContent(input: NativeShareInput): Promise<Nativ
   }
 }
 
+/**
+ * Writes a JSON payload to the app cache and opens the native share sheet.
+ * Returns false on web or when sharing fails, so callers can fall back to a
+ * browser download.
+ */
+export async function shareJsonFile(
+  filename: string,
+  json: string,
+  title: string
+): Promise<boolean> {
+  if (!isNativePlatform()) return false;
+  try {
+    const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem');
+    const { Share } = await import('@capacitor/share');
+    const written = await Filesystem.writeFile({
+      path: filename,
+      data: json,
+      directory: Directory.Cache,
+      encoding: Encoding.UTF8,
+      recursive: true,
+    });
+    if (!written.uri) return false;
+    await Share.share({ title, url: written.uri, dialogTitle: title });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export interface NativePositionResult {
   coords: {
     latitude: number;

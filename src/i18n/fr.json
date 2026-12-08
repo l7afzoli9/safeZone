@@ -45,7 +45,9 @@
     "locationConsentPromptDesc": "L'estimation de position est désactivée sur cet appareil. Autorisez-la maintenant ou choisissez votre secteur manuellement.",
     "locationConsentAllowBtn": "Autoriser sur cet appareil",
     "save": "Enregistrer",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "locationConsentPurpose": "La localisation est utilisée sur cet appareil pour estimer votre zone, classer les commissariats les plus proches et centrer la carte. Elle n'est jamais envoyée à nos serveurs ni conservée hors de cet appareil.",
+    "locationConsentPolicyLink": "Lire la politique de confidentialité"
   },
   "emergency": {
     "cardTitle": "Urgences officielles",
@@ -82,8 +84,8 @@
     },
     "consent": {
       "title": "Votre consentement de localisation",
-      "summary": "La localisation sert uniquement à estimer votre quartier approximatif sur votre appareil lors d'un signalement.",
-      "toggleLabel": "Autoriser l'estimation de quartier sur cet appareil",
+      "summary": "La localisation sert sur votre appareil à estimer votre quartier approximatif lors d'un signalement, à classer les commissariats les plus proches et à centrer la carte. Les coordonnées ne sont jamais envoyées à nos serveurs.",
+      "toggleLabel": "Autoriser l'accès à la localisation sur cet appareil",
       "toggleDesc": "Désactivable à tout moment dans les réglages. Sans localisation, choisissez votre quartier manuellement.",
       "privacyLink": "Lire la politique de confidentialité (Loi 09-08)",
       "startBtn": "Commencer avec Amin",
@@ -100,7 +102,7 @@
     "sections": [
       {
         "title": "1. Minimisation par zones approximatives",
-        "body": "Par défaut, la position est convertie en quartier approximatif directement sur votre appareil. Un point exact sur la carte de signalement n'est enregistré que si vous le choisissez explicitement."
+        "body": "Par défaut, la position est convertie en quartier approximatif directement sur votre appareil. Un signalement n'identifie que sa zone (quartier ou rue) : Amin ne stocke ni ne publie jamais le point exact d'un signalement, et les coordonnées choisies sont arrondies à environ 1 km."
       },
       {
         "title": "2. Contacts et lieux récents en local uniquement",
@@ -112,7 +114,11 @@
       },
       {
         "title": "4. Vos droits d'accès et de suppression",
-        "body": "Vous pouvez exporter l'ensemble de vos données locales (préférences, signalements, contacts, votes, lieux récents et signalements de postes) au format JSON ou tout effacer en un geste depuis les réglages."
+        "body": "Vous pouvez exporter l'ensemble de vos données locales (préférences, signalements, contacts, votes, lieux récents et signalements de postes) au format JSON ou tout effacer en un geste depuis les réglages. Cela efface les données de cet appareil ; les signalements déjà partagés dans l'agrégat public sont anonymes et expirent automatiquement après 14 jours."
+      },
+      {
+        "title": "5. Services tiers",
+        "body": "La carte peut demander des tuiles à Esri, les recherches de lieux et le géocodage inversé utilisent OpenStreetMap Nominatim, les itinéraires s'ouvrent dans Google Maps et les brouillons d'alerte s'ouvrent dans WhatsApp. Ce ne sont pas des services Amin ; la politique de confidentialité complète les liste et indique où ils opèrent."
       }
     ]
   },
@@ -189,8 +195,8 @@
     "anotherBtn": "Nouveau signalement",
     "doneBtn": "Retour à l'accueil",
     "useExactLocationBtn": "Position exacte (GPS)",
-    "exactLocationSet": "Position exacte enregistrée",
-    "exactLocationCaptured": "Position exacte enregistrée pour ce signalement.",
+    "exactLocationSet": "Position enregistrée (~1 km)",
+    "exactLocationCaptured": "Position enregistrée pour ce signalement (arrondie à environ 1 km).",
     "dynamicMapAria": "Carte interactive du lieu du signalement",
     "recentPlaces5dTitle": "Lieux des 5 derniers jours",
     "recentPlaces5dEmpty": "Aucun lieu récent enregistré ces 5 derniers jours. Recherchez un lieu ou touchez la carte."
@@ -250,8 +256,8 @@
     "notifZones": "Mises à jour de zone",
     "notifZonesDesc": "Résumé hebdomadaire discret sans géolocalisation en arrière-plan.",
     "privacySection": "Confidentialité et consentement",
-    "locationConsentLabel": "Estimation de quartier lors du signalement",
-    "locationConsentDesc": "Utilisé uniquement sur votre appareil pour suggérer une zone approximative.",
+    "locationConsentLabel": "Accès à la localisation",
+    "locationConsentDesc": "Utilisé sur votre appareil pour estimer le quartier lors d'un signalement, la distance aux commissariats les plus proches et le centrage de la carte. Les coordonnées ne sont jamais envoyées à nos serveurs.",
     "viewPolicyBtn": "Consulter la politique de confidentialité",
     "replayOnboardingBtn": "Revoir l'introduction",
     "dataSection": "Vos données (Loi 09-08)",

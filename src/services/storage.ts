@@ -15,6 +15,7 @@ const KEYS = {
   LANGUAGE_CHOSEN: 'amin_language_chosen',
   THEME: 'amin_theme',
   SESSION: 'amin_session',
+  INSTALL_ID: 'amin_install_id',
   USER_REPORTS: 'amin_user_reports',
   REPORT_VOTES: 'amin_report_votes',
   INSTALL_ELIGIBLE: 'amin_install_eligible',
@@ -141,6 +142,11 @@ export const storage = {
       for (const key of keysToCheck) {
         const raw = localStorage.getItem(key);
         if (raw && containsStaleAreaId(raw, validZones)) {
+          // Only refetchable caches may be deleted wholesale. User reports, votes,
+          // recent places and station flags must never be wiped because an area id
+          // drifted out of the current dataset: rendering already ignores records
+          // whose zone no longer exists.
+          if (!key.startsWith('amin_stations_city_')) continue;
           localStorage.removeItem(key);
           clearedKeys.push(key);
         }
@@ -252,6 +258,34 @@ export const storage = {
     } catch {
       // Ignore storage quota or private browsing errors
     }
+  },
+
+  /**
+   * Stable per-install identifier used as the anonymous client identity.
+   * Older builds shipped a shared constant (`amin_7f4a`), which collapsed every
+   * user into one server-side reporter/voter hash; those values are replaced on
+   * read by `ensurePseudonym()`.
+   */
+  getInstallId(): string {
+    try {
+      const existing = localStorage.getItem(KEYS.INSTALL_ID);
+      if (existing && /^amin_[a-z0-9]{8,32}$/i.test(existing)) return existing;
+      const random =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+          : `${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
+      const id = `amin_${random}`;
+      localStorage.setItem(KEYS.INSTALL_ID, id);
+      return id;
+    } catch {
+      return `amin_${Math.random().toString(36).slice(2, 10)}`;
+    }
+  },
+
+  ensurePseudonym(pseudonym: string | undefined | null): string {
+    const legacy = new Set(['amin_7f4a']);
+    if (pseudonym && !legacy.has(pseudonym)) return pseudonym;
+    return this.getInstallId();
   },
 
   getSession(): UserSession | null {

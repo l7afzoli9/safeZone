@@ -45,7 +45,9 @@
     "locationConsentPromptDesc": "Location estimation is turned off on this device. Allow it now or choose your area manually.",
     "locationConsentAllowBtn": "Allow on this device",
     "save": "Save",
-    "delete": "Delete"
+    "delete": "Delete",
+    "locationConsentPurpose": "Location is used on this device to estimate your area, rank the nearest police stations and center the map. It is never sent to our servers or kept outside this device.",
+    "locationConsentPolicyLink": "Read the privacy policy"
   },
   "emergency": {
     "cardTitle": "Official emergencies",
@@ -82,8 +84,8 @@
     },
     "consent": {
       "title": "Your location consent",
-      "summary": "Location is used only on your device to estimate your approximate neighborhood when reporting.",
-      "toggleLabel": "Allow neighborhood estimation on this device",
+      "summary": "Location is used on your device to estimate your approximate neighborhood when reporting, to rank the nearest police stations, and to center the map. Coordinates are never sent to our servers.",
+      "toggleLabel": "Allow location access on this device",
       "toggleDesc": "Can be disabled anytime in settings. Without location, choose your neighborhood manually.",
       "privacyLink": "Read the privacy policy (Law 09-08)",
       "startBtn": "Get started with Amin",
@@ -100,7 +102,7 @@
     "sections": [
       {
         "title": "1. Approximate area minimization",
-        "body": "By default, location is converted to an approximate neighborhood directly on your device. An exact point on the report map is only saved if you explicitly pick or capture one."
+        "body": "By default, location is converted to an approximate neighborhood directly on your device. A report identifies only its area (neighborhood or street): Amin never stores or publishes the exact point of a report, and coordinates you pick are rounded to about 1 km."
       },
       {
         "title": "2. Local-only contacts & recent places",
@@ -112,7 +114,11 @@
       },
       {
         "title": "4. Your access & deletion rights",
-        "body": "You can export all your local data (preferences, reports, contacts, votes, recent places, and station flags) as JSON or delete everything in one tap from settings."
+        "body": "You can export all your local data (preferences, reports, contacts, votes, recent places, and station flags) as JSON or delete everything in one tap from settings. This clears the data on this device; reports already shared to the public aggregate are anonymous and expire automatically after 14 days."
+      },
+      {
+        "title": "5. Third-party services",
+        "body": "The map may request tiles from Esri, place searches and reverse geocoding use OpenStreetMap Nominatim, directions open Google Maps, and alert drafts open WhatsApp. None of these are Amin services; the full privacy policy lists them and where they operate."
       }
     ]
   },
@@ -189,8 +195,8 @@
     "anotherBtn": "New report",
     "doneBtn": "Back to home",
     "useExactLocationBtn": "Exact position (GPS)",
-    "exactLocationSet": "Exact position saved",
-    "exactLocationCaptured": "Exact position saved for this report.",
+    "exactLocationSet": "Position saved (~1 km)",
+    "exactLocationCaptured": "Position saved for this report (rounded to about 1 km).",
     "dynamicMapAria": "Interactive map of the incident location",
     "recentPlaces5dTitle": "Places from the last 5 days",
     "recentPlaces5dEmpty": "No recent places recorded in the last 5 days. Search a place or tap the map."
@@ -250,8 +256,8 @@
     "notifZones": "Area updates",
     "notifZonesDesc": "Discreet weekly summary with no background geolocation.",
     "privacySection": "Privacy & consent",
-    "locationConsentLabel": "Neighborhood estimation when reporting",
-    "locationConsentDesc": "Used only on your device to suggest an approximate area.",
+    "locationConsentLabel": "Location access",
+    "locationConsentDesc": "Used on your device for the approximate neighborhood when reporting, for distances to the nearest police stations, and to center the map. Coordinates are never sent to our servers.",
     "viewPolicyBtn": "View privacy policy",
     "replayOnboardingBtn": "Replay introduction",
     "dataSection": "Your data (Law 09-08)",

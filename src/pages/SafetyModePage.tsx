@@ -351,6 +351,15 @@ export const SafetyModePage: React.FC = () => {
 
   const { holdingTarget, getHoldHandlers } = useSafetyHold(safetyLevel, activateLevel);
 
+  // Consent revocation must also drop coordinates already captured in this
+  // session, so they stop being rendered and stop being shared in alerts.
+  useEffect(() => {
+    if (session?.location_consent === false) {
+      setCoords(null);
+      setGeoStatus('idle');
+    }
+  }, [session?.location_consent]);
+
   const handleAllowConsentAndRetryGps = async () => {
     await updateSession({
       location_consent: true,

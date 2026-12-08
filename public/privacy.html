@@ -121,9 +121,11 @@
         <h2>2. Location Permission &amp; Processing</h2>
         <p>Location access is optional and never requested until you explicitly grant in-app consent:</p>
         <ul>
-          <li><strong>On-device neighborhood quantization:</strong> When estimating your area during an incident report, raw GPS coordinates are converted on your device to an approximate neighborhood zone and discarded unless you explicitly choose to pin an exact point on the map.</li>
-          <li><strong>Nearest police &amp; gendarmerie lookup:</strong> Used once on request to compute distance to public stations.</li>
-          <li><strong>Safety Mode (Yellow / Red):</strong> When you activate Yellow or Red Safety Mode, your device reads your current coordinates solely to pre-fill a WhatsApp or share message for the trusted contacts you choose. Amin does not track you in the background or transmit your live GPS coordinates to our servers.</li>
+          <li><strong>On-device area estimation:</strong> When estimating your area during an incident report, raw GPS coordinates are converted on your device to an approximate neighborhood zone. A report records only that area — never an exact point.</li>
+          <li><strong>Nearest police &amp; gendarmerie lookup:</strong> Read on this device when you open the emergency card, to rank public stations by distance.</li>
+          <li><strong>Map centering:</strong> Used only to center the map on your position when you tap the recenter control.</li>
+          <li><strong>Safety Mode (Yellow / Red):</strong> When you activate Yellow or Red Safety Mode, your device reads your current coordinates solely to pre-fill a WhatsApp or share message for the trusted contacts you choose. Coordinates stay on your device and in the message you choose to send. Amin does not track you in the background or transmit your live GPS coordinates to our servers.</li>
+          <li><strong>Outside mapped cities:</strong> Coordinates are rounded to about 1 km before being stored or sent to the reverse-geocoding service described in section 7.</li>
         </ul>
       </section>
 
@@ -147,8 +149,9 @@
       <section>
         <h2>5. Anonymous Community Reports</h2>
         <p>
-          Incident reports contain no personal names, phone numbers, or free-text notes. Reports are rate-limited to prevent
-          abuse, aggregated at neighborhood/street level with a minimum display threshold (k-anonymity), and expire after 14 days.
+          Incident reports contain no personal names, phone numbers, or user-written notes, and never store an exact position:
+          each report is attached only to a neighborhood or street. Reports are rate-limited, shown at area level only after
+          a minimum display threshold of 5 distinct reporters (k-anonymity) is met, and expire after 14 days.
         </p>
       </section>
 
@@ -156,7 +159,26 @@
         <h2>6. Your Rights: Export &amp; One-Tap Deletion</h2>
         <p>
           In <strong>Settings</strong>, you can export all locally stored data as a JSON file or permanently delete all local data in one tap.
-          For privacy inquiries or Law 09-08 requests, contact: <strong>privacy@amin.ma</strong>.
+          This clears the data on your device. Reports already contributed to the community aggregate are anonymous, carry no
+          identifier that can be linked back to you, and are deleted automatically after 14 days. For access, rectification or
+          deletion requests under Law 09-08, contact the controller listed in section 7.
+        </p>
+      </section>
+
+      <section>
+        <h2>7. Third-Party Services &amp; Data Controller</h2>
+        <p>Amin itself uses no advertising trackers and no analytics SDKs. These external services may receive data:</p>
+        <ul>
+          <li><strong>Map tiles:</strong> Esri ArcGIS (United States) receives your IP address and the map tiles requested while the map is open.</li>
+          <li><strong>Place search &amp; reverse geocoding:</strong> OpenStreetMap Nominatim receives your search text, and a position rounded to about 1 km when a place is resolved.</li>
+          <li><strong>Directions:</strong> Google Maps (United States) receives the destination coordinates when you tap a directions link.</li>
+          <li><strong>Alerts:</strong> WhatsApp / Meta (United States) receives the message you choose to send, including a map link if you included your position.</li>
+          <li><strong>Hosting &amp; backups:</strong> our hosting provider processes requests for the website and API; your operating system may back up app data to its cloud service if you enabled device backups.</li>
+        </ul>
+        <p>
+          <strong>Data controller:</strong> [legal entity name], [registered address], Morocco — to be completed before public
+          release. <strong>CNDP declaration / authorisation:</strong> [reference to be completed]. Contact:
+          <strong>privacy@amin.ma</strong> (placeholder address; verify before release).
         </p>
       </section>
 
@@ -169,15 +191,16 @@
           (Loi 09-08, CNDP — Maroc), sans compte utilisateur, sans nom publié et sans traceur publicitaire.
         </p>
         <ul>
-          <li><strong>Localisation :</strong> Demandée uniquement avec votre consentement explicite pour estimer un quartier (sur l'appareil), trouver les postes de police proches, ou préparer un message d'alerte WhatsApp en Mode Sécurité. Aucun suivi en arrière-plan.</li>
+          <li><strong>Localisation :</strong> Demandée uniquement avec votre consentement explicite pour estimer une zone (sur l'appareil), classer les postes de police proches, centrer la carte, ou préparer un message d'alerte WhatsApp en Mode Sécurité. Un signalement n'enregistre que sa zone, jamais un point exact ; hors des villes cartographiées, la position est arrondie à environ 1 km. Aucun suivi en arrière-plan.</li>
           <li><strong>Caméra :</strong> Utilisée uniquement lorsque vous activez manuellement le mode <strong>Urgence Rouge</strong>. Les images restent sur l'appareil et ne sont partagées que si vous cliquez manuellement sur Partager.</li>
           <li><strong>Contacts d'urgence :</strong> Conservés exclusivement localement sur votre appareil.</li>
-          <li><strong>Export &amp; suppression :</strong> Export JSON complet et suppression totale en un geste depuis les Paramètres. Contact : <strong>privacy@amin.ma</strong>.</li>
+          <li><strong>Export &amp; suppression :</strong> Export JSON complet et suppression totale en un geste depuis les Paramètres (données de l'appareil ; les signalements anonymes expirent après 14 jours). Contact : <strong>privacy@amin.ma</strong>.</li>
+          <li><strong>Services tiers :</strong> Esri (tuiles de carte), OpenStreetMap Nominatim (recherche de lieux), Google Maps (itinéraires) et WhatsApp/Meta (messages d'alerte) peuvent recevoir les données décrites à la section 7.</li>
         </ul>
       </section>
 
       <footer>
-        Amin Community Safety · ma.amin.safety
+        Amin Community Safety · ma.amin.safety · Controller details and CNDP reference to be completed before public release
       </footer>
     </main>
   </body>

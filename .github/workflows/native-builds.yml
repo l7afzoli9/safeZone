@@ -117,3 +117,91 @@ jobs:
             ios/App/build/device/Build/Products/Release-iphoneos/App.app
             ios/App/build/sim/Build/Products/Debug-iphonesimulator/App.app
           if-no-files-found: error
+
+  e2e:
+    name: Playwright browser journeys
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  android-release:
+    name: Signed Android AAB + APK
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Require signing secrets
+        run: |
+          missing=0
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then echo "::error::Missing secret ANDROID_KEYSTORE_BASE64"; missing=1; fi
+          if [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then echo "::error::Missing secret ANDROID_KEYSTORE_PASSWORD"; missing=1; fi
+          if [ -z "$ANDROID_KEY_ALIAS" ]; then echo "::error::Missing secret ANDROID_KEY_ALIAS"; missing=1; fi
+          if [ -z "$ANDROID_KEY_PASSWORD" ]; then echo "::error::Missing secret ANDROID_KEY_PASSWORD"; missing=1; fi
+          exit "$missing"
+
+      - name: Build web assets and sync Android
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Build signed AAB and APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace
+
+      - name: Verify signatures
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -f "$APK" || { echo "::error::Release APK missing"; exit 1; }
+          test -f "$AAB" || { echo "::error::Release AAB missing"; exit 1; }
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
+          jarsigner -verify -verbose -certs "$AAB" | tail -20
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amin-android-release
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error

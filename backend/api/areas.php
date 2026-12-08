@@ -9,6 +9,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     sendJson(['error' => 'Method not allowed'], 405);
 }
 
+enforceReadRateLimit();
+
 $type = ($_GET['type'] ?? 'neighborhood') === 'street' ? 'street' : 'neighborhood';
 $window = $_GET['window'] ?? '30d';
 $days = match ($window) {
@@ -81,10 +83,15 @@ try {
             'area_id' => $entry['area_id'],
             'time_bucket' => $entry['time_bucket'],
             'window' => $entry['window'],
-            'report_count' => $below ? 0 : $entry['report_count'],
-            'distinct_reporters' => $below ? 0 : $distinctReporters,
-            'last_report_at' => gmdate('c', strtotime($entry['last_report_at'] . ' UTC')),
-            'by_type' => $below ? ['theft' => 0, 'harassment' => 0, 'suspicious' => 0, 'other' => 0] : $entry['by_type'],
+            'below_threshold' => $below,
+            // Below the minimum-report threshold, no counts, no timestamps and no
+            // type breakdown are returned: a bucket must never leak that an area
+            // has activity (or when it happened) when fewer than 5 people reported.
+            'report_count' => $below ? null : $entry['report_count'],
+            'distinct_reporters' => $below ? null : $distinctReporters,
+            'last_report_at' => $below ? null : gmdate('c', strtotime($entry['last_report_at'] . ' UTC')),
+            'by_type' => $below ? null : $entry['by_type'],
+            'by_time' => null,
         ];
     }
 
