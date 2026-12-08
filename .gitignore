@@ -4,6 +4,9 @@ dist-ssr/
 *.local
 .env
 .env.*
+# Keep env templates versioned (they contain placeholders only)
+!.env.example
+!backend/.env.example
 *.tsbuildinfo
 .playwright-mcp/
 *.log
